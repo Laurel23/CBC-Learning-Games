@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Science Games – Shule Platform</title>
+<style>
+  :root {
+    --pink: #c2185b; --pink-light: #f48fb1; --pink-pale: #fce4ec;
+    --teal: #00695c; --teal-light: #4db6ac; --teal-pale: #e0f2f1;
+    --amber: #f57f17; --amber-light: #ffca28; --amber-pale: #fff8e1;
+    --blue: #1565c0; --blue-light: #42a5f5; --blue-pale: #e3f2fd;
+    --green: #2e7d32; --green-light: #66bb6a; --green-pale: #e8f5e9;
+    --red: #c62828;
+    --bg: #fce4ec; --card-bg: #fff;
+    --radius: 12px; --shadow: 0 4px 16px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); min-height: 100vh; }
+
+  #menu-screen { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+  .menu-header {
+    text-align: center; margin-bottom: 30px;
+    background: linear-gradient(135deg, #c2185b, #880e4f);
+    color: white; border-radius: var(--radius); padding: 30px 20px;
+  }
+  .menu-header h1 { font-size: 2rem; margin-bottom: 6px; }
+  .menu-header p { opacity: .8; font-size: 1rem; }
+  .grade-section { margin-bottom: 28px; }
+  .grade-label {
+    font-size: .8rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: #666; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .grade-label::after { content:''; flex:1; height:1px; background:#ddd; }
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 14px; }
+  .game-card {
+    background: var(--card-bg); border-radius: var(--radius);
+    box-shadow: var(--shadow); cursor: pointer; overflow: hidden;
+    transition: transform .2s, box-shadow .2s; border: 2px solid transparent;
+  }
+  .game-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); border-color: var(--pink-light); }
+  .card-img { height: 80px; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; }
+  .game-card-body { padding: 10px 12px 14px; }
+  .game-card-title { font-size: .88rem; font-weight: 700; color: #333; margin-bottom: 4px; line-height: 1.3; }
+  .game-card-type { font-size: .72rem; color: #888; }
+  .grade-pill-upper  { background: #fff3e0; color: #e65100; border-radius: 20px; padding: 2px 8px; font-size: .7rem; font-weight: 700; margin-top: 6px; display: inline-block; }
+  .grade-pill-junior { background: #e3f2fd; color: #1565c0; border-radius: 20px; padding: 2px 8px; font-size: .7rem; font-weight: 700; margin-top: 6px; display: inline-block; }
+
+  #game-screen { display: none; min-height: 100vh; flex-direction: column; }
+  .game-topbar {
+    background: var(--pink); color: white; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .game-topbar h2 { font-size: 1rem; }
+  .btn-back { background: rgba(255,255,255,0.2); border: none; color: white; padding: 7px 16px; border-radius: 8px; cursor: pointer; font-size: .85rem; }
+  .btn-back:hover { background: rgba(255,255,255,0.35); }
+  #game-mount { flex: 1; padding: 24px 20px; max-width: 900px; margin: 0 auto; width: 100%; }
+
+  .game-box { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px; }
+  .game-title { font-size: 1.3rem; font-weight: 800; color: var(--pink); margin-bottom: 6px; }
+  .game-subtitle { color: #777; font-size: .9rem; margin-bottom: 20px; }
+  .score-bar { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .score-chip { background: var(--pink-pale); border-radius: 20px; padding: 6px 14px; font-size: .85rem; font-weight: 700; color: var(--pink); }
+  .score-chip.amber { background: var(--amber-pale); color: var(--amber); }
+  .score-chip.teal  { background: var(--teal-pale);  color: var(--teal); }
+  .score-chip.blue  { background: var(--blue-pale);  color: var(--blue); }
+
+  .btn { padding: 10px 22px; border: none; border-radius: 8px; cursor: pointer; font-size: .9rem; font-weight: 700; transition: opacity .2s; }
+  .btn:hover { opacity: .85; }
+  .btn-pink  { background: var(--pink);  color: white; }
+  .btn-teal  { background: var(--teal);  color: white; }
+  .btn-amber { background: var(--amber); color: white; }
+  .btn-blue  { background: var(--blue);  color: white; }
+  .btn-green { background: var(--green); color: white; }
+  .btn-gray  { background: #e0e0e0; color: #555; }
+
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: #333; margin-bottom: 16px; line-height: 1.5; }
+  .quiz-options { display: grid; gap: 10px; }
+  .quiz-opt {
+    padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 10px;
+    cursor: pointer; font-size: .92rem; transition: all .15s; background: white; text-align: left;
+  }
+  .quiz-opt:hover   { border-color: var(--pink-light); background: var(--pink-pale); }
+  .quiz-opt.correct { border-color: var(--green); background: var(--green-pale); color: var(--green); font-weight: 700; }
+  .quiz-opt.wrong   { border-color: var(--red);   background: #ffebee; color: var(--red); }
+  .quiz-feedback { margin-top: 14px; padding: 12px 16px; border-radius: 8px; font-size: .9rem; font-weight: 600; display: none; }
+  .quiz-feedback.show    { display: block; }
+  .quiz-feedback.correct { background: var(--green-pale); color: var(--green); }
+  .quiz-feedback.wrong   { background: #ffebee; color: var(--red); }
+  .progress-bar  { background: #e0e0e0; border-radius: 20px; height: 8px; margin-bottom: 16px; }
+  .progress-fill { background: var(--pink); border-radius: 20px; height: 8px; transition: width .4s; }
+
+  .drag-source-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; min-height: 60px; }
+  .drag-item {
+    padding: 10px 16px; background: var(--pink-pale); border: 2px solid var(--pink-light);
+    border-radius: 8px; cursor: grab; font-size: .88rem; font-weight: 600; user-select: none; transition: opacity .2s;
+  }
+  .drag-item:active { cursor: grabbing; opacity: .7; }
+  .drop-zones { display: grid; gap: 12px; }
+  .drop-zone {
+    border: 2px dashed #ccc; border-radius: 10px; padding: 14px 16px;
+    min-height: 56px; display: flex; align-items: center; gap: 10px; transition: all .2s;
+  }
+  .drop-zone.drag-over { border-color: var(--pink); background: var(--pink-pale); }
+  .drop-zone.correct   { border-color: var(--green); background: var(--green-pale); }
+  .drop-zone.wrong     { border-color: var(--red);   background: #ffebee; }
+  .drop-label   { font-size: .88rem; color: #555; flex-shrink: 0; min-width: 130px; font-weight: 600; }
+  .dropped-item { padding: 6px 12px; background: var(--pink); color: white; border-radius: 6px; font-size: .85rem; font-weight: 600; display: inline-block; }
+
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col-title { font-weight: 700; font-size: .85rem; color: #888; margin-bottom: 8px; text-transform: uppercase; }
+  .match-item {
+    padding: 12px 14px; border: 2px solid #e0e0e0; border-radius: 8px;
+    cursor: pointer; font-size: .88rem; transition: all .15s; background: white; margin-bottom: 8px;
+  }
+  .match-item:hover       { border-color: var(--pink-light); }
+  .match-item.selected    { border-color: var(--pink); background: var(--pink-pale); }
+  .match-item.matched     { border-color: var(--green); background: var(--green-pale); color: var(--green); font-weight: 700; pointer-events: none; }
+  .match-item.wrong-flash { border-color: var(--red); background: #ffebee; }
+
+  .sim-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .sim-stat   { background: var(--pink-pale); border-radius: 10px; padding: 14px 16px; }
+  .sim-stat-label { font-size: .78rem; color: #666; font-weight: 600; margin-bottom: 4px; }
+  .sim-stat-val   { font-size: 1.6rem; font-weight: 800; color: var(--pink); }
+  .sim-log { background: #fafafa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px; height: 110px; overflow-y: auto; font-size: .82rem; color: #555; margin-top: 14px; }
+  .sim-log p { margin-bottom: 4px; }
+
+  .result-box { text-align: center; padding: 30px 20px; }
+  .result-emoji { font-size: 3.5rem; margin-bottom: 12px; }
+  .result-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; }
+  .result-score { font-size: 1.1rem; color: #666; margin-bottom: 20px; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .plate-area {
+    width: 220px; height: 220px; border-radius: 50%; border: 6px solid #e0e0e0;
+    margin: 0 auto 20px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: center; gap: 6px;
+    background: #fafafa; position: relative;
+  }
+  .plate-slot { font-size: 1.6rem; width: 56px; height: 56px; border-radius: 50%; border: 2px dashed #ccc; display: flex; align-items: center; justify-content: center; background: white; }
+  .plate-slot.filled { border-color: var(--green); background: var(--green-pale); }
+</style>
+</head>
+<body>
+
+<div id="menu-screen">
+  <div class="menu-header">
+    <div style="font-size:2.5rem;margin-bottom:8px">🏠</div>
+    <h1>Home Science Games</h1>
+    <p>Grade 4 – Grade 9 · 11 Interactive Games</p>
+  </div>
+  <div class="grade-section">
+    <div class="grade-label">🟠 Upper Primary — Grade 4 to 6</div>
+    <div class="games-grid" id="upper-grid"></div>
+  </div>
+  <div class="grade-section">
+    <div class="grade-label">🔵 Junior Secondary — Grade 7 to 9</div>
+    <div class="games-grid" id="junior-grid"></div>
+  </div>
+</div>
+
+<div id="game-screen">
+  <div class="game-topbar">
+    <button class="btn-back" onclick="goMenu()">← Back to Games</button>
+    <h2 id="game-topbar-title">Game</h2>
+    <div style="width:80px"></div>
+  </div>
+  <div id="game-mount"></div>
+</div>
+
+<script>
+const GAMES = [
+  { id:"kitchen_safety", grade:"upper",  emoji:"🔪", title:"Kitchen Safety Hero",      type:"Quiz / MCQ",  bg:"#fce4ec" },
+  { id:"nutrition_plate",grade:"upper",  emoji:"🍽️", title:"Nutrition Plate Builder",   type:"Drag & Drop", bg:"#e8f5e9" },
+  { id:"clean_home",     grade:"upper",  emoji:"🧹", title:"Clean Home Challenge",      type:"Matching",    bg:"#e0f2f1" },
+  { id:"food_prep",      grade:"upper",  emoji:"👩‍🍳", title:"Food Prep Sequence",        type:"Drag & Drop", bg:"#fff8e1" },
+  { id:"family_budget",  grade:"upper",  emoji:"💰", title:"Family Budget Basics",      type:"Simulation",  bg:"#e3f2fd" },
+  { id:"meal_planner",   grade:"junior", emoji:"📅", title:"Meal Planner Pro",           type:"Simulation",  bg:"#fce4ec" },
+  { id:"food_preserve",  grade:"junior", emoji:"🫙", title:"Food Preservation Lab",      type:"Matching",    bg:"#fff9c4" },
+  { id:"fabric_quiz",    grade:"junior", emoji:"👗", title:"Fabric & Clothing Quiz",     type:"Quiz / MCQ",  bg:"#f3e5f5" },
+  { id:"home_mgmt",      grade:"junior", emoji:"🏡", title:"Home Management Sim",        type:"Simulation",  bg:"#e8f5e9" },
+  { id:"hygiene_quiz",   grade:"junior", emoji:"🧼", title:"Health & Hygiene Quiz",      type:"Quiz / MCQ",  bg:"#e0f7fa" },
+  { id:"consumer_rights",grade:"junior", emoji:"🛒", title:"Consumer Rights Game",       type:"Role-play",   bg:"#e8eaf6" },
+];
+
+function renderMenu() {
+  ['upper','junior'].forEach(g => {
+    const grid = document.getElementById(g+'-grid');
+    grid.innerHTML = '';
+    GAMES.filter(gm => gm.grade === g).forEach(gm => {
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.innerHTML = `
+        <div class="card-img" style="background:${gm.bg}">${gm.emoji}</div>
+        <div class="game-card-body">
+          <div class="game-card-title">${gm.title}</div>
+          <div class="game-card-type">${gm.type}</div>
+          <span class="grade-pill-${gm.grade}">${gm.grade==='upper'?'Grade 4–6':'Grade 7–9'}</span>
+        </div>`;
+      card.onclick = () => launchGame(gm.id);
+      grid.appendChild(card);
+    });
+  });
+}
+
+function goMenu() {
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('menu-screen').style.display = 'block';
+}
+
+function launchGame(id) {
+  const gm = GAMES.find(g => g.id === id);
+  document.getElementById('menu-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'flex';
+  document.getElementById('game-topbar-title').innerText = gm.emoji + ' ' + gm.title;
+  const mount = document.getElementById('game-mount');
+  mount.innerHTML = '';
+  GAME_ENGINES[id](mount);
+}
+
+// ── SHARED HELPERS ──────────────────────────────────────
+
+function buildQuiz(mount, config) {
+  let qi = 0, score = 0, answered = false;
+  function render() {
+    if (qi >= config.questions.length) { showResult(mount, score, config.questions.length, config.title); return; }
+    const q = config.questions[qi];
+    mount.innerHTML = `
+      <div class="game-box">
+        <div class="game-title">${config.title}</div>
+        <div class="game-subtitle">${config.subtitle}</div>
+        <div class="score-bar">
+          <div class="score-chip">Question ${qi+1}/${config.questions.length}</div>
+          <div class="score-chip amber">Score: ${score}</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${(qi/config.questions.length)*100}%"></div></div>
+        <div class="quiz-question">${q.q}</div>
+        <div class="quiz-options">${q.opts.map((o,i)=>`<button class="quiz-opt" data-i="${i}">${o}</button>`).join('')}</div>
+        <div class="quiz-feedback" id="qfb"></div>
+        <div style="margin-top:16px"><button class="btn btn-pink" id="next-btn" style="display:none">Next →</button></div>
+      </div>`;
+    answered = false;
+    mount.querySelectorAll('.quiz-opt').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (answered) return; answered = true;
+        const chosen = parseInt(this.dataset.i);
+        const fb = document.getElementById('qfb');
+        mount.querySelectorAll('.quiz-opt').forEach(b => { if(parseInt(b.dataset.i)===q.ans) b.classList.add('correct'); });
+        if (chosen===q.ans) { score++; fb.className='quiz-feedback show correct'; fb.innerHTML='✅ Correct! '+(q.explanation||''); }
+        else { this.classList.add('wrong'); fb.className='quiz-feedback show wrong'; fb.innerHTML='❌ Not quite. '+(q.explanation||''); }
+        document.getElementById('next-btn').style.display = 'inline-block';
+      });
+    });
+    document.getElementById('next-btn').onclick = () => { qi++; render(); };
+  }
+  render();
+}
+
+function buildMatch(mount, config) {
+  let score = 0, total = config.pairs.length, selectedLeft = null, matchedPairs = new Set();
+  const shuffled = [...config.pairs.map(p=>p.right)].sort(()=>Math.random()-.5);
+  function render() {
+    mount.innerHTML = `
+      <div class="game-box">
+        <div class="game-title">${config.title}</div>
+        <div class="game-subtitle">${config.subtitle}</div>
+        <div class="score-bar"><div class="score-chip">Matched: ${score}/${total}</div></div>
+        <div class="match-grid">
+          <div>
+            <div class="match-col-title">Column A</div>
+            ${config.pairs.map((p,i)=>`<div class="match-item ${matchedPairs.has(i)?'matched':''}" data-side="left" data-i="${i}">${p.left}</div>`).join('')}
+          </div>
+          <div>
+            <div class="match-col-title">Column B</div>
+            ${shuffled.map(s=>`<div class="match-item ${[...matchedPairs].map(mi=>config.pairs[mi].right).includes(s)?'matched':''}" data-side="right" data-val="${s}">${s}</div>`).join('')}
+          </div>
+        </div>
+        <div style="margin-top:12px;font-size:.9rem;font-weight:600;color:var(--green)">${score===total?'🎉 All matched! Well done!':''}</div>
+        ${score===total?`<div style="margin-top:12px"><button class="btn btn-pink" onclick="goMenu()">Back to Menu</button></div>`:''}
+      </div>`;
+    mount.querySelectorAll('[data-side="left"]').forEach(el => {
+      if (matchedPairs.has(parseInt(el.dataset.i))) return;
+      el.addEventListener('click', function() {
+        mount.querySelectorAll('[data-side="left"]').forEach(e=>e.classList.remove('selected'));
+        this.classList.add('selected'); selectedLeft = parseInt(this.dataset.i);
+      });
+    });
+    mount.querySelectorAll('[data-side="right"]').forEach(el => {
+      if ([...matchedPairs].map(mi=>config.pairs[mi].right).includes(el.dataset.val)) return;
+      el.addEventListener('click', function() {
+        if (selectedLeft===null) return;
+        if (config.pairs[selectedLeft].right===this.dataset.val) {
+          matchedPairs.add(selectedLeft); score++; selectedLeft=null; render();
+        } else {
+          this.classList.add('wrong-flash');
+          setTimeout(()=>this.classList.remove('wrong-flash'),600);
+          mount.querySelectorAll('[data-side="left"]').forEach(e=>e.classList.remove('selected'));
+          selectedLeft=null;
+        }
+      });
+    });
+  }
+  render();
+}
+
+function showResult(mount, score, total, title) {
+  const pct = Math.round((score/total)*100);
+  const emoji = pct>=80?'🏆':pct>=50?'👍':'📚';
+  const msg   = pct>=80?'Excellent work!':pct>=50?'Good effort! Keep practising.':'Keep studying and try again!';
+  mount.innerHTML = `
+    <div class="game-box result-box">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-title">${title}</div>
+      <div class="result-score">${msg}<br><strong>${score} / ${total}</strong> correct (${pct}%)</div>
+      <div class="result-actions"><button class="btn btn-pink" onclick="goMenu()">Back to Menu</button></div>
+    </div>`;
+}
+
+// ── GAME ENGINES ────────────────────────────────────────
+
+const GAME_ENGINES = {
+
+  // 1. Kitchen Safety Hero
+  kitchen_safety: (mount) => {
+    buildQuiz(mount, {
+      title: '🔪 Kitchen Safety Hero',
+      subtitle: 'Identify safe and unsafe kitchen practices.',
+      questions: [
+        {q:'What should you do before handling food in the kitchen?',
+         opts:['Put on an apron only','Wash hands thoroughly with soap','Rinse hands with water only','Wear gloves only'],
+         ans:1, explanation:'Washing hands with soap removes bacteria and prevents food contamination.'},
+        {q:'A pan on the stove catches fire. What do you do first?',
+         opts:['Pour water on it','Cover with a lid and turn off heat','Fan the flames','Run outside'],
+         ans:1, explanation:'Covering a pan fire removes oxygen and smothers the flame safely.'},
+        {q:'Which is the safest way to carry a sharp knife?',
+         opts:['Point facing up','Blade outward','Point facing down, blade away from body','Throw it across the counter'],
+         ans:2, explanation:'Always carry knives with the point down and blade turned away from your body.'},
+        {q:'Raw meat should be stored in the refrigerator:',
+         opts:['On the top shelf above ready-to-eat food','On the bottom shelf','Next to vegetables','In the door compartment'],
+         ans:1, explanation:'Raw meat goes on the bottom shelf to prevent juices dripping onto other foods.'},
+        {q:'What temperature danger zone allows bacteria to grow rapidly in food?',
+         opts:['Below 5°C','Between 5°C and 60°C','Above 60°C','Exactly 37°C'],
+         ans:1, explanation:'Bacteria multiply rapidly between 5°C and 60°C — keep hot food hot and cold food cold.'},
+        {q:'You should use a chopping board for:',
+         opts:['All foods on the same board','Separate boards for meat and vegetables','Only bread','Metal surfaces are fine'],
+         ans:1, explanation:'Using separate boards prevents cross-contamination between raw meat and vegetables.'},
+      ]
+    });
+  },
+
+  // 2. Nutrition Plate Builder — drag food groups onto plate
+  nutrition_plate: (mount) => {
+    const foodGroups = [
+      {name:'🌾 Carbs',    desc:'Rice, Ugali, Bread'},
+      {name:'🥩 Protein',  desc:'Meat, Eggs, Beans'},
+      {name:'🥦 Veggies',  desc:'Kale, Spinach, Cabbage'},
+      {name:'🍎 Fruits',   desc:'Mango, Orange, Banana'},
+      {name:'🥛 Dairy',    desc:'Milk, Yoghurt, Cheese'},
+    ];
+    let placed = [], dragItem = null, checked = false;
+
+    function render() {
+      const correct = placed.length === 5;
+      mount.innerHTML = `
+        <div class="game-box">
+          <div class="game-title">🍽️ Nutrition Plate Builder</div>
+          <div class="game-subtitle">Drag all 5 food groups onto your plate to build a balanced meal.</div>
+          <div class="score-bar">
+            <div class="score-chip">${placed.length}/5 food groups on plate</div>
+            ${checked&&correct?'<div class="score-chip teal">✅ Balanced!</div>':''}
+          </div>
+          <div class="plate-area" id="plate-drop">
+            ${placed.map(p=>`<div class="plate-slot filled" title="${p.desc}">${p.name.split(' ')[0]}</div>`).join('')}
+            ${Array(5-placed.length).fill('<div class="plate-slot"></div>').join('')}
+          </div>
+          <div style="font-size:.82rem;color:#999;text-align:center;margin-bottom:14px">🍽️ Your plate (drag food here)</div>
+          <div class="drag-source-grid" id="food-source">
+            ${foodGroups.filter(f=>!placed.find(p=>p.name===f.name)).map((f,i)=>`
+              <div class="drag-item" draggable="true" data-i="${i}" data-name="${f.name}" data-desc="${f.desc}">
+                ${f.name}<br><small style="font-weight:400;opacity:.7">${f.desc}</small>
+              </div>`).join('')}
+          </div>
+          ${checked&&correct?`
+          <div class="quiz-feedback show correct">✅ Perfect! A balanced plate includes all 5 food groups for good health.</div>
+          <div style="margin-top:12px"><button class="btn btn-pink" onclick="goMenu()">Back to Menu</button></div>`:''}
+          ${placed.length===5&&!checked?`<button class="btn btn-teal" onclick="checkPlate()">Check My Plate ✓</button>`:''}
+        </div>`;
+
+      mount.querySelectorAll('.drag-item').forEach(el => {
+        el.addEventListener('dragstart', e => { dragItem = e.target; });
+      });
+      const plateDrop = document.getElementById('plate-drop');
+      if (plateDrop) {
+        plateDrop.addEventListener('dragover', e => e.preventDefault());
+        plateDrop.addEventListener('drop', e => {
+          e.preventDefault();
+          if (!dragItem) return;
+          const fg = { name: dragItem.dataset.name, desc: dragItem.dataset.desc };
+          if (!placed.find(p=>p.name===fg.name)) { placed.push(fg); render(); }
+        });
+      }
+    }
+    window.checkPlate = () => { checked = true; render(); };
+    render();
+  },
+
+  // 3. Clean Home Challenge — matching
+  clean_home: (mount) => {
+    buildMatch(mount, {
+      title: '🧹 Clean Home Challenge',
+      subtitle: 'Match each cleaning tool to the correct household task.',
+      pairs: [
+        {left:'🧹 Broom',        right:'Sweep floor dust and debris'},
+        {left:'🪣 Mop & Bucket', right:'Wash and disinfect tiled floors'},
+        {left:'🧽 Sponge',       right:'Scrub dishes and countertops'},
+        {left:'🪥 Toilet brush', right:'Clean inside the toilet bowl'},
+        {left:'🧴 Disinfectant', right:'Kill germs on surfaces'},
+        {left:'🪟 Squeegee',     right:'Clean glass windows streak-free'},
+      ]
+    });
+  },
+
+  // 4. Food Prep Sequence — drag & drop ordering
+  food_prep: (mount) => {
+    const stages = [
+      '🧼 Wash hands','🥦 Wash ingredients','🔪 Chop vegetables',
+      '🔥 Heat cooking oil','🧅 Fry onions and tomatoes',
+      '🥩 Add protein','🧂 Season with spices','🍲 Simmer until cooked',
+      '🍽️ Serve and present'
+    ];
+    let order = [...stages].sort(()=>Math.random()-.5), checked = false;
+
+    function render() {
+      const correct = order.every((s,i)=>s===stages[i]);
+      mount.innerHTML = `
+        <div class="game-box">
+          <div class="game-title">👩‍🍳 Food Prep Sequence</div>
+          <div class="game-subtitle">Drag the steps into the correct cooking order.</div>
+          ${checked?`<div class="quiz-feedback show ${correct?'correct':'wrong'}">${correct?'✅ Perfect order! You are a great cook!':'❌ Not quite. Try again!'}</div>`:''}
+          <div id="seq-list" style="margin:14px 0">
+            ${order.map((s,i)=>`
+              <div class="drag-item" draggable="true" data-i="${i}"
+                style="display:flex;align-items:center;gap:10px;margin-bottom:8px;width:100%;
+                ${checked&&stages[i]===s?'border-color:var(--green);background:var(--green-pale)':checked?'border-color:var(--red);background:#ffebee':''}">
+                <span style="opacity:.4">☰</span> ${s}
+              </div>`).join('')}
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            ${!checked?`<button class="btn btn-pink" onclick="checkFoodPrep()">Check Order ✓</button>`:`<button class="btn btn-amber" onclick="resetFoodPrep()">Try Again</button>`}
+            <button class="btn btn-gray" onclick="goMenu()">Back</button>
+          </div>
+        </div>`;
+      let dragged = null;
+      mount.querySelectorAll('.drag-item').forEach(el => {
+        el.addEventListener('dragstart', e => dragged = e.target);
+        el.addEventListener('dragover',  e => e.preventDefault());
+        el.addEventListener('drop', e => {
+          e.preventDefault(); if(!dragged||dragged===el) return;
+          const all = [...document.getElementById('seq-list').querySelectorAll('.drag-item')];
+          const fi=all.indexOf(dragged), ti=all.indexOf(el);
+          [order[fi],order[ti]]=[order[ti],order[fi]]; render();
+        });
+      });
+    }
+    window.checkFoodPrep = () => { checked=true; render(); };
+    window.resetFoodPrep = () => { order=[...stages].sort(()=>Math.random()-.5); checked=false; render(); };
+    render();
+  },
+
+  // 5. Family Budget Basics — simulation
+  family_budget: (mount) => {
+    let budget = 5000, spent = {}, turn = 0;
+    const needs = [
+      {item:'🛒 Food & Groceries',  cost:1800, category:'essential'},
+      {item:'💡 Electricity Bill',  cost:600,  category:'essential'},
+      {item:'📚 School Fees',       cost:1200, category:'essential'},
+      {item:'👗 New Clothes',       cost:900,  category:'want'},
+      {item:'🏥 Medical (First Aid)',cost:300, category:'essential'},
+      {item:'📱 Mobile Data',       cost:200,  category:'want'},
+      {item:'🎮 Entertainment',     cost:400,  category:'want'},
+      {item:'💰 Savings',           cost:500,  category:'essential'},
+    ];
+    let log = [], allocated = {};
+
+    function render() {
+      const totalSpent = Object.values(allocated).reduce((a,b)=>a+b,0);
+      const remaining = budget - totalSpent;
+      const done = Object.keys(allocated).length >= needs.length;
+      mount.innerHTML = `
+        <div class="game-box">
+          <div class="game-title">💰 Family Budget Basics</div>
+          <div class="game-subtitle">Allocate KES 5,000 wisely across your family's needs and wants.</div>
+          <div class="sim-panel">
+            <div class="sim-stat"><div class="sim-stat-label">💵 Monthly Budget</div><div class="sim-stat-val">KES ${budget}</div></div>
+            <div class="sim-stat"><div class="sim-stat-label">💸 Remaining</div><div class="sim-stat-val" style="color:${remaining<500?'var(--red)':'var(--pink)'}">${remaining<0?'⚠️ ':''}KES ${remaining}</div></div>
+          </div>
+          <div style="font-size:.85rem;font-weight:700;margin-bottom:10px">Click items to include in your budget:</div>
+          <div style="display:grid;gap:8px;margin-bottom:16px">
+            ${needs.map((n,i)=>`
+              <div style="background:${allocated[n.item]?'var(--green-pale)':'#fafafa'};border:2px solid ${allocated[n.item]?'var(--green)':'#e0e0e0'};border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="toggleBudget('${n.item}',${n.cost})">
+                <div>
+                  <span style="font-weight:600">${n.item}</span>
+                  <span style="font-size:.75rem;margin-left:8px;padding:2px 8px;border-radius:10px;background:${n.category==='essential'?'#e8f5e9':'#fff3e0'};color:${n.category==='essential'?'var(--green)':'var(--amber)'}">${n.category}</span>
+                </div>
+                <div style="font-weight:700;color:var(--pink)">KES ${n.cost} ${allocated[n.item]?'✅':''}</div>
+              </div>`).join('')}
+          </div>
+          ${done||remaining<=0?`
+          <div class="quiz-feedback show ${remaining>=0?'correct':'wrong'}">
+            ${remaining>=0?`✅ Budget balanced! You allocated KES ${totalSpent} and saved KES ${remaining}.`:`⚠️ You overspent by KES ${Math.abs(remaining)}! Remove some wants.`}
+          </div>
+          ${remaining>=0?`<div style="margin-top:12px"><button class="btn btn-pink" onclick="goMenu()">Back to Menu</button></div>`:''}
+          `:''}
+          <div class="sim-log">${log.map(l=>`<p>• ${l}</p>`).join('')}</div>
+        </div>`;
+      window.toggleBudget = (item, cost) => {
+        if (allocated[item]) { delete allocated[item]; log.push(`Removed: ${item}`); }
+        else if (budget - Object.values(allocated).reduce((a,b)=>a+b,0) >= cost) { allocated[item]=cost; log.push(`Added: ${item} (KES ${cost})`); }
+        else { log.push(`⚠️ Not enough budget for ${item}!`); }
+        if (log.length>5) log.shift();
+        render();
+      };
+    }
+    render();
+  },
+
+  // 6. Meal Planner Pro — simulation
+  meal_planner: (mount) => {
+    const days = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+    const mealOptions = {
+      breakfast: ['🍳 Eggs & Toast','🥣 Porridge','🍌 Fruit Salad','🥞 Pancakes'],
+      lunch:     ['🍲 Ugali & Sukuma','🍚 Rice & Beans','🥗 Salad & Protein','🌽 Githeri'],
+      dinner:    ['🍛 Pilau & Kachumbari','🥘 Stew & Chapati','🍝 Pasta','🐟 Fish & Veggies'],
+    };
+    let plan = {}, currentDay = 0, currentMeal = 'breakfast';
+
+    function getScore() {
+      let s = 0;
+      days.forEach(d => { if(plan[d]&&plan[d].breakfast&&plan[d].lunch&&plan[d].dinner) s++; });
+      return s;
+    }
+
+    function render() {
+      const d = days[currentDay];
+      if (currentDay >= days.length) {
+        const score = getScore();
+        mount.innerHTML = `
+          <div class="game-box result-box">
+            <div class="result-emoji">${score>=4?'🏆':score>=2?'👍':'📚'}</div>
+            <div class="result-title">Meal Plan Complete!</div>
+            <div class="result-score">You planned <strong>${score}/5</strong> full days of meals.</div>
+            <div style="margin:16px 0;text-align:left">
+              ${days.map(day=>`
+                <div style="background:#fafafa;border-radius:8px;padding:10px;margin-bottom:8px;font-size:.85rem">
+                  <strong>${day}:</strong> ${plan[day]?`${plan[day].breakfast||'—'} · ${plan[day].lunch||'—'} · ${plan[day].dinner||'—'}`:'Not planned'}
+                </div>`).join('')}
+            </div>
+            <div class="result-actions"><button class="btn btn-pink" onclick="goMenu()">Back to Menu</button></div>
+          </div>`;
+        return;
+      }
+      mount.innerHTML = `
+        <div class="game-box">
+          <div class="game-title">📅 Meal Planner Pro</div>
+          <div class="game-subtitle">Plan balanced meals for each day of the week.</div>
+          <div class="score-bar">
+            <div class="score-chip">Day ${currentDay+1}/5: ${d}</div>
+            <div class="score-chip amber">Meal: ${currentMeal}</div>
+          </div>
+          <div style="background:var(--pink-pale);border-radius:10px;padding:14px;margin-bottom:14px">
+            <div style="font-weight:700;margin-bottom:4px">${d} — Choose your ${currentMeal}:</div>
+            ${plan[d]?`<div style="font-size:.82rem;color:#777">✅ Breakfast: ${plan[d].breakfast||'—'} · Lunch: ${plan[d].lunch||'—'} · Dinner: ${plan[d].dinner||'—'}</div>`:''}
+          </div>
+          <div style="display:grid;gap:10px">
+            ${mealOptions[currentMeal].map(m=>`<button class="quiz-opt" onclick="pickMeal('${m}')">${m}</button>`).join('')}
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px">
+            ${currentDay>0||currentMeal!=='breakfast'?`<button class="btn btn-gray" onclick="prevMeal()">← Back</button>`:''}
+            <button class="btn btn-gray" onclick="skipMeal()">Skip →</button>
+          </div>
+        </div>`;
+      window.pickMeal = (meal) => {
+        if (!plan[d]) plan[d] = {};
+        plan[d][currentMeal] = meal;
+        advanceMeal();
+      };
+      window.skipMeal = () => advanceMeal();
+      window.prevMeal = () => {
+        if (currentMeal==='lunch') currentMeal='breakfast';
+        else if (currentMeal==='dinner') currentMeal='lunch';
+        else { currentDay--; currentMeal='dinner'; }
+        render();
+      };
+    }
+    function advanceMeal() {
+      if (currentMeal==='breakfast') currentMeal='lunch';
+      else if (currentMeal==='lunch') currentMeal='dinner';
+      else { currentDay++; currentMeal='breakfast'; }
+      render();
+    }
+    render();
+  },
+
+  // 7. Food Preservation Lab — matching
+  food_preserve: (mount) => {
+    buildMatch(mount, {
+      title: '🫙 Food Preservation Lab',
+      subtitle: 'Match each food item to its correct preservation method.',
+      pairs: [
+        {left:'🥩 Raw Meat',     right:'Refrigeration / Freezing'},
+        {left:'🍅 Tomatoes',     right:'Sun-drying or Canning'},
+        {left:'🥛 Milk',         right:'Pasteurisation'},
+        {left:'🧅 Onions',       right:'Dry storage in cool place'},
+        {left:'🫘 Beans',        right:'Drying and airtight storage'},
+        {left:'🍌 Bananas',      right:'Ripening control / Cool storage'},
+      ]
+    });
+  },
+
+  // 8. Fabric & Clothing Quiz
+  fabric_quiz: (mount) => {
+    buildQuiz(mount, {
+      title: '👗 Fabric & Clothing Quiz',
+      subtitle: 'Test your knowledge of fabrics, care labels, and laundry.',
+      questions: [
+        {q:'Which fabric is best for hot weather because it absorbs sweat?',
+         opts:['Polyester','Cotton','Nylon','Acrylic'],
+         ans:1, explanation:'Cotton is breathable and absorbs moisture, making it ideal for hot climates.'},
+        {q:'A care label shows a bucket with water and 30°C. This means:',
+         opts:['Dry clean only','Machine wash at 30°C','Hand wash in hot water','Do not wash'],
+         ans:1, explanation:'A number in the wash tub symbol indicates the maximum water temperature for washing.'},
+        {q:'Which fabric should NEVER be tumble dried?',
+         opts:['Polyester','Cotton','Wool','Linen'],
+         ans:2, explanation:'Wool shrinks significantly when tumble dried — always dry flat or hang to dry.'},
+        {q:'Starch is used in laundry to:',
+         opts:['Remove stains','Stiffen and crisp fabric','Soften fabric','Add colour'],
+         ans:1, explanation:'Starch stiffens fabrics like school uniforms and formal shirts for a neat appearance.'},
+        {q:'The best way to remove a grease stain from cotton is:',
+         opts:['Rub with cold water','Apply baking soda or dish soap then wash','Iron directly over the stain','Bleach immediately'],
+         ans:1, explanation:'Baking soda or dish soap breaks down grease before washing removes it completely.'},
+        {q:'Clothes should be sorted before washing by:',
+         opts:['Size only','Colour and fabric type','Brand only','Country of manufacture'],
+         ans:1, explanation:'Sorting by colour prevents colour bleeding and by fabric type prevents damage.'},
+      ]
+    });
+  },
+
+  // 9. Home Management Sim
+  home_mgmt: (mount) => {
+    let energy=100, time=8, budget=1000, day=1, log=[];
+    const tasks = [
+      {task:'🧹 Sweep & mop all rooms',   time:1, energy:15, budget:0,   benefit:'Clean home, healthy environment'},
+      {task:'🛒 Weekly grocery shopping', time:2, energy:20, budget:500, benefit:'Family fed for the week'},
+      {task:'👕 Do the laundry',          time:2, energy:25, budget:50,  benefit:'Clean clothes for school/work'},
+      {task:'🍲 Cook family dinner',       time:2, energy:30, budget:200, benefit:'Nutritious home-cooked meal'},
+      {task:'📚 Help kids with homework',  time:1, energy:10, budget:0,   benefit:'Children succeed in school'},
+      {task:'🌿 Water the garden',         time:1, energy:10, budget:0,   benefit:'Fresh vegetables from garden'},
+    ];
+    let done = new Set();
+    function addLog(m){log.push(m);if(log.length>5)log.shift();}
+
+    function render() {
+      const allDone = done.size >= tasks.length;
+      mount.innerHTML = `
+        <div class="game-box">
+          <div class="game-title">🏡 Home Management Sim</div>
+          <div class="game-subtitle">Manage your household tasks, time, and budget wisely in one day.</div>
+          <div class="sim-panel">
+            <div class="sim-stat"><div class="sim-stat-label">⚡ Energy</div><div class="sim-stat-val" style="color:${energy>50?'var(--pink)':'var(--red)'}">${energy}%</div></div>
+            <div class="sim-stat"><div class="sim-stat-label">⏰ Hours Left</div><div class="sim-stat-val">${time}h</div></div>
+            <div class="sim-stat"><div class="sim-stat-label">💵 Budget Left</div><div class="sim-stat-val">KES ${budget}</div></div>
+            <div class="sim-stat"><div class="sim-stat-label">✅ Completed</div><div class="sim-stat-val">${done.size}/${tasks.length}</div></div>
+          </div>
+          <div style="display:grid;gap:8px;margin-bottom:14px">
+            ${tasks.map((t,i)=>`
+              <div style="background:${done.has(i)?'var(--green-pale)':'#fafafa'};border:2px solid ${done.has(i)?'var(--green)':'#e0e0e0'};border-radius:8px;padding:10px 14px">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <div>
+                    <div style="font-weight:600;font-size:.9rem">${t.task}</div>
+                    <div style="font-size:.75rem;color:#888">⏰ ${t.time}h · ⚡ −${t.energy} · ${t.budget?'💵 KES '+t.budget:'Free'}</div>
+                  </div>
+                  ${done.has(i)?'<span style="color:var(--green);font-weight:700">✅ Done</span>':
+                    (time>=t.time&&energy>=t.energy&&budget>=t.budget)?`<button class="btn btn-pink" style="padding:6px 14px;font-size:.82rem" onclick="doTask(${i})">Do It</button>`:
+                    '<span style="font-size:.78rem;color:#bbb">Not enough resources</span>'}
+                </div>
+                ${done.has(i)?`<div style="font-size:.78rem;color:var(--green);margin-top:4px">✨ ${t.benefit}</div>`:''}
+              </div>`).join('')}
+          </div>
+          ${allDone||time<=0?`
+          <div class="quiz-feedback show ${done.size>=4?'correct':'wrong'}">
+            ${done.size>=4?`🏆 Great home manager! Completed ${done.size}/${tasks.length} tasks.`:`You completed ${done.size} tasks. Time management is key!`}
+          </div>
+          <div style="margin-top:12px"><button class="btn btn-pink" onclick="goMenu()">Back to Menu</button></div>`:''}
+          <div class="sim-log">${log.map(l=>`<p>• ${l}</p>`).join('')}</div>
+        </div>`;
+      window.doTask = (i) => {
+        const t=tasks[i];
+        energy=Math.max(0,energy-t.energy);
+        time=Math.max(0,time-t.time);
+        budget=Math.max(0,budget-t.budget);
+        done.add(i);
+        addLog(`✅ ${t.task.split(' ').slice(0,3).join(' ')} — done!`);
+        render();
+      };
+    }
+    render();
+  },
+
+  // 10. Health & Hygiene Quiz
+  hygiene_quiz: (mount) => {
+    buildQuiz(mount, {
+      title: '🧼 Health & Hygiene Quiz',
+      subtitle: 'Test your knowledge of personal hygiene, sanitation, and family health.',
+      questions: [
+        {q:'How long should you wash your hands with soap to remove germs?',
+         opts:['5 seconds','At least 20 seconds','1 minute','Only rinse with water'],
+         ans:1, explanation:'20 seconds of scrubbing with soap effectively removes bacteria and viruses.'},
+        {q:'Which waterborne disease is caused by contaminated drinking water?',
+         opts:['Malaria','Cholera','Tuberculosis','Diabetes'],
+         ans:1, explanation:'Cholera spreads through contaminated water and causes severe diarrhoea.'},
+        {q:'How often should toothbrush be replaced?',
+         opts:['Every week','Every 3–4 months','Once a year','Only when bristles fall out'],
+         ans:1, explanation:'Toothbrushes should be replaced every 3–4 months as bristles wear down and harbour bacteria.'},
+        {q:'The best way to prevent spread of flu is:',
+         opts:['Stay outdoors always','Cover mouth when sneezing and wash hands','Drink cold water','Avoid sunlight'],
+         ans:1, explanation:'Covering the mouth and washing hands prevents respiratory droplet transmission.'},
+        {q:'ORT (Oral Rehydration Therapy) is used to treat:',
+         opts:['Fever','Dehydration from diarrhoea','Broken bones','Malaria'],
+         ans:1, explanation:'ORT replaces fluids and salts lost during diarrhoea and prevents dangerous dehydration.'},
+        {q:'Proper disposal of household waste helps prevent:',
+         opts:['Good weather','Breeding of disease-carrying pests','Plant growth','Water availability'],
+         ans:1, explanation:'Proper waste disposal reduces mosquito, rat, and fly breeding that spread disease.'},
+      ]
+    });
+  },
+
+  // 11. Consumer Rights Game — role-play
+  consumer_rights: (mount) => {
+    const scenarios = [
+      {
+        title:'🛒 Scenario 1: Expired Product',
+        desc:'You buy milk from a shop and later notice it expired 3 days ago. What do you do?',
+        opts:[
+          {label:'Throw it away and say nothing',        impact:'You lose money and the shop repeats this',   score:1},
+          {label:'Return it and demand a replacement',   impact:'Best! You are exercising your consumer right', score:5},
+          {label:'Drink it anyway',                      impact:'Dangerous — expired food can cause illness',  score:0},
+          {label:'Post about it online only',            impact:'Helpful but return the product first',        score:2},
+        ]
+      },
+      {
+        title:'💳 Scenario 2: Overcharged at Till',
+        desc:'The receipt shows KES 350 but the shelf label said KES 280. What do you do?',
+        opts:[
+          {label:'Pay and leave quickly',                impact:'You overpay — this is unfair',               score:0},
+          {label:'Politely point out the difference and ask for correction', impact:'✅ Correct — you have a right to accurate pricing', score:5},
+          {label:'Argue loudly with the cashier',        impact:'Confrontational — polite approach works better', score:2},
+          {label:'Take a photo and leave without paying',impact:'Theft — not the right approach',              score:0},
+        ]
+      },
+      {
+        title:'📦 Scenario 3: Misleading Advertisement',
+        desc:'A TV ad says a product cures all diseases. You know this is false. What should you do?',
+        opts:[
+          {label:'Buy it — TV ads must be true',        impact:'Misleading ads are illegal — always verify',  score:0},
+          {label:'Report to Kenya Consumer Protection Authority', impact:'✅ Best — report false advertising', score:5},
+          {label:'Warn friends and family',              impact:'Good but also report officially',             score:3},
+          {label:'Ignore it',                            impact:'Others may be harmed by this false product',  score:1},
+        ]
+      },
+    ];
+    let si=0, totalScore=0;
+
+    function render() {
+      if (si >= scenarios.length) {
+        const pct = Math.round((totalScore/15)*100);
+        mount.innerHTML = `
+          <div class="game-box result-box">
+            <div class="result-emoji">${pct>=70?'🏆':pct>=40?'👍':'📚'}</div>
+            <div class="result-title">${pct>=70?'Smart Consumer!':pct>=40?'Learning Consumer':'Keep Studying!'}</div>
+            <div class="result-score">Score: <strong>${totalScore}/15</strong> (${pct}%)</div>
+            <div class="result-actions"><button class="btn btn-pink" onclick="goMenu()">Back to Menu</button></div>
+          </div>`; return;
+      }
+      const sc = scenarios[si];
+      mount.innerHTML = `
+        <div class="game-box">
+          <div class="game-title">🛒 Consumer Rights Game</div>
+          <div class="game-subtitle">Make smart decisions as an informed consumer.</div>
+          <div class="score-bar">
+            <div class="score-chip">Scenario ${si+1}/3</div>
+            <div class="score-chip amber">Score: ${totalScore}/15</div>
+          </div>
+          <div style="background:#e8eaf6;border-radius:10px;padding:16px;margin-bottom:14px">
+            <div style="font-weight:700;margin-bottom:6px">${sc.title}</div>
+            <div style="font-size:.9rem;color:#555">${sc.desc}</div>
+          </div>
+          <div style="display:grid;gap:10px">
+            ${sc.opts.map((o,i)=>`<button class="quiz-opt" data-i="${i}">${o.label}</button>`).join('')}
+          </div>
+          <div id="cr-fb" class="quiz-feedback"></div>
+          <div style="margin-top:14px">
+            <button class="btn btn-pink" id="cr-next" style="display:none">${si<scenarios.length-1?'Next Scenario →':'See Results 🏆'}</button>
+          </div>
+        </div>`;
+      let picked = false;
+      mount.querySelectorAll('[data-i]').forEach(btn => {
+        btn.addEventListener('click', function() {
+          if (picked) return; picked = true;
+          const o = sc.opts[parseInt(this.dataset.i)];
+          totalScore += o.score;
+          const fb = document.getElementById('cr-fb');
+          fb.className = `quiz-feedback show ${o.score>=4?'correct':'wrong'}`;
+          fb.innerHTML = `${o.score>=4?'✅':'💡'} ${o.label}: ${o.impact} (${o.score}/5 pts)`;
+          mount.querySelectorAll('[data-i]').forEach(b => { if(sc.opts[parseInt(b.dataset.i)].score===5) b.classList.add('correct'); });
+          document.getElementById('cr-next').style.display = 'inline-block';
+        });
+      });
+      document.getElementById('cr-next').onclick = () => { si++; render(); };
+    }
+    render();
+  },
+
+}; // end GAME_ENGINES
+
+renderMenu();
+</script>
+</body>
+</html>

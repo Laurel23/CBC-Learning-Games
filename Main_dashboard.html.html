@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Curriculum Interactive Platform (PP1 – Grade 9)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary:      #4a90e2;
+            --sidebar-w:    260px;
+            --header-h:     60px;
+            --bg:           #f4f7f6;
+            --pp-color:     #9b59b6;
+            --lower-color:  #27ae60;
+            --upper-color:  #e67e22;
+            --junior-color: #2980b9;
+        }
+
+        * { box-sizing: border-box; font-family: 'Nunito', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+
+        /* ── SIDEBAR ── */
+        #sidebar {
+            position: fixed; top: 0; left: 0;
+            width: var(--sidebar-w); height: 100%;
+            background: #2c3e50; color: white;
+            display: flex; flex-direction: column; z-index: 100;
+        }
+        .logo-area { padding: 20px; text-align: center; border-bottom: 1px solid #34495e; }
+        .logo-area h2 { margin: 0; font-size: 1.2rem; color: var(--primary); }
+        .logo-area p  { margin: 5px 0 0; font-size: 0.8rem; opacity: 0.7; }
+
+        nav { flex: 1; overflow-y: auto; padding: 10px 0; }
+        .nav-item {
+            padding: 15px 20px; cursor: pointer;
+            display: flex; align-items: center;
+            transition: background 0.2s; border-left: 4px solid transparent;
+        }
+        .nav-item:hover  { background: #34495e; }
+        .nav-item.active { background: #34495e; border-left-color: var(--primary); }
+        .nav-icon { margin-right: 10px; font-size: 1.2rem; }
+        .badge { margin-left: auto; color: white; border-radius: 10px; padding: 2px 8px; font-size: 0.7rem; background: #e74c3c; }
+        .badge-lang { background: #1cc88a; }
+
+        /* ── MAIN ── */
+        #main { margin-left: var(--sidebar-w); height: 100%; display: flex; flex-direction: column; }
+
+        header {
+            height: var(--header-h); background: white;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex; align-items: center; padding: 0 20px 0 30px;
+            justify-content: space-between; flex-shrink: 0; gap: 10px;
+        }
+        header h3 { margin: 0; white-space: nowrap; }
+
+        /* ── GRADE TABS ── */
+        .grade-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+        .grade-tab {
+            padding: 6px 14px; border-radius: 20px; border: 2px solid #ddd;
+            background: white; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+            transition: all 0.2s; color: #555; white-space: nowrap;
+        }
+        .grade-tab:hover { border-color: #aaa; }
+        .grade-tab.active-tab { color: white; border-color: transparent; }
+        .grade-tab[data-grade="all"].active-tab    { background: #555; }
+        .grade-tab[data-grade="pp"].active-tab     { background: var(--pp-color); }
+        .grade-tab[data-grade="lower"].active-tab  { background: var(--lower-color); }
+        .grade-tab[data-grade="upper"].active-tab  { background: var(--upper-color); }
+        .grade-tab[data-grade="junior"].active-tab { background: var(--junior-color); }
+
+        /* ── CONTENT ── */
+        #content-area { flex: 1; background: var(--bg); overflow-y: auto; position: relative; }
+
+        #game-container { padding: 30px; }
+
+        .grade-section { margin-bottom: 35px; }
+        .grade-section-header {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 16px; padding-bottom: 8px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .grade-section-header h4 { margin: 0; font-size: 1rem; color: #333; }
+        .grade-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+        .dot-pp     { background: var(--pp-color); }
+        .dot-lower  { background: var(--lower-color); }
+        .dot-upper  { background: var(--upper-color); }
+        .dot-junior { background: var(--junior-color); }
+        .section-count { margin-left: auto; font-size: 0.8rem; color: #999; }
+
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 16px; }
+
+        /* ── CARDS ── */
+        .game-card {
+            background: white; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+            overflow: hidden; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .game-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+        .card-img {
+            height: 100px; background: #eee; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 2.6rem; border-bottom: 1px solid #f0f0f0;
+        }
+        .card-img.lang-card { background: linear-gradient(135deg, #e8eaf6, #e8f8f1); }
+        .card-body { padding: 11px 13px; }
+        .card-title { margin: 0 0 8px; font-size: 0.88rem; color: #333; line-height: 1.3; }
+
+        .grade-pill { display: inline-block; border-radius: 20px; padding: 2px 9px; font-size: 0.7rem; font-weight: 700; color: white; }
+        .pill-pp     { background: var(--pp-color); }
+        .pill-lower  { background: var(--lower-color); }
+        .pill-upper  { background: var(--upper-color); }
+        .pill-junior { background: var(--junior-color); }
+
+        .empty-state { text-align: center; padding: 30px 20px; color: #bbb; }
+        .empty-state p { font-size: 0.95rem; margin: 0; }
+
+        /* ── PLAYER ── */
+        #game-player-view {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: #1a1a1a;
+            z-index: 200; flex-direction: column;
+        }
+        .player-header {
+            background: #222; color: white; padding: 10px 20px;
+            display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+        }
+        .btn-close { background: #e74c3c; border: none; color: white; padding: 8px 20px; border-radius: 5px; cursor: pointer; font-size: 0.9rem; }
+        #game-frame-container { flex: 1; width: 100%; display: flex; justify-content: center; align-items: center; background: #000; overflow: hidden; }
+        #game-iframe { width: 100%; height: 100%; border: none; display: none; }
+        #game-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; text-align: center; }
+
+        /* ══════════════════════════════════════════
+           ── WELCOME HOME SCREEN ──
+        ══════════════════════════════════════════ */
+        #welcome-screen {
+            position: absolute; inset: 0;
+            background: linear-gradient(160deg, #0d1b2a 0%, #1a2e44 50%, #0a1628 100%);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 30px; overflow-y: auto;
+            animation: fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ── CLASSROOM CANVAS ── */
+        #classroom-bg {
+            position: absolute; inset: 0;
+            overflow: hidden; pointer-events: none; z-index: 0;
+        }
+
+        /* Chalkboard in the back */
+        .chalkboard {
+            position: absolute;
+            top: 4%; left: 50%; transform: translateX(-50%);
+            width: min(560px, 80%); height: 130px;
+            background: #1a3d1a;
+            border: 10px solid #6b4423;
+            border-radius: 6px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.5), inset 0 0 30px rgba(0,0,0,0.4);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0.95;
+        }
+        .chalk-text {
+            font-family: 'Poppins', sans-serif;
+            color: rgba(255,255,255,0.85);
+            font-size: 1.05rem; letter-spacing: 0.08em;
+            text-shadow: 0 0 10px rgba(255,255,255,0.4);
+        }
+        .chalk-line {
+            position: absolute; bottom: 14px; left: 12px; right: 12px;
+            height: 2px; background: rgba(255,255,255,0.2); border-radius: 2px;
+        }
+        .chalk-tray {
+            position: absolute;
+            top: calc(4% + 130px + 10px); left: 50%; transform: translateX(-50%);
+            width: min(520px, 75%); height: 12px;
+            background: #7a5535; border-radius: 3px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+        }
+        .chalk-piece {
+            position: absolute; top: -4px;
+            width: 28px; height: 10px;
+            border-radius: 3px;
+            background: #e8e4d8;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .desk-row {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            height: 70px;
+            background: linear-gradient(to top, #3d2b1a 0%, #4a3520 60%, transparent 100%);
+        }
+        .desk-line {
+            position: absolute; top: 20px; left: 0; right: 0;
+            height: 3px; background: rgba(100,70,30,0.5);
+        }
+        .ruled-line {
+            position: absolute; left: 0; right: 0;
+            height: 1px; background: rgba(100,150,220,0.12);
+        }
+        .corner-doodle {
+            position: absolute;
+            font-size: 3.2rem;
+            opacity: 0.08;
+            transform: rotate(-15deg);
+        }
+
+        /* Floating classroom items */
+        .float-item {
+            position: absolute;
+            font-size: 1.8rem;
+            opacity: 0;
+            animation: floatUp linear infinite;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.12));
+        }
+        @keyframes floatUp {
+            0%   { opacity: 0;    transform: translateY(0)    rotate(0deg); }
+            10%  { opacity: 0.75; }
+            85%  { opacity: 0.65; }
+            100% { opacity: 0;    transform: translateY(-88vh) rotate(25deg); }
+        }
+        @keyframes floatSway {
+            0%   { opacity: 0;    transform: translateY(0)    rotate(-8deg); }
+            10%  { opacity: 0.7; }
+            50%  { transform: translateY(-44vh) rotate(8deg)  translateX(30px); }
+            85%  { opacity: 0.6; }
+            100% { opacity: 0;    transform: translateY(-88vh) rotate(-12deg) translateX(-20px); }
+        }
+        .float-item.sway { animation-name: floatSway; }
+
+        /* Ruler lines across */
+        .ruled-line {
+            position: absolute; left: 0; right: 0;
+            height: 1px; background: rgba(173,216,230,0.35);
+        }
+
+        /* Corner doodles */
+        .corner-doodle {
+            position: absolute;
+            font-size: 3.2rem;
+            opacity: 0.12;
+            transform: rotate(-15deg);
+        }
+
+        /* Apple on teacher's desk */
+        .teacher-apple {
+            position: absolute;
+            bottom: 72px; left: calc(50% - 280px);
+            font-size: 1.6rem;
+            animation: bobApple 3s ease-in-out infinite;
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.15));
+        }
+        @keyframes bobApple {
+            0%,100% { transform: translateY(0); }
+            50%      { transform: translateY(-5px); }
+        }
+
+        /* Writing animation on chalkboard */
+        .chalk-writing {
+            position: absolute;
+            top: calc(4% + 18px); left: 50%; transform: translateX(-50%);
+            white-space: nowrap; overflow: hidden;
+            width: 0;
+            animation: typeWrite 4s steps(30) 0.5s forwards;
+            font-family: 'Poppins', sans-serif;
+            color: rgba(255,255,255,0.8);
+            font-size: 1rem; letter-spacing: 0.1em;
+        }
+        @keyframes typeWrite {
+            from { width: 0; }
+            to   { width: min(480px, 70%); }
+        }
+
+        /* Pencil bouncing at top right */
+        .pencil-corner {
+            position: absolute; top: 3%; right: 5%;
+            font-size: 2.2rem;
+            animation: pencilBounce 2.5s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        @keyframes pencilBounce {
+            0%,100% { transform: rotate(-20deg); }
+            50%      { transform: rotate(10deg); }
+        }
+
+        /* Stars twinkling */
+        .twinkle-star {
+            position: absolute;
+            font-size: 1rem;
+            animation: twinkle ease-in-out infinite;
+            opacity: 0;
+        }
+        @keyframes twinkle {
+            0%,100% { opacity: 0; transform: scale(0.6); }
+            50%      { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        .welcome-inner {
+            position: relative; z-index: 1;
+            max-width: 700px; width: 100%; text-align: center;
+        }
+
+        .welcome-badge {
+            display: inline-block;
+            background: rgba(74,144,226,0.2);
+            border: 1px solid rgba(74,144,226,0.5);
+            color: #7ec8ff;
+            font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em;
+            text-transform: uppercase; padding: 6px 18px; border-radius: 30px;
+            margin-bottom: 20px;
+        }
+
+        .welcome-emoji {
+            font-size: 4.5rem; margin-bottom: 12px;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-10px); }
+        }
+
+        .welcome-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.4rem; font-weight: 700;
+            color: #ffffff; margin: 0 0 10px;
+            line-height: 1.2;
+        }
+        .welcome-title span {
+            background: linear-gradient(90deg, #4a90e2, #1cc88a);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            color: rgba(255,255,255,0.55);
+            font-size: 1rem; margin: 0 0 32px;
+            line-height: 1.6;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: flex; gap: 14px; justify-content: center;
+            flex-wrap: wrap; margin-bottom: 36px;
+        }
+        .stat-chip {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px; padding: 14px 22px;
+            min-width: 110px; backdrop-filter: blur(8px);
+            transition: background 0.2s, transform 0.2s;
+        }
+        .stat-chip:hover { background: rgba(255,255,255,0.13); transform: translateY(-2px); }
+        .stat-num { font-size: 1.8rem; font-weight: 900; color: #7ec8ff; line-height: 1; }
+        .stat-label { font-size: 0.72rem; color: rgba(255,255,255,0.45); margin-top: 4px; letter-spacing: 0.04em; }
+
+        /* Subject quick-picks */
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px; width: 100%; margin-bottom: 28px;
+        }
+        .subj-chip {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 14px 10px;
+            cursor: pointer; transition: all 0.2s;
+            text-align: center;
+        }
+        .subj-chip:hover {
+            background: rgba(74,144,226,0.22);
+            border-color: rgba(74,144,226,0.55);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(74,144,226,0.2);
+        }
+        .subj-chip-icon { font-size: 1.7rem; display: block; margin-bottom: 6px; }
+        .subj-chip-name { font-size: 0.72rem; color: rgba(255,255,255,0.8); font-weight: 700; line-height: 1.3; }
+        .subj-chip-count {
+            display: inline-block; margin-top: 5px;
+            font-size: 0.65rem; color: #7ec8ff; font-weight: 800;
+            background: rgba(74,144,226,0.2); border-radius: 8px; padding: 1px 7px;
+        }
+
+        .welcome-tip {
+            color: rgba(255,255,255,0.3);
+            font-size: 0.8rem; margin-top: 4px;
+        }
+        .welcome-tip span { color: rgba(255,255,255,0.55); }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+    <div class="logo-area">
+        <h2>Interactive Platform</h2>
+        <p>PP1 – Grade 9</p>
+    </div>
+    <nav id="subject-nav"></nav>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+    <header>
+        <div style="display:flex;align-items:center;gap:12px;flex-shrink:0;">
+            <button id="btn-home" onclick="showWelcome()" title="Back to Home" style="display:none;background:#2c3e50;border:none;color:white;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:700;transition:background 0.2s;white-space:nowrap;" onmouseover="this.style.background='#3d5166'" onmouseout="this.style.background='#2c3e50'">🏠 Home</button>
+            <h3 id="page-title" style="margin:0;white-space:nowrap;">Home</h3>
+        </div>
+        <div class="grade-tabs">
+            <button class="grade-tab active-tab" data-grade="all"    onclick="filterGrade('all')">All Grades</button>
+            <button class="grade-tab"             data-grade="pp"     onclick="filterGrade('pp')">PP1 – PP2</button>
+            <button class="grade-tab"             data-grade="lower"  onclick="filterGrade('lower')">Lower (1–3)</button>
+            <button class="grade-tab"             data-grade="upper"  onclick="filterGrade('upper')">Upper (4–6)</button>
+            <button class="grade-tab"             data-grade="junior" onclick="filterGrade('junior')">Junior (7–9)</button>
+        </div>
+    </header>
+
+    <div id="content-area">
+
+        <!-- WELCOME SCREEN (default) -->
+        <div id="welcome-screen">
+
+            <!-- ANIMATED CLASSROOM BACKGROUND -->
+            <div id="classroom-bg">
+                <!-- Ruled lines -->
+                <div class="ruled-line" style="top:18%"></div>
+                <div class="ruled-line" style="top:34%"></div>
+                <div class="ruled-line" style="top:50%"></div>
+                <div class="ruled-line" style="top:66%"></div>
+                <div class="ruled-line" style="top:82%"></div>
+
+                <!-- Chalkboard -->
+                <div class="chalkboard">
+                    <span class="chalk-text">📚 Learn · Explore · Grow 📚</span>
+                    <div class="chalk-line"></div>
+                </div>
+                <div class="chalk-tray">
+                    <div class="chalk-piece" style="left:15%"></div>
+                    <div class="chalk-piece" style="left:30%; background:#f8d7da;"></div>
+                    <div class="chalk-piece" style="left:55%"></div>
+                    <div class="chalk-piece" style="left:70%; background:#d4edda;"></div>
+                </div>
+
+                <!-- Pencil in corner -->
+                <div class="pencil-corner">✏️</div>
+
+                <!-- Apple on desk -->
+                <div class="teacher-apple">🍎</div>
+
+                <!-- Desk row -->
+                <div class="desk-row"><div class="desk-line"></div></div>
+
+                <!-- Corner doodles -->
+                <div class="corner-doodle" style="bottom:80px;left:30px;">📐</div>
+                <div class="corner-doodle" style="bottom:80px;right:30px;transform:rotate(15deg);">📏</div>
+                <div class="corner-doodle" style="top:50%;left:15px;transform:rotate(-10deg);">🖍️</div>
+                <div class="corner-doodle" style="top:55%;right:20px;transform:rotate(20deg);">🖊️</div>
+
+                <!-- Twinkling stars (gold stars teachers give!) -->
+                <div class="twinkle-star" style="top:12%;left:8%;animation-duration:2.1s;animation-delay:0.3s;">⭐</div>
+                <div class="twinkle-star" style="top:20%;right:10%;animation-duration:1.8s;animation-delay:0.9s;">⭐</div>
+                <div class="twinkle-star" style="top:38%;left:5%;animation-duration:2.5s;animation-delay:0.1s;">🌟</div>
+                <div class="twinkle-star" style="top:60%;right:7%;animation-duration:2.2s;animation-delay:1.1s;">⭐</div>
+                <div class="twinkle-star" style="top:75%;left:12%;animation-duration:1.9s;animation-delay:0.5s;">✨</div>
+                <div class="twinkle-star" style="top:30%;right:4%;animation-duration:2.8s;animation-delay:1.4s;">✨</div>
+
+                <!-- Floating items -->
+                <div class="float-item"       style="left:5%;  bottom:-5%; animation-duration:12s; animation-delay:0s;">📚</div>
+                <div class="float-item sway"  style="left:12%; bottom:-5%; animation-duration:15s; animation-delay:2s;">✏️</div>
+                <div class="float-item"       style="left:22%; bottom:-5%; animation-duration:11s; animation-delay:4s;">📖</div>
+                <div class="float-item sway"  style="left:35%; bottom:-5%; animation-duration:14s; animation-delay:1s;">📐</div>
+                <div class="float-item"       style="left:48%; bottom:-5%; animation-duration:13s; animation-delay:3s;">🔬</div>
+                <div class="float-item sway"  style="left:60%; bottom:-5%; animation-duration:16s; animation-delay:0.5s;">📏</div>
+                <div class="float-item"       style="left:72%; bottom:-5%; animation-duration:10s; animation-delay:2.5s;">📝</div>
+                <div class="float-item sway"  style="left:82%; bottom:-5%; animation-duration:14s; animation-delay:1.5s;">🖍️</div>
+                <div class="float-item"       style="left:90%; bottom:-5%; animation-duration:12s; animation-delay:3.5s;">🎒</div>
+                <div class="float-item sway"  style="left:95%; bottom:-5%; animation-duration:17s; animation-delay:6s;">📓</div>
+                <div class="float-item"       style="left:28%; bottom:-5%; animation-duration:11s; animation-delay:7s;">🖊️</div>
+                <div class="float-item sway"  style="left:55%; bottom:-5%; animation-duration:13s; animation-delay:5s;">📌</div>
+                <div class="float-item"       style="left:78%; bottom:-5%; animation-duration:15s; animation-delay:8s;">📎</div>
+                <div class="float-item sway"  style="left:42%; bottom:-5%; animation-duration:12s; animation-delay:9s;">🗂️</div>
+            </div>
+            <div class="welcome-inner">
+                <div class="welcome-badge">Kenya Curriculum · PP1 – Grade 9</div>
+                <span class="welcome-emoji">🎓</span>
+                <h1 class="welcome-title">Welcome to the<br><span>Interactive Platform</span></h1>
+                <p class="welcome-subtitle">Over 120 curriculum-aligned games across 9 subjects.<br>Pick a subject from the sidebar or below to get started!</p>
+
+                <div class="stats-row">
+                    <div class="stat-chip">
+                        <div class="stat-num">122</div>
+                        <div class="stat-label">Total Games</div>
+                    </div>
+                    <div class="stat-chip">
+                        <div class="stat-num">9</div>
+                        <div class="stat-label">Subjects</div>
+                    </div>
+                    <div class="stat-chip">
+                        <div class="stat-num">11</div>
+                        <div class="stat-label">Grade Levels</div>
+                    </div>
+                    <div class="stat-chip">
+                        <div class="stat-num">🇰🇪</div>
+                        <div class="stat-label">CBC Aligned</div>
+                    </div>
+                </div>
+
+                <div class="subject-grid" id="welcome-subject-grid"></div>
+
+                <p class="welcome-tip">👈 <span>Select any subject</span> from the sidebar to browse its games</p>
+            </div>
+        </div>
+
+        <!-- GAME CONTAINER (shown when subject is active) -->
+        <div id="game-container" style="padding:30px; display:none;"></div>
+
+    </div>
+</div>
+
+<!-- PLAYER -->
+<div id="game-player-view">
+    <div class="player-header">
+        <div id="player-game-title">Now Playing</div>
+        <button class="btn-close" onclick="closePlayer()">✕ Exit Game</button>
+    </div>
+    <div id="game-frame-container">
+        <iframe id="game-iframe" src="" allowfullscreen></iframe>
+        <div id="game-placeholder">
+            <div>
+                <p>🎮 Game Content Area</p>
+                <p style="font-size:1rem;opacity:0.5;margin-top:8px;">Game modules will load here.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ── GRADE CONFIG ───────────────────────────────────────
+const GRADES = {
+    pp:     { label: "PP1 – PP2",             dotClass: "dot-pp",     pillClass: "pill-pp"     },
+    lower:  { label: "Lower Primary (1–3)",   dotClass: "dot-lower",  pillClass: "pill-lower"  },
+    upper:  { label: "Upper Primary (4–6)",   dotClass: "dot-upper",  pillClass: "pill-upper"  },
+    junior: { label: "Junior Secondary (7–9)",dotClass: "dot-junior", pillClass: "pill-junior" }
+};
+
+// ── SUBJECTS ──────────────────────────────────────────
+const subjects = [
+    { id: 0, name: "Languages Adventure",    count: 19, icon: "📖", type: "lang" },
+    { id: 1, name: "Creative Arts & Sports", count: 22, icon: "🎨", type: "external", src: "creative_arts_sports.html" },
+    { id: 2, name: "Life Skills Education",  count: 16, icon: "🌱", type: "external", src: "life_skills_education.html" },
+    { id: 3, name: "Religious Education",    count: 12, icon: "🛐", type: "external", src: "religious_education.html" },
+    { id: 4, name: "Computer Science",       count: 19, icon: "💻", type: "external", src: "computer_science.html" },
+    { id: 5, name: "Agriculture",            count: 14, icon: "🚜", type: "external", src: "agriculture_games.html" },
+    { id: 6, name: "Home Science",           count: 11, icon: "🏠", type: "external", src: "home_science_games.html" },
+    { id: 7, name: "Business Studies",       count: 13, icon: "📊", type: "external", src: "business_studies_games.html" },
+    { id: 8, name: "Pre-Technical Studies",  count: 15, icon: "🔧", type: "external", src: "pre_technical_studies.html"}
+];
+
+// ── LANGUAGE GAMES WITH GRADES ────────────────────────
+const languageGames = [
+    { title: "PP1 Alphabet Quiz",                icon: "📚", grade: "pp",     file: "languagegames/pp1_alphabet_quiz.html" },
+    { title: "Accent Adventure Kenya",           icon: "🇰🇪", grade: "pp",     file: "languagegames/accent_adventure_kenya.html" },
+    { title: "Phonics Forest",                   icon: "🌲", grade: "pp",     file: "languagegames/phonics_forest.html" },
+    { title: "Vowel Valley Safari",              icon: "🎯", grade: "pp",     file: "languagegames/vowel_valley_safari.html" },
+    { title: "Rhythm & Rhyme Station",           icon: "🎶", grade: "pp",     file: "languagegames/rhythm_rhyme_station.html" },
+    { title: "Sound Safari Kenya",               icon: "🔊", grade: "pp",     file: "languagegames/sound_safari_kenya.html" },
+    { title: "Consonant Castle Quest",           icon: "🏰", grade: "lower",  file: "languagegames/consonant_castle_quest.html" },
+    { title: "Kids English Game 2",              icon: "✏️", grade: "lower",  file: "languagegames/kids_english_game2.html" },
+    { title: "Pronunciation Game",               icon: "🎤", grade: "lower",  file: "languagegames/pronunciation_game.html" },
+    { title: "Kenya Language Mastery",           icon: "🇰🇪", grade: "lower",  file: "languagegames/kenya_language_mastery1.html" },
+    { title: "Shule AI English Game 3",          icon: "🤖", grade: "lower",  file: "languagegames/shule_ai_english_game (3).html" },
+    { title: "Shule AI English Game 4",          icon: "🤖", grade: "lower",  file: "languagegames/shule_ai_english_game (4).html" },
+    { title: "Shule AI English Game 5",          icon: "🤖", grade: "lower",  file: "languagegames/shule_ai_english_game (5).html" },
+    { title: "Grammar Safari",                   icon: "🦁", grade: "upper",  file: "languagegames/gramer_safari.html" },
+    { title: "Standard 4 Reading Comprehension", icon: "📖", grade: "upper",  file: "languagegames/standard4_reading_comprehension.html" },
+    { title: "Swahili Word Safari",              icon: "🌍", grade: "upper",  file: "languagegames/swahili_word_safari.html" },
+    { title: "Shule AI English Game 6",          icon: "🤖", grade: "upper",  file: "languagegames/shule_ai_english_game (6).html" },
+    { title: "Shule AI English Game 7",          icon: "🤖", grade: "junior", file: "languagegames/shule_ai_english_game (7).html" },
+    { title: "Shule AI English Game 8",          icon: "🤖", grade: "junior", file: "languagegames/shule_ai_english_game (8).html" }
+];
+
+// ── STATE ─────────────────────────────────────────────
+let currentSubject    = null;
+let activeGradeFilter = "all";
+
+// ── BUILD SIDEBAR ─────────────────────────────────────
+function initNav() {
+    const nav = document.getElementById('subject-nav');
+    subjects.forEach(sub => {
+        const div = document.createElement('div');
+        div.className = 'nav-item';
+        div.id = `nav-item-${sub.id}`;
+        const bc = sub.type === 'lang' ? 'badge badge-lang' : 'badge';
+        div.innerHTML = `
+            <span class="nav-icon">${sub.icon}</span>
+            <span>${sub.name}</span>
+            <span class="${bc}">${sub.count}</span>`;
+        div.addEventListener('click', () => {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            div.classList.add('active');
+            currentSubject = sub;
+            document.getElementById('page-title').innerText = sub.name;
+            showGameContainer();
+            renderGames();
+        });
+        nav.appendChild(div);
+    });
+
+    // Build welcome screen subject grid
+    buildWelcomeGrid();
+}
+
+// ── WELCOME SCREEN SUBJECT GRID ───────────────────────
+function buildWelcomeGrid() {
+    const grid = document.getElementById('welcome-subject-grid');
+    subjects.forEach(sub => {
+        const chip = document.createElement('div');
+        chip.className = 'subj-chip';
+        chip.innerHTML = `
+            <span class="subj-chip-icon">${sub.icon}</span>
+            <div class="subj-chip-name">${sub.name}</div>
+            <span class="subj-chip-count">${sub.count} games</span>`;
+        chip.addEventListener('click', () => {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(`nav-item-${sub.id}`).classList.add('active');
+            currentSubject = sub;
+            document.getElementById('page-title').innerText = sub.name;
+            showGameContainer();
+            renderGames();
+        });
+        grid.appendChild(chip);
+    });
+}
+
+// ── SHOW/HIDE WELCOME vs GAME CONTAINER ───────────────
+function showWelcome() {
+    document.getElementById('welcome-screen').style.display = 'flex';
+    document.getElementById('game-container').style.display = 'none';
+    document.getElementById('page-title').innerText = 'Home';
+    document.getElementById('btn-home').style.display = 'none';
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    currentSubject = null;
+}
+
+function showGameContainer() {
+    document.getElementById('welcome-screen').style.display = 'none';
+    document.getElementById('game-container').style.display = 'block';
+    document.getElementById('btn-home').style.display = 'inline-block';
+}
+
+// ── RENDER GAMES ─────────────────────────────────────
+function renderGames() {
+    const container = document.getElementById('game-container');
+    container.innerHTML = '';
+
+    if (currentSubject.type === 'external') {
+        openPlayerIframe(currentSubject.name, currentSubject.src);
+        return;
+    }
+    if (currentSubject.type === 'lang') {
+        const gradeOrder = activeGradeFilter === 'all'
+            ? ['pp', 'lower', 'upper', 'junior']
+            : [activeGradeFilter];
+
+        let totalVisible = 0;
+        gradeOrder.forEach(gradeKey => {
+            const games = languageGames.filter(g => g.grade === gradeKey);
+            if (!games.length) return;
+            totalVisible += games.length;
+
+            const cfg     = GRADES[gradeKey];
+            const section = document.createElement('div');
+            section.className = 'grade-section';
+            section.innerHTML = `
+                <div class="grade-section-header">
+                    <div class="grade-dot ${cfg.dotClass}"></div>
+                    <h4>${cfg.label}</h4>
+                    <span class="section-count">${games.length} game${games.length > 1 ? 's' : ''}</span>
+                </div>
+                <div class="game-grid" id="grid-${gradeKey}"></div>`;
+            container.appendChild(section);
+
+            const grid = section.querySelector(`#grid-${gradeKey}`);
+            games.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.innerHTML = `
+                    <div class="card-img lang-card">${game.icon}</div>
+                    <div class="card-body">
+                        <h5 class="card-title">${game.title}</h5>
+                        <span class="grade-pill ${cfg.pillClass}">${cfg.label}</span>
+                    </div>`;
+                card.onclick = () => openPlayerIframe(game.title, game.file);
+                grid.appendChild(card);
+            });
+        });
+
+        if (totalVisible === 0) {
+            container.innerHTML = `<div class="empty-state"><p>😕 No games available for this grade level yet.</p></div>`;
+        }
+    }
+}
+
+// ── GRADE FILTER ──────────────────────────────────────
+function filterGrade(grade) {
+    activeGradeFilter = grade;
+    document.querySelectorAll('.grade-tab').forEach(btn => {
+        btn.classList.toggle('active-tab', btn.dataset.grade === grade);
+    });
+    if (currentSubject) renderGames();
+}
+
+// ── PLAYER ────────────────────────────────────────────
+function openPlayerIframe(gameName, filePath) {
+    document.getElementById('player-game-title').innerText = `▶  ${gameName}`;
+    const iframe = document.getElementById('game-iframe');
+    iframe.src = filePath;
+    iframe.style.display = 'block';
+    document.getElementById('game-placeholder').style.display = 'none';
+    document.getElementById('game-player-view').style.display = 'flex';
+}
+
+function closePlayer() {
+    document.getElementById('game-player-view').style.display = 'none';
+    const iframe = document.getElementById('game-iframe');
+    iframe.style.display = 'none';
+    iframe.src = '';
+    // Return to welcome screen
+    showWelcome();
+}
+
+// ── INIT ──────────────────────────────────────────────
+initNav();
+// Show welcome screen on load (no subject auto-selected)
+showWelcome();
+</script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer Science</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--cyan:#00f5ff;--green:#00ff88;--purple:#bd00ff;--dark:#080c14;--border:rgba(0,245,255,0.12);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Exo 2',sans-serif;background:var(--dark);min-height:100vh;color:white;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,245,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;}
+.topbar{background:rgba(8,12,20,0.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:'Share Tech Mono',monospace;font-size:1.2rem;color:var(--cyan);text-shadow:0 0 12px rgba(0,245,255,0.5);}
+.topbar-sub{font-size:0.74rem;opacity:0.4;margin-top:2px;font-family:'Share Tech Mono',monospace;}
+.topbar-badge{background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.25);color:var(--cyan);padding:5px 14px;border-radius:4px;font-size:0.74rem;font-weight:700;font-family:'Share Tech Mono',monospace;letter-spacing:1px;}
+.filter-bar{display:flex;gap:8px;padding:14px 24px 0;flex-wrap:wrap;}
+.ftab{padding:6px 16px;border-radius:4px;border:1px solid rgba(0,245,255,0.2);background:transparent;color:rgba(255,255,255,0.6);font-family:'Exo 2',sans-serif;font-weight:700;font-size:0.78rem;cursor:pointer;transition:all 0.2s;}
+.ftab:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,245,255,0.05);}
+.ftab.active{background:rgba(0,245,255,0.1);border-color:var(--cyan);color:var(--cyan);}
+.grade-bar{display:flex;gap:6px;padding:8px 24px 0;flex-wrap:wrap;}
+.gtab{padding:5px 13px;border-radius:4px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:rgba(255,255,255,0.45);font-family:'Exo 2',sans-serif;font-weight:700;font-size:0.74rem;cursor:pointer;transition:all 0.2s;}
+.gtab:hover{border-color:var(--green);color:var(--green);}
+.gtab.active{background:rgba(0,255,136,0.08);border-color:var(--green);color:var(--green);}
+.layout{display:grid;grid-template-columns:285px 1fr;height:calc(100vh - 130px);position:relative;z-index:1;}
+.game-list{border-right:1px solid var(--border);overflow-y:auto;padding:14px;}
+.game-list::-webkit-scrollbar{width:3px;}
+.game-list::-webkit-scrollbar-thumb{background:rgba(0,245,255,0.15);border-radius:4px;}
+.grade-group{margin-bottom:18px;}
+.grade-label{font-size:0.65rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:0.35;padding:4px 8px 10px;font-family:'Share Tech Mono',monospace;color:var(--cyan);}
+.game-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:6px;cursor:pointer;transition:all 0.18s;border:1px solid transparent;margin-bottom:3px;}
+.game-item:hover{background:rgba(0,245,255,0.04);border-color:rgba(0,245,255,0.1);}
+.game-item.active{background:rgba(0,245,255,0.08);border-color:rgba(0,245,255,0.25);}
+.game-icon{width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.15);}
+.game-info{flex:1;min-width:0;}
+.game-name{font-size:0.8rem;font-weight:700;line-height:1.3;}
+.game-type{font-size:0.66rem;opacity:0.38;margin-top:2px;font-family:'Share Tech Mono',monospace;}
+.game-badge{font-size:0.58rem;font-weight:800;padding:2px 7px;border-radius:3px;flex-shrink:0;white-space:nowrap;font-family:'Share Tech Mono',monospace;}
+.game-area{overflow-y:auto;padding:26px;display:flex;flex-direction:column;align-items:center;}
+.welcome-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:14px;}
+.welcome-screen .big-icon{font-size:5rem;filter:drop-shadow(0 0 20px rgba(0,245,255,0.4));}
+.welcome-screen h2{font-family:'Share Tech Mono',monospace;font-size:1.8rem;color:var(--cyan);text-shadow:0 0 20px rgba(0,245,255,0.4);}
+.welcome-screen p{opacity:0.45;max-width:400px;line-height:1.7;font-size:0.88rem;}
+.game-card{background:rgba(0,245,255,0.03);border:1px solid var(--border);border-radius:12px;padding:26px;width:100%;max-width:720px;animation:fadeUp 0.3s ease;box-shadow:0 0 30px rgba(0,245,255,0.05);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.game-header{display:flex;gap:16px;margin-bottom:20px;align-items:flex-start;}
+.game-header-icon{width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.2);}
+.game-header-info h2{font-family:'Share Tech Mono',monospace;font-size:1.1rem;color:var(--cyan);}
+.game-header-info p{font-size:0.76rem;opacity:0.42;margin-top:4px;}
+.game-meta{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;}
+.meta-tag{font-size:0.64rem;font-weight:700;padding:2px 9px;border-radius:3px;background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.15);color:var(--cyan);font-family:'Share Tech Mono',monospace;}
+.score-bar{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.3);border-radius:6px;padding:10px 16px;margin-bottom:16px;font-size:0.8rem;border:1px solid rgba(0,245,255,0.08);}
+.score-val{font-family:'Share Tech Mono',monospace;font-size:1.4rem;color:var(--green);text-shadow:0 0 10px rgba(0,255,136,0.4);}
+.progress-wrap{width:100%;background:rgba(255,255,255,0.06);border-radius:2px;height:3px;margin-bottom:20px;}
+.progress-bar{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width 0.4s;box-shadow:0 0 8px rgba(0,245,255,0.5);}
+.quiz-question{font-size:0.98rem;font-weight:600;line-height:1.6;margin-bottom:18px;padding:14px 16px;background:rgba(0,0,0,0.3);border-radius:8px;border-left:3px solid var(--cyan);}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px;}
+.quiz-opt{padding:12px 14px;border-radius:6px;border:1px solid rgba(0,245,255,0.15);background:rgba(0,245,255,0.03);color:white;font-family:'Exo 2',sans-serif;font-size:0.84rem;font-weight:600;cursor:pointer;transition:all 0.2s;text-align:left;}
+.quiz-opt:hover:not(:disabled){border-color:var(--cyan);background:rgba(0,245,255,0.07);color:var(--cyan);}
+.quiz-opt.correct{border-color:var(--green);background:rgba(0,255,136,0.1);color:var(--green);}
+.quiz-opt.wrong{border-color:#ff4060;background:rgba(255,64,96,0.1);color:#ff6080;}
+.quiz-opt:disabled{cursor:default;}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:16px;}
+.match-col-label{font-size:0.65rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;opacity:0.38;margin-bottom:9px;font-family:'Share Tech Mono',monospace;color:var(--cyan);}
+.match-items{display:flex;flex-direction:column;gap:7px;}
+.match-item{padding:10px 13px;border-radius:6px;border:1px solid rgba(0,245,255,0.12);background:rgba(0,245,255,0.03);cursor:pointer;font-weight:600;font-size:0.82rem;transition:all 0.2s;text-align:center;}
+.match-item:hover:not(.matched):not(.wrong-match){border-color:var(--cyan);background:rgba(0,245,255,0.07);}
+.match-item.selected{border-color:var(--green);background:rgba(0,255,136,0.07);color:var(--green);}
+.match-item.matched{border-color:rgba(0,255,136,0.3);background:rgba(0,255,136,0.06);cursor:default;opacity:0.55;}
+.match-item.wrong-match{border-color:#ff4060;background:rgba(255,64,96,0.08);}
+.drag-instruction{font-size:0.78rem;opacity:0.45;margin-bottom:12px;text-align:center;font-family:'Share Tech Mono',monospace;}
+.drag-words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px;min-height:42px;}
+.drag-word{padding:7px 14px;border-radius:4px;border:1px solid rgba(0,245,255,0.2);background:rgba(0,245,255,0.05);cursor:pointer;font-weight:700;font-size:0.8rem;transition:all 0.2s;user-select:none;font-family:'Share Tech Mono',monospace;color:var(--cyan);}
+.drag-word:hover:not(.used){border-color:var(--green);color:var(--green);transform:translateY(-2px);}
+.drag-word.selected{border-color:var(--green);background:rgba(0,255,136,0.08);color:var(--green);}
+.drag-word.used{opacity:0.18;pointer-events:none;}
+.drag-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px;}
+.drag-zone{min-height:85px;border-radius:8px;border:1px dashed rgba(0,245,255,0.2);padding:10px;transition:all 0.2s;}
+.drag-zone.over{border-color:var(--cyan);background:rgba(0,245,255,0.05);}
+.drag-zone-label{font-size:0.68rem;font-weight:800;opacity:0.45;margin-bottom:7px;text-transform:uppercase;letter-spacing:0.8px;font-family:'Share Tech Mono',monospace;color:var(--cyan);}
+.drag-zone-items{display:flex;flex-wrap:wrap;gap:4px;min-height:32px;}
+.dropped-word{padding:4px 9px;border-radius:3px;font-size:0.72rem;font-weight:700;background:rgba(0,245,255,0.1);cursor:pointer;font-family:'Share Tech Mono',monospace;border:1px solid rgba(0,245,255,0.2);color:var(--cyan);}
+.dropped-word:hover{background:rgba(255,64,96,0.15);border-color:#ff4060;color:#ff6080;}
+.btn{padding:10px 24px;border-radius:4px;border:none;font-family:'Exo 2',sans-serif;font-size:0.88rem;font-weight:800;cursor:pointer;transition:all 0.2s;}
+.btn-primary{background:transparent;color:var(--cyan);border:1px solid var(--cyan);}
+.btn-primary:hover{background:rgba(0,245,255,0.1);box-shadow:0 0 16px rgba(0,245,255,0.2);transform:translateY(-1px);}
+.btn-secondary{background:rgba(255,255,255,0.06);color:white;border:1px solid rgba(255,255,255,0.12);}
+.btn-secondary:hover{background:rgba(255,255,255,0.1);}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.feedback{padding:12px 16px;border-radius:6px;margin:12px 0;font-weight:700;text-align:center;font-size:0.86rem;animation:pop 0.3s ease;font-family:'Share Tech Mono',monospace;}
+@keyframes pop{from{transform:scale(0.92);opacity:0}to{transform:scale(1);opacity:1}}
+.correct-fb{background:rgba(0,255,136,0.1);border:1px solid var(--green);color:var(--green);}
+.wrong-fb{background:rgba(255,64,96,0.1);border:1px solid #ff4060;color:#ff6080;}
+.lower-badge{background:rgba(0,245,255,0.12);color:var(--cyan);border:1px solid rgba(0,245,255,0.25);}
+.upper-badge{background:rgba(189,0,255,0.12);color:#d966ff;border:1px solid rgba(189,0,255,0.25);}
+.junior-badge{background:rgba(0,255,136,0.12);color:var(--green);border:1px solid rgba(0,255,136,0.25);}
+.results-screen{text-align:center;padding:26px;}
+.results-screen .trophy{font-size:4.5rem;filter:drop-shadow(0 0 20px rgba(0,245,255,0.5));}
+.results-screen h2{font-family:'Share Tech Mono',monospace;font-size:1.8rem;color:var(--cyan);margin:12px 0;}
+.results-screen .final-score{font-size:3rem;font-family:'Share Tech Mono',monospace;color:var(--green);}
+@media(max-width:680px){.layout{grid-template-columns:1fr}.game-list{display:none}.quiz-options{grid-template-columns:1fr}.match-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <div class="topbar-title">&gt;_ COMPUTER SCIENCE</div>
+    <div class="topbar-sub">19 games · Grade 1 – Grade 9 · CBC Kenya</div>
+  </div>
+  <div class="topbar-badge">[ LOADED ]</div>
+</div>
+<div class="filter-bar">
+  <button class="ftab active" onclick="filterTopic('all',this)">All Topics</button>
+  <button class="ftab" onclick="filterTopic('Digital Literacy',this)">💻 Digital Literacy</button>
+  <button class="ftab" onclick="filterTopic('Coding',this)">⌨️ Coding</button>
+  <button class="ftab" onclick="filterTopic('Programming Logic',this)">🧠 Logic</button>
+  <button class="ftab" onclick="filterTopic('Technology',this)">🔧 Technology</button>
+</div>
+<div class="grade-bar">
+  <button class="gtab active" onclick="filterGrade('all',this)">All Grades</button>
+  <button class="gtab" onclick="filterGrade('lower',this)">Lower (1–3)</button>
+  <button class="gtab" onclick="filterGrade('upper',this)">Upper (4–6)</button>
+  <button class="gtab" onclick="filterGrade('junior',this)">Junior (7–9)</button>
+</div>
+<div class="layout">
+  <div class="game-list" id="gameList"></div>
+  <div class="game-area" id="gameArea">
+    <div class="welcome-screen">
+      <div class="big-icon">💻</div>
+      <h2>&gt;_ SELECT A MODULE</h2>
+      <p>Explore digital literacy, coding fundamentals, programming logic and technology awareness.</p>
+    </div>
+  </div>
+</div>
+<script>
+const games=[
+{id:1,grade:"lower",topic:"Digital Literacy",icon:"🖥️",title:"Parts of a Computer",subject:"Digital Literacy",type:"match",gradeLabel:"Gr 1–3",desc:"Match each computer part to what it does",pairs:[{left:"Monitor 🖥️",right:"Displays the screen"},{left:"Keyboard ⌨️",right:"Types letters & numbers"},{left:"Mouse 🖱️",right:"Moves the cursor"},{left:"CPU 🧠",right:"Processes all information"},{left:"Speaker 🔊",right:"Outputs sound"}]},
+{id:2,grade:"lower",topic:"Digital Literacy",icon:"📱",title:"Digital Devices Around Us",subject:"Digital Literacy",type:"quiz",gradeLabel:"Gr 1–3",desc:"Identify digital devices and how we use them",questions:[{q:"Which device can you use to make a phone call?",opts:["Smartphone","Television","Refrigerator","Calculator"],ans:0},{q:"What is the internet?",opts:["A global network connecting computers","A type of game","A computer part","A school subject"],ans:0},{q:"Which of these is an INPUT device?",opts:["Keyboard","Monitor","Printer","Speaker"],ans:0},{q:"A tablet is:",opts:["A portable touchscreen computer","A type of medicine","A notebook","A TV remote"],ans:0},{q:"What does a printer do?",opts:["Prints documents on paper","Connects to internet","Stores data","Displays videos"],ans:0}]},
+{id:3,grade:"lower",topic:"Digital Literacy",icon:"🔐",title:"Staying Safe Online",subject:"Digital Literacy",type:"quiz",gradeLabel:"Gr 1–3",desc:"Learn the basics of online safety for young learners",questions:[{q:"Should you share your home address online with strangers?",opts:["No, never","Yes, always","Only with friends","Only on weekends"],ans:0},{q:"A strong password should:",opts:["Use letters, numbers and symbols","Be your pet's name","Be very short","Be shared with everyone"],ans:0},{q:"If someone online makes you uncomfortable, you should:",opts:["Tell a trusted adult","Keep it secret","Reply angrily","Ignore it forever"],ans:0},{q:"Screen time means:",opts:["Time spent using digital devices","Time at the cinema","A type of exercise","A school subject"],ans:0},{q:"It is safe to open email attachments from:",opts:["People you know and trust","Anyone who sends them","Random strangers","All email addresses"],ans:0}]},
+{id:4,grade:"lower",topic:"Coding",icon:"🤖",title:"Intro to Algorithms",subject:"Coding",type:"drag",gradeLabel:"Gr 1–3",desc:"Sort these steps into correct order for a simple algorithm",words:["Start","Get ingredients","Mix ingredients","Bake in oven","Let it cool","Serve the cake","End","Preheat oven"],zones:[{label:"1️⃣ First Steps",correct:["Start","Preheat oven","Get ingredients"]},{label:"2️⃣ Middle Steps",correct:["Mix ingredients","Bake in oven","Let it cool"]},{label:"3️⃣ Final Steps",correct:["Serve the cake","End"]}]},
+{id:5,grade:"lower",topic:"Programming Logic",icon:"🔢",title:"Binary Numbers Intro",subject:"Programming Logic",type:"match",gradeLabel:"Gr 1–3",desc:"Match binary numbers to their decimal values",pairs:[{left:"0000",right:"0"},{left:"0001",right:"1"},{left:"0010",right:"2"},{left:"0100",right:"4"},{left:"1000",right:"8"}]},
+{id:6,grade:"lower",topic:"Technology",icon:"🌐",title:"Technology Around Us",subject:"Technology Awareness",type:"drag",gradeLabel:"Gr 1–3",desc:"Sort these technologies into old and new categories",words:["Smartphone","Abacus","Telegraph","Laptop","Radio","Smartwatch","Typewriter","Tablet"],zones:[{label:"📜 Old Technology",correct:["Abacus","Telegraph","Radio","Typewriter"]},{label:"🚀 New Technology",correct:["Smartphone","Laptop","Smartwatch","Tablet"]}]},
+{id:7,grade:"upper",topic:"Digital Literacy",icon:"📊",title:"Spreadsheet Basics",subject:"Digital Literacy",type:"quiz",gradeLabel:"Gr 4–6",desc:"Learn how spreadsheet software works",questions:[{q:"In a spreadsheet, rows are labelled with:",opts:["Numbers","Letters","Symbols","Colours"],ans:0},{q:"In a spreadsheet, columns are labelled with:",opts:["Letters","Numbers","Symbols","Colours"],ans:0},{q:"What is a cell in a spreadsheet?",opts:["The intersection of a row and column","A type of formula","A spreadsheet file","A chart type"],ans:0},{q:"The formula =SUM(A1:A5) will:",opts:["Add all values from A1 to A5","Multiply A1 and A5","Find the average","Count the cells"],ans:0},{q:"Which of these is a spreadsheet application?",opts:["Microsoft Excel","Microsoft Word","Adobe Photoshop","VLC Media Player"],ans:0}]},
+{id:8,grade:"upper",topic:"Coding",icon:"⌨️",title:"Scratch Programming",subject:"Coding",type:"match",gradeLabel:"Gr 4–6",desc:"Match Scratch programming blocks to what they do",pairs:[{left:"move 10 steps",right:"Moves sprite forward"},{left:"say Hello! for 2s",right:"Shows a speech bubble"},{left:"when flag clicked",right:"Starts the program"},{left:"repeat 10",right:"Runs a loop 10 times"},{left:"if then",right:"Checks a condition"}]},
+{id:9,grade:"upper",topic:"Programming Logic",icon:"🔀",title:"Conditionals & Loops",subject:"Programming Logic",type:"quiz",gradeLabel:"Gr 4–6",desc:"Test your knowledge of programming logic concepts",questions:[{q:"A loop is used to:",opts:["Repeat a block of code multiple times","Stop a program","Create a variable","Display output"],ans:0},{q:"An IF statement checks:",opts:["Whether a condition is true or false","The speed of a program","The colour of text","How many loops to run"],ans:0},{q:"What is a variable in programming?",opts:["A named container that stores data","A type of loop","An error in code","A programming language"],ans:0},{q:"A while loop runs:",opts:["As long as the condition is true","Only once","A fixed number of times","When the program ends"],ans:0},{q:"What is debugging?",opts:["Finding and fixing errors in code","Writing new code","Deleting a program","Running a program faster"],ans:0}]},
+{id:10,grade:"upper",topic:"Coding",icon:"🐍",title:"Python Fundamentals",subject:"Coding",type:"drag",gradeLabel:"Gr 4–6",desc:"Sort these Python concepts into the correct categories",words:["print()","for loop","if/else","int","while loop","str","def","bool"],zones:[{label:"📦 Data Types",correct:["int","str","bool"]},{label:"🔄 Control Flow",correct:["for loop","if/else","while loop"]},{label:"🛠️ Functions",correct:["print()","def"]}]},
+{id:11,grade:"upper",topic:"Technology",icon:"🌐",title:"How the Internet Works",subject:"Technology Awareness",type:"quiz",gradeLabel:"Gr 4–6",desc:"Understand the basics of how the internet functions",questions:[{q:"What does HTTP stand for?",opts:["HyperText Transfer Protocol","High Tech Transfer Program","Home Terminal Transfer Port","Hyperlink Text Transfer Page"],ans:0},{q:"What is an IP address?",opts:["A unique number identifying a device on a network","A type of internet plan","A website address","An email address"],ans:0},{q:"What does a web browser do?",opts:["Displays websites from the internet","Stores all internet data","Creates websites","Sends emails"],ans:0},{q:"What is WiFi?",opts:["Wireless internet connectivity","A type of computer","A coding language","An email service"],ans:0},{q:"What is a search engine?",opts:["A tool to find information on the internet","An email application","A type of browser","An internet provider"],ans:0}]},
+{id:12,grade:"upper",topic:"Digital Literacy",icon:"🔒",title:"Cybersecurity Basics",subject:"Digital Literacy",type:"match",gradeLabel:"Gr 4–6",desc:"Match cybersecurity threats to their descriptions",pairs:[{left:"Virus",right:"Malicious software that spreads"},{left:"Phishing",right:"Fake messages to steal info"},{left:"Firewall",right:"Blocks unauthorised network access"},{left:"Encryption",right:"Scrambles data to protect it"},{left:"Malware",right:"Any harmful software program"}]},
+{id:13,grade:"upper",topic:"Programming Logic",icon:"🗂️",title:"Data & File Management",subject:"Programming Logic",type:"drag",gradeLabel:"Gr 4–6",desc:"Sort file types into the correct categories",words:["MP3","DOCX","MP4","XLSX","JPG","PDF","MOV","PNG"],zones:[{label:"🖼️ Images",correct:["JPG","PNG"]},{label:"📄 Documents",correct:["DOCX","XLSX","PDF"]},{label:"🎵 Audio",correct:["MP3"]},{label:"🎬 Video",correct:["MP4","MOV"]}]},
+{id:14,grade:"junior",topic:"Coding",icon:"🐍",title:"Python: Variables & Logic",subject:"Coding",type:"quiz",gradeLabel:"Gr 7–9",desc:"Test your Python programming knowledge",questions:[{q:"What is the output of: print(2 ** 3)?",opts:["8","6","9","23"],ans:0},{q:"What data type is: name = 'Amina'?",opts:["String (str)","Integer (int)","Boolean (bool)","Float"],ans:0},{q:"A Python list is defined using:",opts:["Square brackets [ ]","Curly brackets { }","Round brackets ( )","Angle brackets < >"],ans:0},{q:"What does len('Kenya') return?",opts:["5","6","4","7"],ans:0},{q:"Which keyword defines a function in Python?",opts:["def","fun","function","define"],ans:0}]},
+{id:15,grade:"junior",topic:"Programming Logic",icon:"🧩",title:"Algorithms & Flowcharts",subject:"Programming Logic",type:"match",gradeLabel:"Gr 7–9",desc:"Match flowchart symbols to their meanings",pairs:[{left:"Oval shape",right:"Start or End"},{left:"Rectangle",right:"Process / Action step"},{left:"Diamond",right:"Decision (Yes/No)"},{left:"Parallelogram",right:"Input or Output"},{left:"Arrow",right:"Flow of direction"}]},
+{id:16,grade:"junior",topic:"Coding",icon:"🌐",title:"HTML & Web Basics",subject:"Coding",type:"match",gradeLabel:"Gr 7–9",desc:"Match HTML tags to their purpose",pairs:[{left:"<h1>",right:"Main heading"},{left:"<p>",right:"Paragraph of text"},{left:"<img>",right:"Displays an image"},{left:"<a href>",right:"Creates a hyperlink"},{left:"<div>",right:"Groups/sections content"}]},
+{id:17,grade:"junior",topic:"Technology",icon:"🤖",title:"Artificial Intelligence",subject:"Technology Awareness",type:"quiz",gradeLabel:"Gr 7–9",desc:"Explore the concepts and applications of AI",questions:[{q:"What does AI stand for?",opts:["Artificial Intelligence","Automated Internet","Advanced Integration","Automatic Input"],ans:0},{q:"Machine learning is:",opts:["AI that learns from data without being explicitly programmed","A type of robot","A programming language","An internet protocol"],ans:0},{q:"Which is an example of AI in everyday life?",opts:["Voice assistants like Siri or Alexa","A light switch","A printed book","A bicycle"],ans:0},{q:"What is a neural network?",opts:["A computing system inspired by the human brain","A type of computer virus","A social media network","A wireless connection"],ans:0},{q:"Ethical concerns about AI include:",opts:["Bias in data and privacy issues","It runs too fast","It uses too little power","It never makes mistakes"],ans:0}]},
+{id:18,grade:"junior",topic:"Programming Logic",icon:"🗄️",title:"Databases & SQL",subject:"Programming Logic",type:"drag",gradeLabel:"Gr 7–9",desc:"Sort SQL commands into what they do",words:["SELECT","INSERT","UPDATE","DELETE","CREATE TABLE","DROP TABLE","WHERE","ORDER BY"],zones:[{label:"📖 Read Data",correct:["SELECT","WHERE","ORDER BY"]},{label:"✏️ Write Data",correct:["INSERT","UPDATE"]},{label:"🗑️ Remove Data",correct:["DELETE","DROP TABLE"]},{label:"🏗️ Structure",correct:["CREATE TABLE"]}]},
+{id:19,grade:"junior",topic:"Technology",icon:"☁️",title:"Cloud & Networks",subject:"Technology Awareness",type:"quiz",gradeLabel:"Gr 7–9",desc:"Understand cloud computing and network architecture",questions:[{q:"Cloud computing means:",opts:["Storing and accessing data over the internet","Weather forecasting technology","A type of hardware","An offline storage method"],ans:0},{q:"What is a LAN?",opts:["Local Area Network — connects devices in a small area","Long Access Node","Large Area Network","Linked Application Node"],ans:0},{q:"Which cloud service lets you store files online?",opts:["Google Drive / OneDrive","Microsoft Word","Adobe Photoshop","VLC Player"],ans:0},{q:"Bandwidth refers to:",opts:["The amount of data transferred per second","The weight of a computer","The size of a monitor","Number of programs installed"],ans:0},{q:"What is a server?",opts:["A computer that provides services to other computers","A type of keyboard","An internet browser","A file extension"],ans:0}]}
+];
+
+let currentGame=null,score=0,questionIndex=0,selectedLeft=null,matchedPairs=[],dragSelected=null,droppedItems={},activeGrade="all",activeTopic="all";
+const gradeConfig={lower:{label:"Lower (1–3)",badgeClass:"lower-badge"},upper:{label:"Upper (4–6)",badgeClass:"upper-badge"},junior:{label:"Junior (7–9)",badgeClass:"junior-badge"}};
+const typeEmoji={quiz:"❓",match:"🔗",drag:"🖱️"};
+
+function renderList(){
+  const list=document.getElementById('gameList');list.innerHTML='';
+  ['lower','upper','junior'].forEach(g=>{
+    const filtered=games.filter(gm=>gm.grade===g&&(activeGrade==='all'||activeGrade===g)&&(activeTopic==='all'||activeTopic===gm.topic));
+    if(!filtered.length)return;
+    const cfg=gradeConfig[g],group=document.createElement('div');
+    group.className='grade-group';group.innerHTML=`<div class="grade-label">${cfg.label}</div>`;
+    filtered.forEach(gm=>{
+      const item=document.createElement('div');
+      item.className='game-item'+(currentGame&&currentGame.id===gm.id?' active':'');
+      item.innerHTML=`<div class="game-icon">${gm.icon}</div><div class="game-info"><div class="game-name">${gm.title}</div><div class="game-type">${gm.topic} · ${typeEmoji[gm.type]}</div></div><div class="game-badge ${cfg.badgeClass}">${g.toUpperCase()}</div>`;
+      item.onclick=()=>loadGame(gm);group.appendChild(item);
+    });list.appendChild(group);
+  });
+}
+function filterTopic(t,btn){activeTopic=t;document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderList();}
+function filterGrade(g,btn){activeGrade=g;document.querySelectorAll('.gtab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderList();}
+function loadGame(gm){currentGame=gm;score=0;questionIndex=0;selectedLeft=null;matchedPairs=[];dragSelected=null;droppedItems={};renderList();if(gm.type==='quiz')renderQuiz();if(gm.type==='match')renderMatch();if(gm.type==='drag')renderDrag();}
+function gameShell(gm){
+  const cfg=gradeConfig[gm.grade],total=gm.type==='quiz'?gm.questions.length:gm.type==='match'?gm.pairs.length:gm.words.length;
+  return `<div class="game-card"><div class="game-header"><div class="game-header-icon">${gm.icon}</div><div class="game-header-info"><h2>${gm.title}</h2><p>${gm.desc}</p><div class="game-meta"><span class="meta-tag">${gm.topic}</span><span class="meta-tag game-badge ${cfg.badgeClass}">${gm.gradeLabel}</span><span class="meta-tag">${typeEmoji[gm.type]} ${gm.type}</span></div></div></div><div class="score-bar"><span style="font-family:'Share Tech Mono',monospace;opacity:0.6">SCORE</span><span class="score-val" id="scoreDisplay">0</span><span id="progressLabel" style="font-family:'Share Tech Mono',monospace;opacity:0.6">1/${total}</span></div><div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div><div id="gameBody"></div></div>`;
+}
+function renderQuiz(){document.getElementById('gameArea').innerHTML=gameShell(currentGame);showQuestion();}
+function showQuestion(){
+  const gm=currentGame;if(questionIndex>=gm.questions.length){showResults();return;}
+  const q=gm.questions[questionIndex];
+  document.getElementById('progressBar').style.width=(questionIndex/gm.questions.length*100)+'%';
+  document.getElementById('scoreDisplay').innerText=score;
+  document.getElementById('progressLabel').innerText=`${questionIndex+1}/${gm.questions.length}`;
+  document.getElementById('gameBody').innerHTML=`<div class="quiz-question">${q.q}</div><div class="quiz-options">${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i},${q.ans},this)">${o}</button>`).join('')}</div><div id="quizFeedback"></div>`;
+}
+function answerQuiz(chosen,correct,btn){
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('quizFeedback');
+  if(chosen===correct){btn.classList.add('correct');score++;fb.innerHTML=`<div class="feedback correct-fb">// CORRECT ✓</div>`;}
+  else{btn.classList.add('wrong');document.querySelectorAll('.quiz-opt')[correct].classList.add('correct');fb.innerHTML=`<div class="feedback wrong-fb">// ERROR — correct: ${currentGame.questions[questionIndex].opts[correct]}</div>`;}
+  document.getElementById('scoreDisplay').innerText=score;
+  setTimeout(()=>{questionIndex++;showQuestion();},1600);
+}
+function renderMatch(){document.getElementById('gameArea').innerHTML=gameShell(currentGame);matchedPairs=[];selectedLeft=null;document.getElementById('progressLabel').innerText=`0/${currentGame.pairs.length}`;showMatchBoard();}
+function showMatchBoard(){
+  const gm=currentGame,shuffled=[...gm.pairs.map(p=>p.right)].sort(()=>Math.random()-0.5);
+  document.getElementById('gameBody').innerHTML=`<div class="match-grid"><div><div class="match-col-label">// Column A</div><div class="match-items">${gm.pairs.map((p,i)=>`<div class="match-item ${matchedPairs.includes(i)?'matched':''}" id="left-${i}" onclick="selectLeft(${i})">${p.left}</div>`).join('')}</div></div><div><div class="match-col-label">// Column B</div><div class="match-items">${shuffled.map(r=>{const oi=gm.pairs.findIndex(p=>p.right===r);return `<div class="match-item ${matchedPairs.includes(oi)?'matched':''}" onclick="selectRight('${r.replace(/'/g,"\'")}',this)">${r}</div>`;}).join('')}</div></div></div><div id="matchFeedback"></div>`;
+}
+function selectLeft(idx){if(matchedPairs.includes(idx))return;selectedLeft=idx;document.querySelectorAll('.match-items .match-item').forEach(el=>el.classList.remove('selected'));document.getElementById(`left-${idx}`).classList.add('selected');}
+function selectRight(value,el){
+  if(selectedLeft===null){document.getElementById('matchFeedback').innerHTML=`<div class="feedback wrong-fb">// Select Column A first</div>`;return;}
+  const correct=currentGame.pairs[selectedLeft].right;
+  if(value===correct){matchedPairs.push(selectedLeft);score++;document.getElementById('scoreDisplay').innerText=score;document.getElementById('progressBar').style.width=(matchedPairs.length/currentGame.pairs.length*100)+'%';document.getElementById('progressLabel').innerText=`${matchedPairs.length}/${currentGame.pairs.length}`;document.getElementById('matchFeedback').innerHTML=`<div class="feedback correct-fb">// MATCH FOUND ✓</div>`;selectedLeft=null;setTimeout(()=>{if(matchedPairs.length===currentGame.pairs.length)showResults();else showMatchBoard();},800);}
+  else{document.getElementById(`left-${selectedLeft}`).classList.add('wrong-match');el.classList.add('wrong-match');document.getElementById('matchFeedback').innerHTML=`<div class="feedback wrong-fb">// NO MATCH</div>`;setTimeout(()=>{document.getElementById(`left-${selectedLeft}`).classList.remove('wrong-match','selected');el.classList.remove('wrong-match');selectedLeft=null;},900);}
+}
+function renderDrag(){document.getElementById('gameArea').innerHTML=gameShell(currentGame);droppedItems={};dragSelected=null;currentGame.zones.forEach(z=>droppedItems[z.label]=[]);document.getElementById('progressLabel').innerText=`0/${currentGame.words.length}`;showDragBoard();}
+function showDragBoard(){
+  const gm=currentGame,used=Object.values(droppedItems).flat();
+  document.getElementById('gameBody').innerHTML=`<p class="drag-instruction">// click to select a token → click category to assign · click placed token to remove</p><div class="drag-words">${gm.words.map(w=>`<div class="drag-word ${used.includes(w)?'used':''} ${dragSelected===w?'selected':''}" onclick="selectWord('${w}')">${w}</div>`).join('')}</div><div class="drag-categories">${gm.zones.map(z=>`<div class="drag-zone" onclick="dropWord('${z.label.replace(/'/g,"\'")}')"><div class="drag-zone-label">${z.label}</div><div class="drag-zone-items">${(droppedItems[z.label]||[]).map(w=>`<div class="dropped-word" onclick="returnWord(event,'${w}','${z.label.replace(/'/g,"\'")}'">${w} ✕</div>`).join('')}</div></div>`).join('')}</div><div id="dragFeedback"></div><div class="btn-row" style="margin-top:12px;"><button class="btn btn-primary" onclick="checkDrag()">RUN CHECK ▶</button><button class="btn btn-secondary" onclick="renderDrag()">RESET ↺</button></div>`;
+}
+function selectWord(w){if(Object.values(droppedItems).flat().includes(w))return;dragSelected=(dragSelected===w)?null:w;showDragBoard();}
+function dropWord(z){if(!dragSelected){document.getElementById('dragFeedback').innerHTML=`<div class="feedback wrong-fb">// select a token first</div>`;return;}if(Object.values(droppedItems).flat().includes(dragSelected))return;droppedItems[z].push(dragSelected);dragSelected=null;showDragBoard();}
+function returnWord(e,w,z){e.stopPropagation();droppedItems[z]=droppedItems[z].filter(x=>x!==w);showDragBoard();}
+function checkDrag(){const gm=currentGame,total=gm.words.length,used=Object.values(droppedItems).flat();if(used.length<total){document.getElementById('dragFeedback').innerHTML=`<div class="feedback wrong-fb">// ${total-used.length} tokens unassigned</div>`;return;}let correct=0;gm.zones.forEach(z=>{z.correct.forEach(w=>{if((droppedItems[z.label]||[]).includes(w))correct++;});});score=correct;document.getElementById('scoreDisplay').innerText=score;document.getElementById('progressBar').style.width='100%';setTimeout(showResults,800);}
+function showResults(){
+  const gm=currentGame,total=gm.type==='quiz'?gm.questions.length:gm.type==='match'?gm.pairs.length:gm.words.length,pct=Math.round((score/total)*100);
+  const trophy=pct>=80?'🏆':pct>=50?'🥈':'🎯',msg=pct>=80?'COMPILE SUCCESS':pct>=50?'BUILD PASSED':'DEBUG NEEDED';
+  document.getElementById('gameArea').innerHTML=`<div class="game-card"><div class="results-screen"><div class="trophy">${trophy}</div><h2>${msg}</h2><div class="final-score">${score}/${total}</div><p style="opacity:0.45;margin:12px 0 24px;font-family:'Share Tech Mono',monospace;">${pct}% · ${gm.title}</p><div class="btn-row"><button class="btn btn-primary" onclick="loadGame(currentGame)">RE-RUN ▶</button><button class="btn btn-secondary" onclick="backToList()">← BACK</button></div></div></div>`;
+}
+function backToList(){currentGame=null;renderList();document.getElementById('gameArea').innerHTML=`<div class="welcome-screen"><div class="big-icon">💻</div><h2>&gt;_ SELECT A MODULE</h2><p>Choose a game from the panel to start learning.</p></div>`;}
+renderList();
+</script>
+</body>
+</html>

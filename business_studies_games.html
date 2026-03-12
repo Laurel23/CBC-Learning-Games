@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Studies – Grade 7–9</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ── ROOT ── */
+:root {
+  --subject:#e67e22; --subject-dark:#d35400;
+  --bg:#f4f7f6; --sidebar-w:260px; --header-h:60px;
+  --g-orange:#ff6b35; --g-yellow:#ffd166; --g-green:#06d6a0; --g-dark:#1a1a2e; --g-card:#16213e;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Nunito',sans-serif; background:var(--bg); overflow:hidden; height:100vh; }
+
+/* ── SIDEBAR ── */
+#sidebar {
+  position:fixed; top:0; left:0; width:var(--sidebar-w); height:100%;
+  background:#2c3e50; color:white; display:flex; flex-direction:column; z-index:100;
+}
+.logo-area { padding:20px; text-align:center; border-bottom:1px solid #34495e; }
+.logo-area h2 { margin:0; font-size:1.1rem; color:#4a90e2; }
+.logo-area p  { margin:5px 0 0; font-size:0.78rem; opacity:0.6; }
+nav { flex:1; overflow-y:auto; padding:10px 0; }
+.nav-item {
+  padding:13px 18px; cursor:pointer; display:flex; align-items:center;
+  transition:background 0.2s; border-left:4px solid transparent; gap:10px;
+}
+.nav-item:hover  { background:#34495e; }
+.nav-item.active { background:#34495e; border-left-color:#4a90e2; }
+.nav-icon { font-size:1.1rem; }
+.nav-label { flex:1; font-size:0.88rem; font-weight:700; }
+.nav-badge {
+  color:white; border-radius:10px; padding:2px 8px;
+  font-size:0.68rem; font-weight:800; background:#e67e22;
+}
+.nav-back {
+  padding:14px 18px; border-top:1px solid #34495e;
+  cursor:pointer; display:flex; align-items:center; gap:10px;
+  font-size:0.88rem; color:#aaa; font-weight:700;
+  transition:background 0.2s;
+}
+.nav-back:hover { background:#34495e; color:white; }
+
+/* ── MAIN ── */
+#main { margin-left:var(--sidebar-w); height:100%; display:flex; flex-direction:column; }
+header {
+  height:var(--header-h); background:white; border-bottom:1px solid #e0e0e0;
+  display:flex; align-items:center; padding:0 24px; gap:12px; flex-shrink:0;
+}
+header h3 { margin:0; font-size:1rem; flex:1; }
+.badge-orange { background:var(--subject); color:white; border-radius:20px; padding:3px 12px; font-size:0.75rem; font-weight:800; }
+.badge-gray   { background:#f0f0f0; color:#555; border-radius:20px; padding:3px 12px; font-size:0.75rem; font-weight:600; }
+
+#content-area { flex:1; overflow-y:auto; padding:26px 24px; background:var(--bg); }
+
+/* ── DASHBOARD ── */
+.page-intro {
+  background:linear-gradient(135deg,#fff8f3,#fff3e6);
+  border:1px solid #ffd9b3; border-radius:12px;
+  padding:16px 20px; margin-bottom:26px;
+  display:flex; align-items:center; gap:14px;
+}
+.intro-icon { font-size:2.2rem; }
+.intro-text h2 { margin:0 0 3px; font-size:1rem; color:var(--subject-dark); }
+.intro-text p  { margin:0; font-size:0.82rem; color:#888; }
+
+.topic-section  { margin-bottom:28px; }
+.topic-header {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:12px; padding-bottom:7px;
+  border-bottom:2px solid #e0e0e0;
+}
+.topic-dot   { width:10px; height:10px; border-radius:50%; background:var(--subject); flex-shrink:0; }
+.topic-header h4 { margin:0; font-size:0.92rem; color:#333; }
+.topic-count { margin-left:auto; font-size:0.76rem; color:#bbb; }
+.game-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:13px; }
+
+.game-card {
+  background:white; border-radius:10px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.06);
+  overflow:hidden; cursor:pointer;
+  transition:transform 0.2s, box-shadow 0.2s;
+}
+.game-card:hover { transform:translateY(-3px); box-shadow:0 6px 18px rgba(0,0,0,0.12); }
+.card-img {
+  height:90px;
+  background:linear-gradient(135deg,#fff3e6,#ffe0b2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:2.2rem; border-bottom:1px solid #f5e0cc;
+}
+.card-body { padding:10px 12px; }
+.card-title { margin:0 0 7px; font-size:0.82rem; color:#333; line-height:1.3; font-weight:700; }
+.grade-pill { display:inline-block; border-radius:20px; padding:2px 9px; font-size:0.67rem; font-weight:800; color:white; background:var(--subject); }
+
+/* ── GAME VIEW ── */
+#game-view { display:none; flex:1; flex-direction:column; overflow:hidden; }
+#game-view.active { display:flex; }
+#game-inner { flex:1; overflow-y:auto; background:#0d0d0d; }
+
+/* ── SHARED GAME STYLES ── */
+.g-wrap { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 16px; }
+
+/* hud */
+.g-hud { display:flex; gap:14px; border-radius:12px; padding:11px 20px; margin-bottom:20px; flex-wrap:wrap; justify-content:center; }
+.g-hud-item .val { font-size:1.3rem; font-weight:900; }
+.g-hud-item .lbl { font-size:0.68rem; text-transform:uppercase; letter-spacing:1px; }
+
+.g-box { width:100%; max-width:640px; border-radius:18px; padding:26px; animation:gsu 0.35s ease; }
+@keyframes gsu { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+.g-phase { font-size:0.72rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; margin-bottom:7px; }
+.g-q     { font-size:1.08rem; font-weight:700; line-height:1.5; margin-bottom:16px; }
+
+.g-opts  { display:grid; gap:9px; }
+.g-opt {
+  border:2px solid; padding:11px 15px; border-radius:10px;
+  text-align:left; cursor:pointer; font-family:'Nunito',sans-serif;
+  font-size:0.88rem; font-weight:600; transition:all 0.2s;
+}
+.g-opt:hover:not(:disabled) { transform:translateX(4px); }
+.g-opt.correct { }
+.g-opt.wrong   { }
+
+.g-fb { margin-top:11px; padding:10px 14px; border-radius:9px; font-size:0.86rem; font-weight:700; display:none; }
+.g-fb.show { display:block; }
+
+.g-btn {
+  margin-top:16px; border:none; padding:11px 26px; border-radius:10px;
+  font-family:'Nunito',sans-serif; font-size:0.95rem; font-weight:800;
+  cursor:pointer; transition:all 0.2s;
+}
+.g-btn:hover { transform:scale(1.04); }
+.g-btn:disabled { opacity:0.4; cursor:default; transform:none; }
+
+.g-progress { width:100%; height:6px; border-radius:3px; margin-bottom:20px; overflow:hidden; }
+.g-progress-fill { height:100%; transition:width 0.4s; border-radius:3px; }
+
+.g-scenario { border-left:4px solid; border-radius:10px; padding:13px; margin-bottom:14px; font-size:0.86rem; line-height:1.6; }
+.g-fill-inp {
+  width:100%; border:2px solid; border-radius:10px; padding:10px 15px;
+  color:white; font-family:'Nunito',sans-serif; font-size:0.95rem; font-weight:700; outline:none;
+}
+
+/* match */
+.g-match-area { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+.g-match-col  { flex:1; min-width:130px; }
+.g-match-col h4 { font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+.g-match-term {
+  border:2px solid; border-radius:8px; padding:9px 11px;
+  font-size:0.83rem; font-weight:700; margin-bottom:7px;
+  cursor:pointer; transition:all 0.2s; user-select:none;
+}
+.g-drop-def {
+  border:2px dashed; border-radius:8px; padding:9px 11px;
+  min-height:42px; font-size:0.8rem; font-weight:600; margin-bottom:7px; transition:all 0.2s;
+}
+
+/* sort */
+.g-sort-area { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+.g-sort-col  { flex:1; min-width:120px; }
+.g-sort-col h4 { font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:7px; }
+.g-sort-item {
+  border:2px solid; border-radius:8px; padding:9px 11px;
+  font-size:0.82rem; font-weight:700; margin-bottom:6px;
+  cursor:pointer; transition:all 0.2s; user-select:none;
+}
+.g-drop-col { min-height:46px; border:2px dashed; border-radius:8px; padding:6px; transition:all 0.2s; }
+
+/* result */
+.g-result   { text-align:center; padding:18px 0; }
+.g-big      { font-size:3rem; font-weight:900; }
+.g-stars    { font-size:1.8rem; letter-spacing:6px; margin:10px 0; }
+
+/* invest cards */
+.g-invest-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.g-invest-card {
+  border:2px solid; border-radius:12px; padding:13px;
+  cursor:pointer; transition:all 0.2s; text-align:center;
+}
+.g-invest-card:hover { transform:scale(1.03); }
+
+/* stall */
+.g-items-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; margin-bottom:12px; }
+.g-market-item {
+  border:2px solid; border-radius:10px; padding:10px;
+  text-align:center; cursor:pointer; transition:all 0.2s;
+}
+.g-market-item:hover { }
+
+/* resource grid */
+.g-res-grid  { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:12px; }
+.g-res-card  { border:2px solid; border-radius:10px; padding:11px; cursor:pointer; transition:all 0.2s; text-align:center; }
+.g-res-card:hover { transform:scale(1.03); }
+
+/* receipt */
+.g-receipt { border:1px solid; border-radius:12px; padding:15px; margin-bottom:13px; font-size:0.84rem; }
+.g-receipt h4 { text-align:center; margin-bottom:9px; font-size:0.88rem; }
+.g-r-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.1); font-size:0.84rem; }
+.g-r-row:last-child { border:none; font-weight:800; }
+
+/* price btns */
+.g-price-btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.g-price-btn  { border:2px solid; border-radius:10px; padding:12px; text-align:center; cursor:pointer; font-family:'Nunito',sans-serif; font-size:0.88rem; font-weight:700; transition:all 0.2s; }
+.g-price-btn:hover { transform:scale(1.03); }
+
+/* chain */
+.g-chain { display:flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:6px; border-radius:12px; padding:14px; margin-bottom:13px; }
+.g-chain-step { text-align:center; padding:9px; border:2px solid; border-radius:10px; min-width:74px; }
+.g-chain-step .cs-icon  { font-size:1.3rem; }
+.g-chain-step .cs-label { font-size:0.68rem; margin-top:3px; }
+.g-chain-arrow { font-size:1rem; }
+
+/* budget row */
+.g-b-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:0.84rem; }
+.g-b-row:last-child { border:none; }
+.g-cash-display { border:2px solid; border-radius:10px; padding:11px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+
+/* mpesa */
+.g-mpesa-box { border-radius:14px; padding:18px; text-align:center; margin-bottom:14px; }
+.g-mpesa-opt { border:2px solid; color:white; padding:10px 15px; border-radius:10px; text-align:left; cursor:pointer; font-family:'Nunito',sans-serif; font-size:0.86rem; font-weight:700; transition:all 0.2s; display:block; width:100%; margin-bottom:8px; }
+
+/* needs-wants */
+.g-alloc-list { display:grid; gap:7px; margin-bottom:12px; }
+.g-alloc-item { border:2px solid; border-radius:10px; padding:11px; display:flex; justify-content:space-between; align-items:center; }
+.g-alloc-btn  { padding:5px 11px; border-radius:8px; border:none; font-family:'Nunito',sans-serif; font-size:0.78rem; font-weight:800; cursor:pointer; transition:all 0.2s; }
+.g-tag        { border-radius:20px; padding:2px 8px; font-size:0.68rem; font-weight:800; margin-left:6px; }
+
+/* trade map */
+.g-trade-map { border-radius:12px; padding:14px; margin-bottom:13px; }
+.g-trade-map h4 { font-size:0.78rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:9px; }
+.g-country-row { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:0.84rem; }
+.g-country-row:last-child { border:none; }
+
+/* fact box */
+.g-fact-box { border-radius:12px; padding:14px; margin-bottom:13px; }
+.g-fact-box .ft-title { font-size:0.78rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:9px; }
+.g-fact-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:0.84rem; }
+.g-fact-row:last-child { border:none; }
+
+/* kenya flag */
+.ke-flag { display:flex; height:6px; border-radius:3px; overflow:hidden; width:100%; max-width:640px; margin-bottom:4px; }
+.ke-flag div { flex:1; }
+
+/* --- THEME COLOURS per game (applied via class on .g-wrap) --- */
+/* Game themes set inline via JS */
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo-area">
+    <h2>📊 Business Studies</h2>
+    <p>Grade 7 – 9 · 13 Games</p>
+  </div>
+  <nav id="nav"></nav>
+  <div class="nav-back" onclick="backToDashboard()">← Back to Dashboard</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <header>
+    <h3 id="headerTitle">📊 Business Studies</h3>
+    <span class="badge-orange" id="headerBadge">13 Games</span>
+    <span class="badge-gray">Grade 7 – 9</span>
+  </header>
+
+  <!-- DASHBOARD -->
+  <div id="content-area">
+    <div class="page-intro">
+      <div class="intro-icon">💼</div>
+      <div class="intro-text">
+        <h2>Business Studies Interactive Games</h2>
+        <p>Entrepreneurship · Financial Literacy · Business Simulations · Economic Fundamentals</p>
+      </div>
+    </div>
+    <div id="game-container"></div>
+  </div>
+
+  <!-- GAME VIEW -->
+  <div id="game-view">
+    <div id="game-inner"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   GAME DATA — all 13 games defined here
+═══════════════════════════════════════════════════════════ */
+const TOPICS = [
+  {
+    label:'🚀 Entrepreneurship', games:[
+      { id:'g01', title:'Business Idea Builder',       icon:'💡' },
+      { id:'g02', title:"Entrepreneur's Challenge",    icon:'🏆' },
+      { id:'g03', title:'Start-Up Simulator',          icon:'🚀' },
+    ]
+  },
+  {
+    label:'💰 Financial Literacy', games:[
+      { id:'g04', title:'Budget Boss',                 icon:'💰' },
+      { id:'g05', title:'Money Mastery Kenya',         icon:'🇰🇪' },
+      { id:'g06', title:'Savings & Investment Quest',  icon:'📈' },
+      { id:'g07', title:'Tax & Finance Explorer',      icon:'🧾' },
+    ]
+  },
+  {
+    label:'🏪 Business Simulations', games:[
+      { id:'g08', title:'Market Day Simulation',       icon:'🏪' },
+      { id:'g09', title:'Trade & Commerce Quest',      icon:'🤝' },
+      { id:'g10', title:'Supply & Demand Dash',        icon:'📦' },
+    ]
+  },
+  {
+    label:'📊 Economic Fundamentals', games:[
+      { id:'g11', title:'Economics Explorer',          icon:'🌐' },
+      { id:'g12', title:'Kenya Economy Quiz',          icon:'🇰🇪' },
+      { id:'g13', title:'Production & Resources Game', icon:'⚙️'  },
+    ]
+  }
+];
+
+/* ── GAME CONFIGS ── */
+const GAMES = {
+
+/* ────────── G01 Business Idea Builder ────────── */
+g01:{
+  title:'💡 Business Idea Builder', theme:{bg:'#1a1a2e',card:'#16213e',card2:'#0f3460',accent:'#ffd166',accent2:'#06d6a0',red:'#e74c3c',text:'white',muted:'#aaa',border:'#1a4a80',sceneBg:'#0d1a3a',sceneText:'#a8c8ff'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Quiz Time',question:'What is the FIRST step when developing a new business idea?',options:['Register the business name','Identify a problem or need in the market','Buy equipment','Hire employees'],answer:1,explanation:'Every great business starts by identifying a real problem people face and offering a solution!'},
+    {type:'match',phase:'🔗 Match It!',question:'Match each business type to the correct description.',pairs:[{term:'🛒 Retail Business',def:'Sells goods directly to consumers'},{term:'🏭 Manufacturing',def:'Makes products from raw materials'},{term:'💼 Service Business',def:'Provides skills or help for a fee'},{term:'🌐 E-commerce',def:'Sells products online'}]},
+    {type:'quiz',phase:'📚 Quiz Time',question:'A student notices that pupils struggle to find affordable stationery. She decides to sell pens and books at low cost. This is an example of:',options:['Market research','Identifying a business opportunity','Writing a business plan','Advertising'],answer:1,explanation:'Spotting a gap in the market is identifying a business opportunity.'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'A ________ plan is a written document that describes a business idea, goals, and strategies.',answer:'business',hint:'The document entrepreneurs write before starting a company'},
+    {type:'quiz',phase:'📚 Quiz Time',question:'Which of these best describes an "entrepreneur"?',options:['A person who works for a company earning a fixed salary','Someone who starts and runs their own business, taking on financial risk','A government official who regulates businesses','A banker who lends money to companies'],answer:1,explanation:'Entrepreneurs start businesses, take risks, and pursue opportunities to create value!'},
+    {type:'match',phase:'🔗 Match It!',question:'Match each resource to its category.',pairs:[{term:'🏦 Capital',def:'Money used to start/run a business'},{term:'👷 Labour',def:'Human effort and skills'},{term:'🌍 Land',def:'Natural resources and location'},{term:'💡 Enterprise',def:'Combining resources to create business'}]},
+    {type:'quiz',phase:'📚 Quiz Time',question:'Jane sells chapati near her school. She noticed most students wanted something healthier, so she added fruits to her menu. This is an example of:',options:['Market survey','Adapting to customer needs','Advertising campaign','Financial planning'],answer:1,explanation:'Adapting your products based on customer feedback is key to business survival!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'The people or organizations that buy goods or services from a business are called ________.',answer:'customers',hint:'They are the reason any business exists!'}
+  ]
+},
+
+/* ────────── G02 Entrepreneur's Challenge ────────── */
+g02:{
+  title:"🏆 Entrepreneur's Challenge", theme:{bg:'#0d1b2a',card:'#1b2a3b',card2:'#112233',accent:'#f4c542',accent2:'#2ecc71',red:'#e74c3c',text:'white',muted:'#888',border:'#1e3a5f',sceneBg:'#0a1929',sceneText:'#93c5fd'},
+  score:0,cur:0,streak:0,sortSel:null,
+  rounds:[
+    {type:'scenario-quiz',phase:'📖 Scenario',scenario:"Mwangi wants to open a mandazi business near his school. He has saved Ksh 500. His friend says he should first find out what other food sellers are charging.",question:"What is Mwangi's friend suggesting?",options:['Register a business name','Conduct market research','Buy more ingredients','Create a website'],answer:1,explanation:'Checking what competitors charge is market research — essential before setting prices!'},
+    {type:'sort',phase:'🔀 Sort It!',question:'Sort these qualities: "Good Entrepreneur" or "Risky Behaviour".',items:[{text:'Takes calculated risks',correct:'good'},{text:'Spends all profits immediately',correct:'risky'},{text:'Listens to customers',correct:'good'},{text:'Ignores competitor products',correct:'risky'},{text:'Keeps accurate records',correct:'good'},{text:'Borrows without a repayment plan',correct:'risky'}],cols:['good','risky'],colLabels:['✅ Good Entrepreneur','⚠️ Risky Behaviour']},
+    {type:'quiz',phase:'📚 Quiz',question:'A SWOT analysis helps an entrepreneur understand their business. What does "W" stand for?',options:['Winners','Weaknesses','Workforce','Wealth'],answer:1,explanation:'SWOT stands for Strengths, Weaknesses, Opportunities, Threats!'},
+    {type:'scenario-quiz',phase:'📖 Scenario',scenario:'Aisha runs a small salon. Her income is Ksh 4,000 but expenses are Ksh 5,500.',question:"What is Aisha's business experiencing?",options:['A profit','A loss','A breakeven','A surplus'],answer:1,explanation:'When expenses exceed income, the business makes a LOSS!'},
+    {type:'quiz',phase:'📚 Quiz',question:'Which of the following is an example of "capital" in a business?',options:["The owner's energy and ideas",'Money invested to start the business','The location of the business','Government rules about business'],answer:1,explanation:'Capital refers to the money and financial assets used to start and run a business.'},
+    {type:'sort',phase:'🔀 Sort It!',question:'Sort these into "Fixed Costs" or "Variable Costs".',items:[{text:'Monthly rent',correct:'fixed'},{text:'Raw materials',correct:'variable'},{text:'Electricity (basic monthly charge)',correct:'fixed'},{text:'Packaging per item',correct:'variable'},{text:'Staff salaries',correct:'fixed'},{text:'Transport per delivery',correct:'variable'}],cols:['fixed','variable'],colLabels:['📌 Fixed Costs','📈 Variable Costs']},
+    {type:'quiz',phase:'📚 Quiz',question:'What is the meaning of "profit" in business?',options:['The total amount of sales made','Money left after all expenses are paid from revenue','The amount of goods a business produces','A loan from the bank'],answer:1,explanation:'Profit = Revenue − Expenses!'},
+    {type:'scenario-quiz',phase:'📖 Scenario',scenario:'Brian sells handmade bags. During school holidays fewer people buy, but during festive seasons sales double. He plans his production based on this.',question:'What concept is Brian applying?',options:['Market segmentation','Seasonal demand patterns','Product diversification','Price elasticity'],answer:1,explanation:'Recognising that demand changes with seasons and planning accordingly is understanding seasonal demand!'}
+  ]
+},
+
+/* ────────── G03 Start-Up Simulator ────────── */
+g03:{
+  title:'🚀 Start-Up Simulator', theme:{bg:'#0a0e1a',card:'#111827',card2:'#1f2937',accent:'#00c9a7',accent2:'#fbbf24',red:'#ef4444',text:'white',muted:'#666',border:'#374151',sceneBg:'#111827',sceneText:'#c4b5fd'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'🚀 Stage 1: The Idea',question:'You want to start a small juice business at school. What should you do FIRST?',options:['Buy a blender immediately','Find out if students want juice and what flavours they prefer','Design your logo','Open a bank account'],answer:1,explanation:'Always research customer demand before investing money!'},
+    {type:'scenario-quiz',phase:'📋 Stage 2: Planning',scenario:'You plan to sell 20 cups of mango juice a day at Ksh 30 each. Daily costs: mangoes Ksh 150, cups Ksh 60, sugar Ksh 40.',question:'What is your expected daily PROFIT?',options:['Ksh 350','Ksh 600','Ksh 350 loss','Ksh 250'],answer:0,explanation:'Revenue = 20×30 = Ksh 600. Costs = 250. Profit = Ksh 350!'},
+    {type:'budget',phase:'💰 Stage 3: Budgeting',question:'You start a chapati business. Calculate the profit or loss.',items:[{label:'Sales Revenue (30 chapatis × Ksh 20)',value:600},{label:'Flour cost',value:180},{label:'Cooking oil',value:90},{label:'Charcoal',value:60},{label:'Packaging',value:30}],totalRevenue:600,totalCost:360},
+    {type:'quiz',phase:'📣 Stage 4: Marketing',question:'Which marketing method is MOST cost-effective for a student starting a school business?',options:['TV advertisement','Word of mouth and WhatsApp groups','Newspaper adverts','Billboard on a highway'],answer:1,explanation:'Word of mouth and social media are free, targeted, and highly effective!'},
+    {type:'scenario-quiz',phase:'⚠️ Stage 5: Challenges',scenario:'After 2 weeks, a classmate starts selling the same juice at Ksh 25 — cheaper than yours. Some customers have switched.',question:'What is the BEST response?',options:['Give up','Immediately lower your price below Ksh 25','Improve quality and add a loyalty card for regulars','Argue with the competitor'],answer:2,explanation:'Competing on quality and loyalty is more sustainable than a price war!'},
+    {type:'quiz',phase:'📚 Stage 6: Records',question:'Why is it important for a small business to keep financial records?',options:['To impress teachers','To track income/expenses and know if the business is profitable','Records are only needed by big companies','To get a good grade'],answer:1,explanation:'Financial records help you know your profits, track expenses, and plan ahead.'},
+    {type:'scenario-quiz',phase:'📈 Stage 7: Growth',scenario:'Your juice business makes Ksh 350 profit daily. A friend suggests you reinvest Ksh 200 per day to buy a proper blender and expand.',question:'What is this strategy called?',options:['Spending recklessly','Ploughing back profits (retained earnings)','Taking a loan','Market expansion'],answer:1,explanation:"Reinvesting profits is 'ploughing back profits' — it helps businesses grow without debt!"},
+    {type:'quiz',phase:'🎓 Final Stage',question:'A business plan typically includes all of the following EXCEPT:',options:['Executive summary','Market analysis','Personal diary entries','Financial projections'],answer:2,explanation:'A business plan does not include personal diaries!'}
+  ]
+},
+
+/* ────────── G04 Budget Boss ────────── */
+g04:{
+  title:'💰 Budget Boss', theme:{bg:'#0c1015',card:'#161d27',card2:'#1e2a38',accent:'#f59e0b',accent2:'#10b981',red:'#ef4444',text:'white',muted:'#666',border:'#2d3f54',sceneBg:'#1e2a38',sceneText:'#93c5fd'},
+  score:0,cur:0,streak:0,nwAnswers:{},
+  rounds:[
+    {type:'quiz',phase:'📚 Budgeting Basics',question:'What is a budget?',options:['A list of things you want to buy','A plan that shows expected income and expenses over a period','A type of bank account','The total amount of money you earn'],answer:1,explanation:'A budget is a financial plan showing expected income and expenses — it helps you control your money!'},
+    {type:'needs-wants',phase:'🛒 Needs vs Wants',question:'Sort these expenses into NEEDS (essential) and WANTS (non-essential).',items:[{name:'🍽️ Food',correct:'need'},{name:'🎮 Video games',correct:'want'},{name:'🏠 Rent',correct:'need'},{name:'👟 Designer shoes',correct:'want'},{name:'💊 Medicine',correct:'need'},{name:'🍿 Cinema tickets',correct:'want'}]},
+    {type:'quiz',phase:'📚 Income & Expenses',question:'Kamau earns Ksh 8,000 per month. His expenses total Ksh 6,500. What is his monthly surplus?',options:['Ksh 1,500','Ksh 14,500','Ksh 500','Ksh 2,000'],answer:0,explanation:'Surplus = Income − Expenses = 8,000 − 6,500 = Ksh 1,500!'},
+    {type:'quiz',phase:'📚 Saving Habits',question:'Which of the following is the BEST savings habit?',options:['Save whatever is left after spending','Save a fixed amount FIRST, then spend the rest','Only save when you have a lot of money','Never save — spend while you have it'],answer:1,explanation:'"Pay yourself first" — save a set amount immediately when you receive income!'},
+    {type:'scenario-quiz',phase:'📋 Real-Life Budget',scenario:'Zawadi receives Ksh 500 pocket money per week. She spends: Transport Ksh 100, Food Ksh 150, Airtime Ksh 80, Entertainment Ksh 120.',question:'How much can Zawadi save each week?',options:['Ksh 50','Ksh 100','Ksh 150','Nothing — she overspends'],answer:0,explanation:'Total spending = 100+150+80+120 = Ksh 450. Savings = 500−450 = Ksh 50!'},
+    {type:'quiz',phase:'📚 Business Budgets',question:'A cash flow statement shows:',options:['How much profit a business made last year','The movement of money in and out of a business over time','The value of a company\'s assets','Employee salaries'],answer:1,explanation:'A cash flow statement tracks all money flowing IN and OUT of a business over time.'},
+    {type:'scenario-quiz',phase:'📋 Budget Decision',scenario:'A school club has Ksh 2,000. They want: print posters (Ksh 400), buy snacks (Ksh 800), stationery (Ksh 350), and save Ksh 500.',question:'What happens if they buy all items AND save Ksh 500?',options:['They have Ksh 50 left','They exactly break even','They are Ksh 50 overspent','They have Ksh 100 left'],answer:2,explanation:'Total = 400+800+350+500 = Ksh 2,050. They only have Ksh 2,000 — Ksh 50 short!'},
+    {type:'quiz',phase:'📚 Budget Principles',question:'What does it mean when a budget is "balanced"?',options:['The business is making profit','Income equals expenditure','The budget was approved by a manager','Savings are at maximum'],answer:1,explanation:'A balanced budget means total income equals total expenses!'}
+  ]
+},
+
+/* ────────── G05 Money Mastery Kenya ────────── */
+g05:{
+  title:'🇰🇪 Money Mastery Kenya', theme:{bg:'#0d1117',card:'#161b22',card2:'#21262d',accent:'#f39c12',accent2:'#27ae60',red:'#e74c3c',text:'#f5f5f5',muted:'#666',border:'#30363d',sceneBg:'#21262d',sceneText:'#e0c97f'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'🏦 Kenya Banking',question:"Which institution is responsible for printing and managing Kenya's currency?",options:['Kenya Revenue Authority (KRA)','Central Bank of Kenya (CBK)','Kenya Commercial Bank (KCB)','National Treasury'],answer:1,explanation:'The Central Bank of Kenya (CBK) manages monetary policy and the Kenyan Shilling.'},
+    {type:'mpesa',phase:'📱 M-PESA Literacy',msg:'You receive an SMS: "You have received Ksh 500 from JOHN KAMAU 0712XXXXXX on 7/3/26. New M-PESA balance is Ksh 1,200. Transaction cost Ksh 0."',question:"What was John's purpose in sending Ksh 500?",options:['He bought airtime','He paid for goods or services or sent money to the recipient','He withdrew from an ATM','He paid his electricity bill'],answer:1,explanation:'Sending money via M-PESA is a P2P (Person to Person) transfer — widely used in Kenya!'},
+    {type:'quiz',phase:'📚 Financial Services',question:'A Savings and Credit Co-operative (SACCO) is best described as:',options:['A government tax office','A member-owned financial institution that offers savings and loans','A type of insurance company','A stock exchange'],answer:1,explanation:'SACCOs are member-owned cooperative societies that pool savings and offer loans to members!'},
+    {type:'scenario-quiz',phase:'📋 Real Money Scenario',scenario:'Grace earns Ksh 12,000 per month. She pays rent Ksh 4,000, food Ksh 2,500, transport Ksh 1,200, and contributes Ksh 1,000 to her chama. She wants to save for a phone worth Ksh 8,000.',question:'How many months will it take Grace to save for the phone?',options:['3 months','2 months','4 months','She cannot save'],answer:0,explanation:'Remaining: 12,000−4,000−2,500−1,200−1,000 = Ksh 3,300/month. Ksh 8,000 ÷ 3,300 ≈ 3 months!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'M-PESA is a mobile money service launched in Kenya in 2007 by ________ and Vodafone.',answer:'safaricom',hint:"Kenya's largest telecommunications company"},
+    {type:'quiz',phase:'📚 Banking Services',question:'What is the purpose of a "PIN" on your M-PESA or bank account?',options:['To make the account look professional','To identify your account publicly','To authorise transactions and protect your money','To earn interest on your savings'],answer:2,explanation:'A PIN authorises transactions and protects your money from fraud.'},
+    {type:'scenario-quiz',phase:'📋 Chama Activity',scenario:'A chama has 10 members. Each member contributes Ksh 1,000 per week. They have been running for 8 weeks.',question:'What is the total amount in the chama pool?',options:['Ksh 8,000','Ksh 10,000','Ksh 80,000','Ksh 18,000'],answer:2,explanation:'10 members × Ksh 1,000 × 8 weeks = Ksh 80,000!'},
+    {type:'quiz',phase:'📚 Credit & Loans',question:'What is an "interest rate" on a loan?',options:['The fee you pay to open a bank account','The extra percentage you pay on top of the borrowed amount','The amount you save per month','The profit a bank makes from investments'],answer:1,explanation:'Interest is the cost of borrowing money — a percentage paid to the lender on top of the principal.'}
+  ]
+},
+
+/* ────────── G06 Savings & Investment Quest ────────── */
+g06:{
+  title:'📈 Savings & Investment Quest', theme:{bg:'#071a0f',card:'#0d2318',card2:'#122b1e',accent:'#10b981',accent2:'#0ea5e9',red:'#f43f5e',text:'white',muted:'#4a7a5a',border:'#1e4a2e',sceneBg:'#0d2318',sceneText:'#7dd3fc'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'💰 Savings Basics',question:'What is the MAIN difference between saving and investing?',options:['They are the same thing','Saving keeps money safe with little growth; investing takes risk for potentially higher returns','Investing is safer than saving','You can only invest at a bank'],answer:1,explanation:'Saving = low risk, low return. Investing = higher risk, potential for greater growth.'},
+    {type:'invest-pick',phase:'🎯 Investment Picker',question:'Which investment is BEST for a student wanting LOW RISK and easy access?',items:[{icon:'🏦',name:'Savings Account',desc:'Bank savings, low interest',risk:'low',correct:true},{icon:'📈',name:'Stock Market',desc:'Buy company shares',risk:'high',correct:false},{icon:'🏘️',name:'Real Estate',desc:'Buy land or property',risk:'med',correct:false},{icon:'₿',name:'Cryptocurrency',desc:'Digital currency',risk:'high',correct:false}],explanation:'A savings account has low risk and easy access — perfect for students!'},
+    {type:'quiz',phase:'📚 Simple Interest',question:'Fatuma deposits Ksh 5,000 at 10% simple interest per year. How much interest after 2 years?',options:['Ksh 500','Ksh 1,000','Ksh 1,500','Ksh 550'],answer:1,explanation:'Simple Interest = 5,000 × 10/100 × 2 = Ksh 1,000!'},
+    {type:'scenario-quiz',phase:'📋 Investment Decision',scenario:'Moses has Ksh 20,000. Option A: SACCO at 8%/year. Option B: Chickens (Ksh 4,000 profit/year, risk of disease). Option C: Shares (could double or lose all).',question:'Which is MOST appropriate if he needs the money back in exactly 1 year with certainty?',options:['Option B — chickens','Option C — shares','Option A — SACCO','He should spend it all now'],answer:2,explanation:'When certainty is needed, a SACCO or bank savings account is most reliable.'},
+    {type:'quiz',phase:'📚 Compound Interest',question:'What is "compound interest"?',options:['Interest calculated only on the original amount deposited','Interest earned on both the original deposit AND previously earned interest','A type of tax on investments','A fixed monthly payment on a loan'],answer:1,explanation:"Compound interest is 'interest on interest' — it makes savings grow faster over time!"},
+    {type:'scenario-quiz',phase:'📋 SACCO vs Bank',scenario:'Amina can save with Bank A (3% interest) or her SACCO (12% interest). She saves Ksh 10,000 for 1 year.',question:'How much MORE interest does the SACCO give?',options:['Ksh 900','Ksh 1,200','Ksh 300','Ksh 150'],answer:0,explanation:'Bank: 300. SACCO: 1,200. Difference = Ksh 900 more from SACCO!'},
+    {type:'quiz',phase:'📚 NSE Kenya',question:'The Nairobi Securities Exchange (NSE) is where:',options:["Kenyans go to exchange foreign currency",'Shares (stocks) of Kenyan companies are bought and sold publicly','The government prints money','Banks borrow from each other'],answer:1,explanation:'The NSE is Kenya\'s stock exchange — investors buy/sell shares in companies like Safaricom, Equity Bank, KCB.'},
+    {type:'quiz',phase:'📚 Risk & Return',question:'Generally in investing, a higher potential return comes with:',options:['Lower risk','The same risk','Higher risk','No risk'],answer:2,explanation:'Higher potential returns require accepting higher risk. This is a fundamental investment principle.'}
+  ]
+},
+
+/* ────────── G07 Tax & Finance Explorer ────────── */
+g07:{
+  title:'🧾 Tax & Finance Explorer', theme:{bg:'#09090f',card:'#13131f',card2:'#1e1e30',accent:'#6366f1',accent2:'#06b6d4',red:'#ef4444',text:'white',muted:'#555',border:'#2d2d4a',sceneBg:'#1e1e30',sceneText:'#c4b5fd'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Taxation Basics',question:'What is the PRIMARY purpose of taxation?',options:['To punish businesses for making profit','To raise government revenue for providing public services','To prevent people from spending money','To regulate bank interest rates'],answer:1,explanation:'Taxes fund government services like schools, hospitals, roads, and security.'},
+    {type:'receipt',phase:'🧾 Read the Receipt',question:'Look at this receipt. How much VAT was charged?',receiptItems:[{name:'School bag',price:500},{name:'Exercise books (x5)',price:250},{name:'Geometry set',price:150}],vatRate:16,correctVAT:144,explanation:'Total before VAT = Ksh 900. VAT = 16% × 900 = Ksh 144!'},
+    {type:'quiz',phase:'📚 Types of Tax',question:'Which type of tax do Kenyan employees pay on their monthly salary?',options:['VAT (Value Added Tax)','PAYE (Pay As You Earn)','Customs duty','Excise duty'],answer:1,explanation:'PAYE is deducted from employee salaries and sent directly to KRA — income tax paid as you earn!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'VAT stands for Value ________ Tax, currently charged at 16% in Kenya.',answer:'added',hint:'VAT is added at each stage of production and sale'},
+    {type:'scenario-quiz',phase:'📋 Tax Calculation',scenario:'A laptop costs Ksh 45,000 before VAT. VAT is charged at 16%.',question:'What is the total price INCLUDING VAT?',options:['Ksh 47,200','Ksh 52,200','Ksh 50,000','Ksh 48,600'],answer:1,explanation:'VAT = 16% × 45,000 = Ksh 7,200. Total = 45,000 + 7,200 = Ksh 52,200!'},
+    {type:'quiz',phase:'📚 KRA',question:'What does KRA stand for in Kenya?',options:['Kenya Road Authority','Kenya Revenue Authority','Kenya Regulatory Agency','Kenya Remittance Authority'],answer:1,explanation:'KRA (Kenya Revenue Authority) collects taxes and customs duties in Kenya.'},
+    {type:'quiz',phase:'📚 Government Spending',question:'Which of the following is an example of how government uses tax revenue?',options:['Paying dividends to shareholders','Building public schools and hospitals','Advertising private businesses','Setting prices in supermarkets'],answer:1,explanation:'Tax revenue funds public services including schools, hospitals, roads, police, and national defence.'},
+    {type:'scenario-quiz',phase:'📋 Financial Responsibility',scenario:'A business owner earns Ksh 80,000 monthly profit. Income above Ksh 57,334/month is taxed at 30%. Excess = Ksh 22,666.',question:'Approximately how much income tax is owed on the excess?',options:['Ksh 2,267','Ksh 6,800','Ksh 4,533','Ksh 8,000'],answer:1,explanation:'Tax on excess = 30% × Ksh 22,666 ≈ Ksh 6,800. This is called a progressive tax system!'}
+  ]
+},
+
+/* ────────── G08 Market Day Simulation ────────── */
+g08:{
+  title:'🏪 Market Day Simulation', theme:{bg:'#150a00',card:'#1f1200',card2:'#2d1c00',accent:'#fb923c',accent2:'#22c55e',red:'#ef4444',text:'white',muted:'#6b4a20',border:'#5a3800',sceneBg:'#2d1c00',sceneText:'#fde68a'},
+  score:0,cur:0,streak:0,totalEarnings:0,stallClicks:{},
+  rounds:[
+    {type:'quiz',phase:'📚 Market Basics',question:'What is the main purpose of a market?',options:['To store unsold goods','To bring buyers and sellers together to exchange goods and services','To manufacture products','To train salespeople'],answer:1,explanation:'A market is any place where buyers and sellers meet to trade goods, services, or resources.'},
+    {type:'stall',phase:'🏪 Market Stall Activity',instruction:'Your customer wants to buy 3 tomatoes and 2 onions. Click each item the correct number of times!',items:[{icon:'🍅',name:'Tomatoes',price:15,stock:5,target:3},{icon:'🧅',name:'Onions',price:10,stock:8,target:2},{icon:'🥬',name:'Sukuma',price:20,stock:4,target:0},{icon:'🥕',name:'Carrots',price:25,stock:6,target:0}],correctEarnings:65},
+    {type:'quiz',phase:'📚 Pricing',question:'A trader buys mangoes at Ksh 10 each and sells at Ksh 15 each. What is his MARKUP percentage?',options:['5%','50%','15%','150%'],answer:1,explanation:'Markup % = (15−10)/10 × 100 = 50%!'},
+    {type:'scenario-quiz',phase:'📋 Supply Scenario',scenario:'During mango season, there is a huge harvest. The market is flooded with mangoes.',question:'What is most likely to happen to the PRICE of mangoes?',options:['Prices increase because people are excited','Prices decrease because supply is greater than demand','Prices stay exactly the same','Government sets a new price'],answer:1,explanation:'When supply increases beyond demand, prices fall. This is the law of supply and demand!'},
+    {type:'quiz',phase:'📚 Market Types',question:'Which of the following is an example of a "black market"?',options:['A night market selling legitimate goods','Buying and selling goods illegally, outside official channels','An online shopping website','A wholesale market'],answer:1,explanation:'A black market involves illegal trade — selling outside official channels, often without taxes.'},
+    {type:'scenario-quiz',phase:'📋 Profit Calculation',scenario:'Wanjiku buys 50 samosas at Ksh 8 each and sells all of them at Ksh 15 each.',question:'What is her total profit?',options:['Ksh 350','Ksh 400','Ksh 750','Ksh 300'],answer:0,explanation:'Revenue = 50×15 = Ksh 750. Cost = 50×8 = Ksh 400. Profit = Ksh 350!'},
+    {type:'quiz',phase:'📚 Trade Terms',question:'What does "wholesale" mean in trading?',options:['Selling single items to individual consumers','Buying or selling goods in large quantities at lower prices','Selling expired goods at a discount','Trading online only'],answer:1,explanation:'Wholesale means buying/selling in bulk at lower prices — wholesalers sell to retailers.'},
+    {type:'scenario-quiz',phase:'📋 Final Market Round',scenario:'Peter runs a juice stall. He sells 40 cups/day at Ksh 30 each. Costs: fruit Ksh 400, cups Ksh 80, labour Ksh 200.',question:"What is Peter's daily profit?",options:['Ksh 520','Ksh 1,200','Ksh 680','Ksh 320'],answer:0,explanation:'Revenue = 40×30 = Ksh 1,200. Costs = 680. Profit = Ksh 520!'}
+  ]
+},
+
+/* ────────── G09 Trade & Commerce Quest ────────── */
+g09:{
+  title:'🤝 Trade & Commerce Quest', theme:{bg:'#001a18',card:'#002420',card2:'#003830',accent:'#14b8a6',accent2:'#3b82f6',red:'#f43f5e',text:'white',muted:'#1a5a54',border:'#005a50',sceneBg:'#002420',sceneText:'#7dd3fc'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Trade Basics',question:'What is international trade?',options:['Buying and selling within one country only','The exchange of goods and services between different countries','A method of production in factories','The movement of workers between countries'],answer:1,explanation:'International trade is when countries buy (import) and sell (export) goods and services to each other.'},
+    {type:'quiz',phase:'📚 Exports vs Imports',question:'Kenya EXPORTS tea and coffee. This means Kenya:',options:['Buys tea and coffee from other countries','Produces and sells tea and coffee to other countries','Exchanges tea for other goods','Taxes foreign tea sellers'],answer:1,explanation:'Exports are goods/services a country SELLS to other countries.'},
+    {type:'trademap',phase:'🗺️ Kenya Trade Map',question:"Which of the following is one of Kenya's TOP export products?",options:['Crude oil','Cut flowers (horticulture)','Steel and iron','Motor vehicles'],answer:1,explanation:"Kenya is one of the world's top exporters of cut flowers — especially roses to the Netherlands!"},
+    {type:'scenario-quiz',phase:'📋 Trade Balance',scenario:'In 2023, Kenya earned Ksh 900 billion from exports but spent Ksh 1,500 billion on imports.',question:'What type of trade balance does Kenya have?',options:['Trade surplus (exports > imports)','Trade deficit (imports > exports)','Trade balance (exports = imports)','Zero trade'],answer:1,explanation:'Kenya has a TRADE DEFICIT — it imports more than it exports.'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'EAC stands for East African ________, a regional trade bloc including Kenya, Uganda, Tanzania, and others.',answer:'community',hint:"It's a group of nations working together on trade and development"},
+    {type:'quiz',phase:'📚 Trade Barriers',question:'What is a TARIFF in international trade?',options:['A type of ship used for cargo','A tax imposed on imported goods','A trade agreement between countries','A discount given to foreign buyers'],answer:1,explanation:'A tariff is a tax on imported goods. Governments use tariffs to protect local industries.'},
+    {type:'scenario-quiz',phase:'📋 EAC Trade',scenario:'A Kenyan trader wants to sell shoes in Uganda. Because of the EAC free trade agreement, no import duty is charged.',question:'What is the BENEFIT of this for the Kenyan trader?',options:['Higher taxes','Lower selling price in Uganda, making shoes more competitive','No need to label products','Free transport'],answer:1,explanation:'Free trade agreements reduce tariffs — helping traders sell goods more competitively in member countries!'},
+    {type:'quiz',phase:'📚 Commerce',question:'What does "commerce" encompass?',options:['Only manufacturing of goods','All activities that help in the distribution of goods from producers to consumers','Only retail selling','Only import and export activities'],answer:1,explanation:'Commerce includes ALL activities that help goods move from producers to consumers.'}
+  ]
+},
+
+/* ────────── G10 Supply & Demand Dash ────────── */
+g10:{
+  title:'📦 Supply & Demand Dash', theme:{bg:'#050f1a',card:'#0a1929',card2:'#0f2540',accent:'#38bdf8',accent2:'#4ade80',red:'#fb7185',text:'white',muted:'#1e4060',border:'#1e4060',sceneBg:'#0a1929',sceneText:'#7dd3fc'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Core Concept',question:'What does the "Law of Demand" state?',options:['As price increases, quantity demanded increases','As price increases, quantity demanded decreases','Demand and price are unrelated','Suppliers control all prices'],answer:1,explanation:'Law of Demand: when prices rise, buyers purchase LESS. When prices fall, buyers purchase MORE.'},
+    {type:'price-predict',phase:'💹 Price Predictor',situation:"A drought destroys most of Kenya's maize crop. Supply falls dramatically.",question:'What will happen to the PRICE of maize?',correct:'up',explanation:'Less supply with the same demand → prices rise. Scarcity drives up prices!'},
+    {type:'quiz',phase:'📚 Law of Supply',question:'According to the Law of Supply, what happens when the price of a product rises?',options:['Producers supply less of it','Producers supply more of it','Consumers demand more','The government intervenes'],answer:1,explanation:'Higher prices motivate producers to supply MORE because they can earn greater profit.'},
+    {type:'price-predict',phase:'💹 Price Predictor',situation:'A new factory opens producing 500,000 smartphones per month. Supply increases massively.',question:'What happens to smartphone prices?',correct:'down',explanation:'More supply with the same demand → prices fall. Competition among sellers brings prices down.'},
+    {type:'scenario-quiz',phase:'📋 Equilibrium',scenario:'At Ksh 50 per kg, maize farmers supply 10,000 kg and consumers demand 10,000 kg.',question:'This price point is called the market:',options:['Maximum price','Equilibrium price','Minimum price','Government price'],answer:1,explanation:'Equilibrium is when supply equals demand — no shortage or surplus!'},
+    {type:'quiz',phase:'📚 Factors of Demand',question:'Which factor would cause demand for umbrellas to INCREASE in Kenya?',options:['The dry season begins','The long rains season begins','Price of umbrellas doubles','Factory workers go on strike'],answer:1,explanation:'Demand for umbrellas increases during rainy seasons — weather is a key non-price demand factor!'},
+    {type:'price-predict',phase:'💹 Price Predictor',situation:'The government announces free school meals for all public school students. Demand for food rises sharply.',question:'What happens to food prices in the short term?',correct:'up',explanation:'Higher demand with the same supply → prices rise. More buyers competing for the same goods pushes prices up.'},
+    {type:'quiz',phase:'📚 Elasticity',question:'A 10% price increase causes only a 2% drop in demand. This demand is:',options:['Perfectly elastic','Inelastic — demand barely changes with price','Elastic — demand is very sensitive','Unitary elastic'],answer:1,explanation:'Inelastic demand means quantity demanded barely changes with price — common for necessities.'}
+  ]
+},
+
+/* ────────── G11 Economics Explorer ────────── */
+g11:{
+  title:'🌐 Economics Explorer', theme:{bg:'#0f0a00',card:'#1a1200',card2:'#261a00',accent:'#f59e0b',accent2:'#60a5fa',red:'#f87171',text:'white',muted:'#5a4000',border:'#5a4000',sceneBg:'#1a1200',sceneText:'#fde68a'},
+  score:0,cur:0,streak:0,selTerm:null,matchDone:{},
+  rounds:[
+    {type:'quiz',phase:'📚 Economics 101',question:'Economics is best defined as:',options:['The study of money and banking only','The study of how society uses limited resources to satisfy unlimited wants','The management of a single business','The history of trade routes'],answer:1,explanation:'Economics studies how individuals, businesses, and governments allocate scarce resources.'},
+    {type:'match',phase:'🔗 Match Economic Terms',pairs:[{term:'🏭 GDP',def:'Total value of goods/services produced in a country'},{term:'📉 Recession',def:'A period of economic decline for 2+ quarters'},{term:'💸 Inflation',def:'General rise in prices over time'},{term:'👷 Unemployment',def:'People willing to work but cannot find jobs'}]},
+    {type:'quiz',phase:'📚 Economic Systems',question:'In a FREE MARKET economy:',options:['The government controls all prices and production','Prices and production are determined by supply and demand','Only state-owned businesses can operate','All citizens earn the same income'],answer:1,explanation:'In a free market, prices are determined by supply and demand without government control.'},
+    {type:'scenario-quiz',phase:'📋 Inflation Impact',scenario:'Last year, a loaf of bread cost Ksh 50. This year, it costs Ksh 60.',question:'What is the percentage rate of inflation for bread?',options:['10%','20%','15%','25%'],answer:1,explanation:'Inflation rate = (60−50)/50 × 100 = 20%!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'The Gross Domestic Product (GDP) measures the total ________ value of all goods and services produced in a country in a given year.',answer:'monetary',hint:'It involves money — the financial measure of output'},
+    {type:'quiz',phase:'📚 Government Role',question:'Which is a FISCAL POLICY tool used by the Kenyan government to manage the economy?',options:['Adjusting interest rates','Changing government spending and taxation levels','Printing more money','Setting minimum wages for all workers'],answer:1,explanation:"Fiscal policy uses government spending and taxation to influence the economy — managed by Kenya's National Treasury."},
+    {type:'scenario-quiz',phase:'📋 Economic Problem',scenario:'Kenya has a budget of Ksh 500 billion. Building hospitals costs Ksh 300B OR improving roads costs Ksh 400B. It cannot afford both.',question:'What economic concept does this illustrate?',options:['Inflation','Opportunity cost and scarcity','Monopoly','Price elasticity'],answer:1,explanation:'Scarcity forces choices. The opportunity cost of hospitals is the roads not built!'},
+    {type:'quiz',phase:'📚 Specialisation',question:'Kenya specialises in growing tea and coffee rather than manufacturing cars. This is because Kenya has a:',options:['Trade deficit','Comparative advantage in agriculture','Monopoly on beverages','Government ban on car manufacturing'],answer:1,explanation:"Comparative advantage means producing what you're most efficient at. Kenya's climate makes it highly efficient at tea/coffee growing!"}
+  ]
+},
+
+/* ────────── G12 Kenya Economy Quiz ────────── */
+g12:{
+  title:'🇰🇪 Kenya Economy Quiz', theme:{bg:'#0a0f00',card:'#111800',card2:'#1a2400',accent:'#f0a500',accent2:'#22c55e',red:'#ef4444',text:'#f8f8f0',muted:'#3a5a00',border:'#3a5a00',sceneBg:'#1a2400',sceneText:'#fde68a'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'fact-quiz',phase:'🇰🇪 Kenya Economy Facts',facts:[{label:'Currency',val:'Kenyan Shilling (KES)'},{label:'Main exports',val:'Tea, coffee, flowers'},{label:'Largest sector',val:'Services (~50% of GDP)'},{label:'Stock exchange',val:'Nairobi Securities Exchange (NSE)'}],question:"What is Kenya's LARGEST economic sector by contribution to GDP?",options:['Agriculture','Manufacturing','Services sector','Mining'],answer:2,explanation:"Kenya's services sector (tourism, finance, telecoms, retail) contributes the most to GDP at ~50%!"},
+    {type:'quiz',phase:'📚 Agriculture Sector',question:'Which crop earns Kenya the MOST foreign exchange from exports?',options:['Coffee','Maize','Tea','Wheat'],answer:2,explanation:"Tea is Kenya's number one export earner!"},
+    {type:'quiz',phase:'📚 Vision 2030',question:"Kenya's Vision 2030 aims to transform Kenya into a:",options:['Manufacturing superpower','Middle-income country providing high quality of life for all citizens','Leading oil producer in Africa','Major military power'],answer:1,explanation:"Vision 2030 is Kenya's development blueprint to achieve middle-income status by 2030!"},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:"The ________ Valley is a famous geological feature running through Kenya, also linked to Kenya's Silicon Savannah tech hub.",answer:'rift',hint:'A great geological valley splitting East Africa'},
+    {type:'quiz',phase:'📚 Big 4 Agenda',question:"Kenya's Big Four Agenda focuses on food security, manufacturing, universal healthcare, and:",options:['Military expansion','Affordable housing','Space exploration','Gold mining'],answer:1,explanation:"Kenya's Big Four: Food Security, Manufacturing, Universal Healthcare, and Affordable Housing."},
+    {type:'scenario-quiz',phase:'📋 Tourism Impact',scenario:"In 2020, COVID-19 caused Kenya's tourism sector to collapse, with tourist arrivals dropping by 71%.",question:'What was the MOST LIKELY economic impact?',options:['GDP increased as people bought more locally','GDP decreased and many tourism workers lost income','No impact because tourism is a small sector','Government earned more from tariffs'],answer:1,explanation:'Tourism is a major GDP contributor. Its collapse during COVID led to significant economic contraction.'},
+    {type:'quiz',phase:'📚 SGR',question:'The Standard Gauge Railway (SGR) connecting Mombasa to Nairobi was built primarily to:',options:['Replace air travel between the two cities','Reduce transport costs and boost trade between the coast and the interior','Carry tourists only','Move military equipment'],answer:1,explanation:'The SGR reduces cargo transport time from 10+ hours to 4 hours, lowering trade costs significantly.'},
+    {type:'quiz',phase:'📚 M-PESA Economy',question:"M-PESA has had a major positive impact on Kenya's economy MAINLY by:",options:['Replacing all banks','Providing mobile financial services to millions including the previously unbanked','Eliminating the need for physical currency','Making Kenya fully cashless'],answer:1,explanation:'M-PESA brought financial inclusion to millions of Kenyans who had no access to formal banking.'}
+  ]
+},
+
+/* ────────── G13 Production & Resources Game ────────── */
+g13:{
+  title:'⚙️ Production & Resources Game', theme:{bg:'#0a0015',card:'#120025',card2:'#1c003a',accent:'#a855f7',accent2:'#4ade80',red:'#f87171',text:'white',muted:'#4a1a6a',border:'#4a1a6a',sceneBg:'#1c003a',sceneText:'#f9a8d4'},
+  score:0,cur:0,streak:0,resCorrect:0,resDone:{},
+  rounds:[
+    {type:'quiz',phase:'📚 Factors of Production',question:'What are the FOUR factors of production?',options:['Money, banks, machines, workers','Land, Labour, Capital, Enterprise','Raw materials, factories, money, transport','Inputs, processes, outputs, feedback'],answer:1,explanation:'The 4 Factors: Land (natural resources), Labour (human effort), Capital (money/tools/machinery), Enterprise (entrepreneurship).'},
+    {type:'resource-id',phase:'🔍 Identify the Factor',question:'Click on all examples of CAPITAL as a factor of production.',resources:[{icon:'🏭',name:'A factory building',type:'Capital',correct:true},{icon:'👨‍🌾',name:"A farmer's labour",type:'Labour',correct:false},{icon:'🌾',name:'Fertile farmland',type:'Land',correct:false},{icon:'🚜',name:'A tractor',type:'Capital',correct:true},{icon:'💻',name:'Office computers',type:'Capital',correct:true},{icon:'💡',name:'Business idea',type:'Enterprise',correct:false}],correctCount:3},
+    {type:'quiz',phase:'📚 Production Process',question:'What does the term "value addition" mean in production?',options:['Adding more workers to a business','Increasing the value of a product through processing or manufacturing','Reducing the cost of raw materials','Adding a new product to a catalogue'],answer:1,explanation:'Value addition transforms raw materials into products worth more than their sum. E.g., milk → cheese!'},
+    {type:'chain',phase:'🏭 Production Chain',question:'Is this the CORRECT order of the tea production chain?',steps:[{icon:'🌱',label:'Tea seedling'},{icon:'🍃',label:'Harvest leaves'},{icon:'🏭',label:'Factory processing'},{icon:'📦',label:'Packaging'},{icon:'🚢',label:'Export'},{icon:'☕',label:'Consumer'}]},
+    {type:'scenario-quiz',phase:'📋 Scarcity Problem',scenario:'A smartphone manufacturer wants to make 10,000 phones but can only get enough chips to make 6,000.',question:'What factor of production is the LIMITING factor?',options:['Labour — not enough workers','Capital — shortage of raw materials/components','Land — no space to build','Enterprise — no business ideas'],answer:1,explanation:'A shortage of semiconductor chips (a component/raw material) is a Capital limitation.'},
+    {type:'quiz',phase:'📚 Division of Labour',question:'What is the benefit of "division of labour" in production?',options:['Workers earn more money individually','Each worker specialises in one task, increasing speed, skill, and output','Fewer workers are needed','Products become more expensive'],answer:1,explanation:'Division of labour means each worker specialises in specific tasks — increasing efficiency and mastery.'},
+    {type:'scenario-quiz',phase:'📋 Entrepreneurship',scenario:'Kezia collects overripe mangoes cheaply from farmers, makes mango juice, bottles it, and sells it in towns at a profit.',question:'Which factor of production is Kezia primarily providing?',options:['Land','Labour','Capital','Enterprise'],answer:3,explanation:"Kezia is an entrepreneur — she identified an opportunity, combined resources, and took a risk. That's Enterprise!"},
+    {type:'quiz',phase:'📚 Production Scale',question:'When a business produces MORE units and the cost per unit DECREASES, this is called:',options:['Diseconomies of scale','Economies of scale','Inflation adjustment','Fixed cost spreading'],answer:1,explanation:'Economies of scale: as production increases, fixed costs spread over more units, reducing cost per unit.'}
+  ]
+}
+
+}; /* end GAMES */
+
+/* ═══════════════════════════════════════════════════════════
+   DASHBOARD RENDER
+═══════════════════════════════════════════════════════════ */
+function buildNav(){
+  const nav=document.getElementById('nav');
+  nav.innerHTML='';
+  TOPICS.forEach(topic=>{
+    // section label
+    const lbl=document.createElement('div');
+    lbl.style.cssText='padding:10px 18px 4px;font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:#aaa;font-weight:700';
+    lbl.textContent=topic.label;
+    nav.appendChild(lbl);
+    topic.games.forEach(g=>{
+      const d=document.createElement('div');
+      d.className='nav-item'; d.id='nav-'+g.id;
+      d.innerHTML=`<span class="nav-icon">${g.icon}</span><span class="nav-label">${g.title}</span>`;
+      d.onclick=()=>launchGame(g.id);
+      nav.appendChild(d);
+    });
+  });
+}
+
+function buildDashboard(){
+  const c=document.getElementById('game-container');
+  c.innerHTML='';
+  TOPICS.forEach(topic=>{
+    const sec=document.createElement('div');
+    sec.className='topic-section';
+    sec.innerHTML=`<div class="topic-header"><div class="topic-dot"></div><h4>${topic.label}</h4><span class="topic-count">${topic.games.length} games</span></div><div class="game-grid" id="grid-${topic.label.replace(/\W/g,'')}"></div>`;
+    c.appendChild(sec);
+    const grid=sec.querySelector('.game-grid');
+    topic.games.forEach(g=>{
+      const card=document.createElement('div');
+      card.className='game-card';
+      card.innerHTML=`<div class="card-img">${g.icon}</div><div class="card-body"><h5 class="card-title">${g.title}</h5><span class="grade-pill">Grade 7–9</span></div>`;
+      card.onclick=()=>launchGame(g.id);
+      grid.appendChild(card);
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GAME ENGINE
+═══════════════════════════════════════════════════════════ */
+let ACTIVE=null;
+
+function launchGame(id){
+  // reset game state
+  const g=GAMES[id];
+  g.score=0; g.cur=0; g.streak=0;
+  if(g.id==='g08')g.totalEarnings=0;
+  if(g.id==='g13'){g.resCorrect=0;g.resDone={};}
+  if(g.id==='g11'){g.selTerm=null;g.matchDone={};}
+  if(g.id==='g01'){}  // drag state reset per render
+  ACTIVE=id;
+
+  document.getElementById('content-area').style.display='none';
+  document.getElementById('game-view').style.display='flex';
+  document.getElementById('game-view').style.flexDirection='column';
+  document.getElementById('headerTitle').textContent=g.title;
+  document.getElementById('headerBadge').style.display='none';
+
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const ni=document.getElementById('nav-'+id);
+  if(ni)ni.classList.add('active');
+
+  renderGame();
+}
+
+function backToDashboard(){
+  ACTIVE=null;
+  document.getElementById('content-area').style.display='block';
+  document.getElementById('game-view').style.display='none';
+  document.getElementById('headerTitle').textContent='📊 Business Studies';
+  document.getElementById('headerBadge').style.display='inline-block';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+}
+
+function renderGame(){
+  const g=GAMES[ACTIVE];
+  if(!g)return;
+  const t=g.theme;
+  const r=g.rounds[g.cur];
+  if(!r){showResult();return;}
+
+  const pct=Math.round(g.cur/g.rounds.length*100);
+  const gi=document.getElementById('game-inner');
+
+  let extra='';
+  if(ACTIVE==='g05'){
+    extra=`<div class="ke-flag"><div style="background:#006600"></div><div style="background:#cc0000"></div><div style="background:#111"></div><div style="background:#fff"></div></div>`;
+  }
+
+  gi.innerHTML=`
+  <div class="g-wrap" style="background:${t.bg};color:${t.text}">
+    ${extra}
+    <div style="font-weight:900;font-size:1.7rem;text-align:center;color:${t.accent};margin-bottom:4px">${g.title}</div>
+    <div class="g-hud" style="background:${t.card}">
+      <div class="g-hud-item"><div class="val" id="gsc" style="color:${t.accent}">${g.score}</div><div class="lbl" style="color:${t.muted}">Score</div></div>
+      <div class="g-hud-item"><div class="val" id="gqn" style="color:${t.accent}">${g.cur+1}/${g.rounds.length}</div><div class="lbl" style="color:${t.muted}">Round</div></div>
+      <div class="g-hud-item"><div class="val" id="gst" style="color:${t.accent}">${g.streak}🔥</div><div class="lbl" style="color:${t.muted}">Streak</div></div>
+      ${ACTIVE==='g08'?`<div class="g-hud-item"><div class="val" id="gearn" style="color:${t.accent2}">Ksh ${g.totalEarnings}</div><div class="lbl" style="color:${t.muted}">Earned</div></div>`:''}
+    </div>
+    <div class="g-box" style="background:${t.card}" id="gbox">
+      <div class="g-progress" style="background:${t.card2}">
+        <div class="g-progress-fill" style="width:${pct}%;background:${t.accent}"></div>
+      </div>
+      <div id="gcontent"></div>
+    </div>
+    <button onclick="backToDashboard()" style="margin-top:18px;background:transparent;border:1px solid ${t.border};color:${t.muted};padding:8px 20px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:0.82rem;cursor:pointer">← Back to Games</button>
+  </div>`;
+
+  buildRound(r);
+}
+
+function buildRound(r){
+  const g=GAMES[ACTIVE];
+  const t=g.theme;
+  const c=document.getElementById('gcontent');
+
+  /* ── HELPERS ── */
+  const opt_base=`background:${t.card2};border-color:${t.border};color:${t.text}`;
+  const btn_style=`background:${t.accent};color:${t.bg};border:none;padding:11px 26px;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;margin-top:16px;transition:all 0.2s`;
+  const btn_dis=`background:${t.border};color:${t.muted};border:none;padding:11px 26px;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:800;cursor:default;margin-top:16px;opacity:0.5`;
+  const inp_style=`width:100%;background:${t.card2};border:2px solid ${t.border};border-radius:10px;padding:10px 15px;color:${t.text};font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:700;outline:none`;
+
+  // Quiz / Scenario-Quiz
+  if(r.type==='quiz'||r.type==='scenario-quiz'||r.type==='trademap'||r.type==='fact-quiz'){
+    const sc = r.scenario ? `<div style="background:${t.card2};border-left:4px solid ${t.accent2};border-radius:10px;padding:13px;margin-bottom:14px;font-size:0.86rem;line-height:1.6;color:${t.sceneText}">📋 ${r.scenario}</div>` : '';
+    const facts = r.facts ? `<div style="background:${t.card2};border-radius:12px;padding:14px;margin-bottom:13px">${r.facts.map(f=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:0.83rem"><span style="color:${t.muted}">${f.label}</span><span style="font-weight:800;color:${t.accent}">${f.val}</span></div>`).join('')}</div>` : '';
+    const trademap = r.type==='trademap' ? `<div style="background:${t.card2};border-radius:12px;padding:14px;margin-bottom:13px"><div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:${t.muted};margin-bottom:9px">🇰🇪 Kenya's Key Exports</div><div style="font-size:0.84rem;line-height:1.8;color:${t.text}">🇳🇱 Netherlands — Cut flowers<br>🇬🇧 United Kingdom — Tea, coffee<br>🇺🇬 Uganda — Manufactured goods<br>🇨🇳 China — Raw materials</div></div>` : '';
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      ${facts}${trademap}${sc}
+      <div class="g-q">${r.question}</div>
+      <div class="g-opts">${r.options.map((o,i)=>`<button class="g-opt" style="${opt_base}" onclick="checkQ(${i})">${o}</button>`).join('')}</div>
+      <div class="g-fb" id="gfb"></div>
+      <button class="g-btn" id="gnb" style="${btn_dis}" disabled onclick="nextRound()">Next →</button>`;
+  }
+
+  // Fill in blank
+  else if(r.type==='fill'){
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div class="g-q">${r.question}</div>
+      <p style="color:${t.muted};font-size:0.8rem;margin-bottom:10px">💡 Hint: ${r.hint}</p>
+      <input id="gfi" style="${inp_style}" placeholder="Type your answer..."/>
+      <div class="g-fb" id="gfb"></div>
+      <button onclick="checkFill()" style="${btn_style}">Check Answer</button>
+      <button class="g-btn" id="gnb" style="display:none;${btn_style};margin-left:8px" onclick="nextRound()">Next →</button>`;
+    setTimeout(()=>{
+      const fi=document.getElementById('gfi');
+      if(fi)fi.addEventListener('keydown',e=>{if(e.key==='Enter')checkFill();});
+    },50);
+  }
+
+  // Match
+  else if(r.type==='match'){
+    const g2=GAMES[ACTIVE]; g2._matchSel=null; g2._matchDone={};
+    const shuffled=[...r.pairs].sort(()=>Math.random()-0.5);
+    const sdefs=[...r.pairs].sort(()=>Math.random()-0.5);
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div class="g-q">${r.question}</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+        <div style="flex:1;min-width:130px">
+          <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:${t.muted};margin-bottom:8px">Terms</div>
+          ${shuffled.map((p,i)=>`<div id="mt${i}" data-def="${p.def}" onclick="selMatch(this)" style="background:${t.card2};border:2px solid ${t.border};border-radius:8px;padding:9px 11px;font-size:0.83rem;font-weight:700;margin-bottom:7px;cursor:pointer;transition:all 0.2s;color:${t.text}">${p.term}</div>`).join('')}
+        </div>
+        <div style="flex:1;min-width:130px">
+          <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:${t.muted};margin-bottom:8px">Definitions</div>
+          ${sdefs.map((p,i)=>`<div id="dd${i}" data-correct="${p.def}" onclick="dropMatch(this)" style="background:${t.bg};border:2px dashed ${t.border};border-radius:8px;padding:9px 11px;min-height:42px;font-size:0.79rem;font-weight:600;margin-bottom:7px;transition:all 0.2s;color:${t.muted};cursor:pointer">${p.def}</div>`).join('')}
+        </div>
+      </div>
+      <div class="g-fb" id="gfb"></div>
+      <button class="g-btn" id="gnb" style="display:none;${btn_style}" onclick="nextRound()">Next →</button>`;
+  }
+
+  // Sort
+  else if(r.type==='sort'){
+    const g2=GAMES[ACTIVE]; g2._sortSel=null; g2._sortPlaced=0;
+    const shuffled=[...r.items].sort(()=>Math.random()-0.5);
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div class="g-q">${r.question}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div style="flex:1;min-width:120px">
+          <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:${t.muted};margin-bottom:7px">Items</div>
+          <div id="sortPool">${shuffled.map((it,i)=>`<div class="g-sort-item" id="si${i}" data-correct="${it.correct}" onclick="selSort(this)" style="background:${t.card2};border:2px solid ${t.border};border-radius:8px;padding:9px 11px;font-size:0.82rem;font-weight:700;margin-bottom:6px;cursor:pointer;color:${t.text}">${it.text}</div>`).join('')}</div>
+        </div>
+        ${r.cols.map((col,ci)=>`
+        <div style="flex:1;min-width:120px">
+          <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:${t.muted};margin-bottom:7px">${r.colLabels[ci]}</div>
+          <div id="scol_${col}" onclick="placeSort('${col}')" style="min-height:46px;border:2px dashed ${t.border};border-radius:8px;padding:6px;transition:all 0.2s;cursor:pointer"></div>
+        </div>`).join('')}
+      </div>
+      <div class="g-fb" id="gfb"></div>
+      <button class="g-btn" id="gnb" style="display:none;${btn_style}" onclick="nextRound()">Next →</button>`;
+  }
+
+  // Budget (start-up)
+  else if(r.type==='budget'){
+    const correct=r.totalRevenue-r.totalCost;
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div class="g-q">${r.question}</div>
+      <div style="background:${t.card2};border-radius:12px;padding:16px;margin-bottom:12px">
+        ${r.items.map(it=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:0.85rem"><span style="color:${t.muted}">${it.label}</span><span style="font-weight:800;color:${t.accent}">Ksh ${it.value}</span></div>`).join('')}
+      </div>
+      <div style="background:${t.card2};border:2px solid ${t.accent};border-radius:10px;padding:12px;text-align:center;margin-bottom:10px">
+        <div style="font-size:0.78rem;color:${t.muted};margin-bottom:4px">Profit / Loss = Revenue − Costs</div>
+        <div style="font-size:1.3rem;font-weight:900;color:${correct>=0?t.accent2:t.red}" id="profdisp">?</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <label style="font-size:0.82rem;color:${t.muted};width:140px;flex-shrink:0">Your Answer (Ksh):</label>
+        <input id="gbudget" type="number" style="${inp_style};flex:1" placeholder="Enter profit/loss..."/>
+      </div>
+      <div class="g-fb" id="gfb"></div>
+      <button onclick="checkBudget()" style="${btn_style}">Check Calculation</button>
+      <button class="g-btn" id="gnb" style="display:none;${btn_style};margin-left:8px" onclick="nextRound()">Next →</button>`;
+  }
+
+  // M-PESA
+  else if(r.type==='mpesa'){
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div style="background:#006600;border-radius:14px;padding:18px;text-align:center;margin-bottom:14px">
+        <div style="font-size:1.3rem;font-weight:900;color:white;margin-bottom:6px">📱 M-PESA</div>
+        <div style="font-size:0.85rem;color:#ccffcc;line-height:1.5">${r.msg}</div>
+      </div>
+      <div class="g-q">${r.question}</div>
+      <div class="g-opts">${r.options.map((o,i)=>`<button class="g-opt" style="background:#004400;border:2px solid #00aa00;color:white;padding:11px 15px;border-radius:10px;text-align:left;cursor:pointer;font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:700;display:block;width:100%;margin-bottom:8px;transition:all 0.2s" onclick="checkQ(${i})">${o}</button>`).join('')}</div>
+      <div class="g-fb" id="gfb"></div>
+      <button class="g-btn" id="gnb" style="${btn_dis}" disabled onclick="nextRound()">Next →</button>`;
+  }
+
+  // Needs & Wants
+  else if(r.type==='needs-wants'){
+    const g2=GAMES[ACTIVE]; g2._nwDone={};
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div class="g-q">${r.question}</div>
+      <div style="display:grid;gap:7px;margin-bottom:12px">
+        ${r.items.map((it,i)=>`
+          <div id="nwai${i}" style="background:${t.card2};border:2px solid ${t.border};border-radius:10px;padding:11px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:0.9rem;font-weight:700">${it.name}</span>
+            <div style="display:flex;gap:8px">
+              <button id="nwneed${i}" onclick="tagNW(${i},'need','${it.correct}')" style="padding:5px 11px;border-radius:8px;border:none;font-family:'Nunito',sans-serif;font-size:0.78rem;font-weight:800;cursor:pointer;background:${t.accent2};color:white">Need</button>
+              <button id="nwwant${i}" onclick="tagNW(${i},'want','${it.correct}')" style="padding:5px 11px;border-radius:8px;border:none;font-family:'Nunito',sans-serif;font-size:0.78rem;font-weight:800;cursor:pointer;background:${t.red};color:white">Want</button>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div class="g-fb" id="gfb"></div>
+      <button class="g-btn" id="gnb" style="display:none;${btn_style}" onclick="nextRound()">Next →</button>`;
+  }
+
+  // Investment picker
+  else if(r.type==='invest-pick'){
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div class="g-q">${r.question}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+        ${r.items.map((it,i)=>`
+          <div id="icard${i}" onclick="pickInvest(${i},${it.correct})" style="background:${t.card2};border:2px solid ${t.border};border-radius:12px;padding:13px;cursor:pointer;transition:all 0.2s;text-align:center">
+            <div style="font-size:1.7rem;margin-bottom:5px">${it.icon}</div>
+            <div style="font-size:0.85rem;font-weight:800">${it.name}</div>
+            <div style="font-size:0.73rem;color:${t.muted};margin-top:3px">${it.desc}</div>
+            <span style="font-size:0.68rem;padding:2px 8px;border-radius:20px;font-weight:800;margin-top:6px;display:inline-block;background:${it.risk==='low'?t.card2:it.risk==='med'?'#1a2a00':t.red+'22'};color:${it.risk==='low'?t.accent2:it.risk==='med'?'#fbbf24':t.red}">${it.risk.toUpperCase()} RISK</span>
+          </div>`).join('')}
+      </div>
+      <div class="g-fb" id="gfb"></div>
+      <button class="g-btn" id="gnb" style="display:none;${btn_style}" onclick="nextRound()">Next →</button>`;
+  }
+
+  // Receipt (VAT)
+  else if(r.type==='receipt'){
+    const total=r.receiptItems.reduce((a,b)=>a+b.price,0);
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div class="g-q">${r.question}</div>
+      <div style="background:${t.card2};border:1px solid ${t.border};border-radius:12px;padding:15px;margin-bottom:13px;font-size:0.84rem">
+        <div style="text-align:center;color:${t.accent};font-size:0.88rem;font-weight:800;margin-bottom:9px">🛒 Purchase Receipt</div>
+        ${r.receiptItems.map(it=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08)"><span>${it.name}</span><span>Ksh ${it.price}</span></div>`).join('')}
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08)"><span>Subtotal</span><span>Ksh ${total}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08)"><span>VAT (${r.vatRate}%)</span><span>Ksh ???</span></div>
+        <div style="display:flex;justify-content:space-between;padding:5px 0;font-weight:800;color:${t.accent}"><span>TOTAL</span><span>Ksh ${total+r.correctVAT}</span></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <label style="font-size:0.82rem;color:${t.muted};width:140px;flex-shrink:0">VAT amount (Ksh):</label>
+        <input id="gvat" type="number" style="${inp_style};flex:1" placeholder="Calculate VAT..."/>
+      </div>
+      <div class="g-fb" id="gfb"></div>
+      <button onclick="checkVAT()" style="${btn_style}">Check</button>
+      <button class="g-btn" id="gnb" style="display:none;${btn_style};margin-left:8px" onclick="nextRound()">Next →</button>`;
+  }
+
+  // Stall
+  else if(r.type==='stall'){
+    const g2=GAMES[ACTIVE]; g2.stallClicks={};
+    r.items.forEach((_,i)=>g2.stallClicks[i]=0);
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div class="g-q">🛒 ${r.instruction}</div>
+      <div style="background:${t.card2};border:2px solid ${t.border};border-radius:14px;padding:16px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <span style="font-size:1.6rem">🏪</span>
+          <strong style="color:${t.accent}">Your Market Stall</strong>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:10px">
+          ${r.items.map((it,i)=>`
+            <div id="mitem${i}" onclick="stallClick(${i})" style="background:${t.bg};border:2px solid ${t.border};border-radius:10px;padding:10px;text-align:center;cursor:pointer;transition:all 0.2s">
+              <div style="font-size:1.4rem">${it.icon}</div>
+              <div style="font-size:0.78rem;font-weight:700;margin:4px 0 2px">${it.name}</div>
+              <div style="font-size:0.78rem;color:${t.accent};font-weight:800">Ksh ${it.price}</div>
+              <div id="scount${i}" style="font-size:0.7rem;color:${t.muted};margin-top:2px">Selected: 0</div>
+            </div>`).join('')}
+        </div>
+        <div style="background:${t.bg};border:2px solid ${t.accent2};border-radius:10px;padding:11px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:0.8rem;color:${t.accent2}">💵 Sale Total</span>
+          <span style="font-size:1.2rem;font-weight:900;color:${t.accent2}" id="stalltot">Ksh 0</span>
+        </div>
+      </div>
+      <div class="g-fb" id="gfb"></div>
+      <button onclick="checkStall()" style="${btn_style};background:${t.accent2};color:${t.bg}">Complete Sale ✓</button>
+      <button class="g-btn" id="gnb" style="display:none;${btn_style};margin-left:8px" onclick="nextRound()">Next →</button>`;
+  }
+
+  // Price predictor
+  else if(r.type==='price-predict'){
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div style="background:${t.card2};border-left:4px solid ${t.accent};border-radius:10px;padding:13px;margin-bottom:14px;font-size:0.86rem;line-height:1.6;color:${t.sceneText}">📊 ${r.situation}</div>
+      <div class="g-q">${r.question}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div id="ppup" onclick="pickPrice('up')" style="background:${t.card2};border:2px solid ${t.border};border-radius:10px;padding:13px;text-align:center;cursor:pointer;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:700;transition:all 0.2s;color:${t.text}">📈 Price goes UP</div>
+        <div id="ppdown" onclick="pickPrice('down')" style="background:${t.card2};border:2px solid ${t.border};border-radius:10px;padding:13px;text-align:center;cursor:pointer;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:700;transition:all 0.2s;color:${t.text}">📉 Price goes DOWN</div>
+      </div>
+      <div class="g-fb" id="gfb"></div>
+      <button class="g-btn" id="gnb" style="display:none;${btn_style}" onclick="nextRound()">Next →</button>`;
+  }
+
+  // Resource Identify
+  else if(r.type==='resource-id'){
+    const g2=GAMES[ACTIVE]; g2.resCorrect=0; g2.resDone={};
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div class="g-q">${r.question}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px">
+        ${r.resources.map((res,i)=>`
+          <div id="rcard${i}" onclick="clickRes(${i})" style="background:${t.card2};border:2px solid ${t.border};border-radius:10px;padding:11px;cursor:pointer;transition:all 0.2s;text-align:center">
+            <div style="font-size:1.5rem;margin-bottom:5px">${res.icon}</div>
+            <div style="font-size:0.84rem;font-weight:800">${res.name}</div>
+            <div style="font-size:0.72rem;color:${t.muted};margin-top:3px">${res.type}</div>
+          </div>`).join('')}
+      </div>
+      <div class="g-fb" id="gfb"></div>
+      <button class="g-btn" id="gnb" style="display:none;${btn_style}" onclick="nextRound()">Next →</button>`;
+  }
+
+  // Production Chain
+  else if(r.type==='chain'){
+    c.innerHTML=`
+      <div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+      <div style="display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px;background:${t.card2};border-radius:12px;padding:14px;margin-bottom:13px">
+        ${r.steps.map((s,i)=>`
+          <div style="text-align:center;padding:9px;border:2px solid ${t.border};border-radius:10px;min-width:70px;background:${t.bg}">
+            <div style="font-size:1.2rem">${s.icon}</div>
+            <div style="font-size:0.67rem;margin-top:3px;color:${t.muted}">${s.label}</div>
+          </div>
+          ${i<r.steps.length-1?`<span style="color:${t.muted};font-size:0.9rem">→</span>`:''}`).join('')}
+      </div>
+      <div class="g-q">${r.question}</div>
+      <div style="display:grid;gap:9px">
+        <button class="g-opt" style="${opt_base}" onclick="checkChain(true)">✅ Yes, the order is correct</button>
+        <button class="g-opt" style="${opt_base}" onclick="checkChain(false)">❌ No, the order is wrong</button>
+      </div>
+      <div class="g-fb" id="gfb"></div>
+      <button class="g-btn" id="gnb" style="${btn_dis}" disabled onclick="nextRound()">Next →</button>`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   INTERACTION HANDLERS
+═══════════════════════════════════════════════════════════ */
+function getT(){ return GAMES[ACTIVE].theme; }
+function getBtnStyle(){ const t=getT(); return `background:${t.accent};color:${t.bg};border:none;padding:11px 26px;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;margin-top:16px`; }
+
+function showFB(good, txt){
+  const t=getT();
+  const fb=document.getElementById('gfb');
+  if(!fb)return;
+  fb.style.display='block';
+  fb.style.background=good?'rgba(0,100,50,0.5)':'rgba(100,0,0,0.5)';
+  fb.style.color=good?t.accent2:t.red;
+  fb.style.padding='10px 14px';
+  fb.style.borderRadius='9px';
+  fb.style.fontSize='0.86rem';
+  fb.style.fontWeight='700';
+  fb.style.marginTop='11px';
+  fb.textContent=(good?'✅ ':'❌ ')+txt;
+}
+
+function enableNext(){
+  const nb=document.getElementById('gnb');
+  if(!nb)return;
+  const t=getT();
+  nb.disabled=false;
+  nb.style.cssText=getBtnStyle();
+  nb.style.display='inline-block';
+}
+
+function updateHUD(){
+  const g=GAMES[ACTIVE];
+  const sc=document.getElementById('gsc');
+  const qn=document.getElementById('gqn');
+  const st=document.getElementById('gst');
+  if(sc)sc.textContent=g.score;
+  if(qn)qn.textContent=`${g.cur+1}/${g.rounds.length}`;
+  if(st)st.textContent=g.streak+'🔥';
+  if(ACTIVE==='g08'){const earn=document.getElementById('gearn');if(earn)earn.textContent='Ksh '+g.totalEarnings;}
+}
+
+function checkQ(i){
+  const g=GAMES[ACTIVE], r=g.rounds[g.cur], t=g.theme;
+  document.querySelectorAll('.g-opt').forEach(b=>b.disabled=true);
+  const btns=document.querySelectorAll('.g-opt');
+  if(i===r.answer){
+    btns[i].style.background='rgba(0,100,50,0.5)';btns[i].style.borderColor=t.accent2;btns[i].style.color=t.accent2;
+    g.score+=10+g.streak*2;g.streak++;
+    showFB(true,r.explanation);
+  } else {
+    btns[i].style.background='rgba(100,0,0,0.5)';btns[i].style.borderColor=t.red;btns[i].style.color=t.red;
+    btns[r.answer].style.background='rgba(0,100,50,0.5)';btns[r.answer].style.borderColor=t.accent2;btns[r.answer].style.color=t.accent2;
+    g.streak=0;
+    showFB(false,r.explanation);
+  }
+  enableNext();updateHUD();
+}
+
+function checkFill(){
+  const g=GAMES[ACTIVE], r=g.rounds[g.cur];
+  const fi=document.getElementById('gfi');
+  if(!fi||fi.disabled)return;
+  const val=fi.value.trim().toLowerCase();
+  fi.disabled=true;
+  document.querySelectorAll('button').forEach(b=>{ if(b.textContent==='Check Answer')b.disabled=true; });
+  if(val===r.answer.toLowerCase()||(r.answer.toLowerCase().includes(val)&&val.length>3)){
+    g.score+=12;g.streak++;showFB(true,`The answer is "${r.answer}".`);
+  } else {
+    g.streak=0;showFB(false,`The answer is "${r.answer}".`);
+  }
+  enableNext();updateHUD();
+}
+
+function checkBudget(){
+  const g=GAMES[ACTIVE], r=g.rounds[g.cur];
+  const ans=parseInt(document.getElementById('gbudget').value);
+  document.getElementById('gbudget').disabled=true;
+  const correct=r.totalRevenue-r.totalCost;
+  document.getElementById('profdisp').textContent='Ksh '+correct;
+  if(ans===correct){g.score+=15;g.streak++;showFB(true,`Profit = Ksh ${r.totalRevenue} − Ksh ${r.totalCost} = Ksh ${correct}`);}
+  else{g.streak=0;showFB(false,`Correct profit is Ksh ${correct}. Revenue(${r.totalRevenue}) − Costs(${r.totalCost})`);}
+  enableNext();updateHUD();
+}
+
+function checkVAT(){
+  const g=GAMES[ACTIVE], r=g.rounds[g.cur];
+  const ans=parseInt(document.getElementById('gvat').value);
+  document.getElementById('gvat').disabled=true;
+  if(ans===r.correctVAT){g.score+=12;g.streak++;showFB(true,`VAT = ${r.vatRate}% × ${r.receiptItems.reduce((a,b)=>a+b.price,0)} = Ksh ${r.correctVAT}. ${r.explanation}`);}
+  else{g.streak=0;showFB(false,`The VAT is Ksh ${r.correctVAT}. ${r.explanation}`);}
+  enableNext();updateHUD();
+}
+
+function selMatch(el){
+  const g=GAMES[ACTIVE],t=g.theme;
+  document.querySelectorAll('[id^="mt"]').forEach(e=>{e.style.borderColor=t.border;});
+  el.style.borderColor=t.accent;
+  g._matchSel=el;
+}
+
+function dropMatch(defEl){
+  const g=GAMES[ACTIVE], r=g.rounds[g.cur], t=g.theme;
+  if(!g._matchSel)return;
+  const defId=defEl.id;
+  if(g._matchDone&&g._matchDone[defId])return;
+  if(!g._matchDone)g._matchDone={};
+  const termDef=g._matchSel.dataset.def, correctDef=defEl.dataset.correct;
+  g._matchSel.style.opacity='0.3';g._matchSel.onclick=null;g._matchSel.style.borderColor=t.border;
+  g._matchSel=null;
+  if(termDef===correctDef){
+    defEl.style.background='rgba(0,100,50,0.4)';defEl.style.borderColor=t.accent2;defEl.style.color=t.accent2;defEl.style.borderStyle='solid';
+    defEl.textContent='✓ '+defEl.textContent;
+    g._matchDone[defId]=true;g.score+=5;g.streak++;
+  } else {
+    defEl.style.background='rgba(100,0,0,0.3)';defEl.style.borderColor=t.red;
+    setTimeout(()=>{defEl.style.background='';defEl.style.borderColor=t.border;defEl.style.borderStyle='dashed';},600);
+    g.streak=0;
+  }
+  if(Object.keys(g._matchDone).length===r.pairs.length){showFB(true,'All matched correctly!');enableNext();}
+  updateHUD();
+}
+
+function selSort(el){
+  const g=GAMES[ACTIVE],t=g.theme;
+  document.querySelectorAll('[id^="si"]').forEach(e=>e.style.borderColor=t.border);
+  el.style.borderColor=t.accent;
+  g._sortSel=el;
+}
+
+function placeSort(col){
+  const g=GAMES[ACTIVE], r=g.rounds[g.cur], t=g.theme;
+  if(!g._sortSel||g._sortSel.style.opacity==='0.3')return;
+  const correct=g._sortSel.dataset.correct;
+  const colEl=document.getElementById('scol_'+col);
+  if(!colEl)return;
+  const isOk=correct===col;
+  const clone=g._sortSel.cloneNode(true);
+  clone.onclick=null;
+  clone.style.borderColor=isOk?t.accent2:t.red;
+  clone.style.background=isOk?'rgba(0,100,50,0.3)':'rgba(100,0,0,0.3)';
+  clone.style.color=isOk?t.accent2:t.red;
+  clone.style.cursor='default';
+  colEl.appendChild(clone);
+  g._sortSel.style.opacity='0.3';g._sortSel.onclick=null;g._sortSel.style.borderColor=t.border;
+  g._sortSel=null;
+  if(isOk){g.score+=4;g.streak++;}else g.streak=0;
+  if(!g._sortPlaced)g._sortPlaced=0;
+  g._sortPlaced++;
+  if(g._sortPlaced>=r.items.length){showFB(true,'All items sorted! Well done!');enableNext();}
+  updateHUD();
+}
+
+function tagNW(i,tag,correct){
+  const g=GAMES[ACTIVE], t=g.theme;
+  if(!g._nwDone)g._nwDone={};
+  if(g._nwDone[i])return;
+  g._nwDone[i]=true;
+  document.getElementById('nwneed'+i).disabled=true;
+  document.getElementById('nwwant'+i).disabled=true;
+  const isOk=tag===correct;
+  const ai=document.getElementById('nwai'+i);
+  if(isOk){ai.style.borderColor=t.accent2;g.score+=4;g.streak++;}
+  else{ai.style.borderColor=t.red;g.streak=0;}
+  const total=g.rounds[g.cur].items.length;
+  if(Object.keys(g._nwDone).length>=total){showFB(true,'All items sorted!');enableNext();}
+  updateHUD();
+}
+
+function pickInvest(i,correct){
+  const g=GAMES[ACTIVE], r=g.rounds[g.cur], t=g.theme;
+  for(let j=0;j<r.items.length;j++){const c=document.getElementById('icard'+j);if(c)c.onclick=null;}
+  const card=document.getElementById('icard'+i);
+  if(!card)return;
+  if(correct){card.style.borderColor=t.accent2;card.style.background='rgba(0,100,50,0.3)';g.score+=10+g.streak*2;g.streak++;showFB(true,r.explanation);}
+  else{
+    card.style.borderColor=t.red;card.style.background='rgba(100,0,0,0.3)';g.streak=0;
+    for(let j=0;j<r.items.length;j++){if(r.items[j].correct){const cc=document.getElementById('icard'+j);if(cc){cc.style.borderColor=t.accent2;cc.style.background='rgba(0,100,50,0.3)';}}}
+    showFB(false,r.explanation);
+  }
+  enableNext();updateHUD();
+}
+
+function stallClick(i){
+  const g=GAMES[ACTIVE], r=g.rounds[g.cur];
+  if(!g.stallClicks)g.stallClicks={};
+  g.stallClicks[i]=(g.stallClicks[i]||0)+1;
+  if(g.stallClicks[i]>r.items[i].stock)g.stallClicks[i]=r.items[i].stock;
+  document.getElementById('scount'+i).textContent='Selected: '+g.stallClicks[i];
+  let total=0;r.items.forEach((it,j)=>total+=it.price*(g.stallClicks[j]||0));
+  const st=document.getElementById('stalltot');if(st)st.textContent='Ksh '+total;
+}
+
+function checkStall(){
+  const g=GAMES[ACTIVE], r=g.rounds[g.cur], t=g.theme;
+  let correct=true;
+  r.items.forEach((it,i)=>{if((g.stallClicks[i]||0)!==it.target)correct=false;});
+  document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Complete Sale'))b.disabled=true;});
+  if(correct){g.score+=12;g.streak++;g.totalEarnings+=r.correctEarnings;showFB(true,`Perfect sale! You earned Ksh ${r.correctEarnings}.`);}
+  else{g.streak=0;const exp=r.items.filter(it=>it.target>0).map(it=>`${it.target} ${it.name}`).join(' & ');showFB(false,`Customer wanted: ${exp}. Count carefully!`);}
+  enableNext();updateHUD();
+}
+
+function pickPrice(dir){
+  const g=GAMES[ACTIVE], r=g.rounds[g.cur], t=g.theme;
+  document.getElementById('ppup').onclick=null;document.getElementById('ppdown').onclick=null;
+  const el=document.getElementById('pp'+dir);
+  const other=document.getElementById('pp'+(dir==='up'?'down':'up'));
+  if(dir===r.correct){el.style.borderColor=t.accent2;el.style.background='rgba(0,100,50,0.3)';el.style.color=t.accent2;g.score+=10+g.streak*2;g.streak++;showFB(true,r.explanation);}
+  else{el.style.borderColor=t.red;el.style.background='rgba(100,0,0,0.3)';el.style.color=t.red;other.style.borderColor=t.accent2;other.style.background='rgba(0,100,50,0.3)';other.style.color=t.accent2;g.streak=0;showFB(false,r.explanation);}
+  enableNext();updateHUD();
+}
+
+function clickRes(i){
+  const g=GAMES[ACTIVE], r=g.rounds[g.cur], t=g.theme;
+  if(g.resDone&&g.resDone[i])return;
+  if(!g.resDone)g.resDone={};
+  g.resDone[i]=true;
+  const card=document.getElementById('rcard'+i);
+  if(!card)return;
+  if(r.resources[i].correct){card.style.borderColor=t.accent2;card.style.background='rgba(0,100,50,0.3)';g.score+=4;g.streak++;g.resCorrect++;}
+  else{card.style.borderColor=t.red;card.style.background='rgba(100,0,0,0.3)';g.streak=0;}
+  if(g.resCorrect>=r.correctCount){showFB(true,`Found all ${r.correctCount} Capital examples! Capital = money, machinery, tools.`);enableNext();}
+  updateHUD();
+}
+
+function checkChain(ans){
+  const g=GAMES[ACTIVE], t=g.theme;
+  document.querySelectorAll('.g-opt').forEach(b=>b.disabled=true);
+  if(ans===true){g.score+=10+g.streak*2;g.streak++;showFB(true,'Correct! Seedling → Harvest → Processing → Packaging → Export → Consumer!');}
+  else{g.streak=0;showFB(false,'The chain IS in the correct order: Seedling → Harvest → Processing → Packaging → Export → Consumer.');}
+  enableNext();updateHUD();
+}
+
+function nextRound(){
+  const g=GAMES[ACTIVE];
+  g.cur++;
+  if(g.cur>=g.rounds.length){showResult();}else{renderGame();}
+}
+
+function showResult(){
+  const g=GAMES[ACTIVE], t=g.theme;
+  const maxScore=g.rounds.length*12;
+  const pct=Math.round(g.score/maxScore*100);
+  const stars=pct>=80?'⭐⭐⭐':pct>=50?'⭐⭐':'⭐';
+  const gi=document.getElementById('game-inner');
+  gi.innerHTML=`
+  <div class="g-wrap" style="background:${t.bg};color:${t.text}">
+    <div style="font-weight:900;font-size:1.7rem;text-align:center;color:${t.accent};margin-bottom:4px">${g.title}</div>
+    <div class="g-box" style="background:${t.card};text-align:center;padding:36px 28px">
+      <div style="font-size:1.8rem;letter-spacing:6px;margin-bottom:12px">${stars}</div>
+      <div style="font-size:3rem;font-weight:900;color:${t.accent}">${g.score} pts</div>
+      <p style="color:${t.muted};margin:12px 0 28px;font-size:0.92rem">${pct}% score · Game complete! 🎉</p>
+      <button onclick="replayGame()" style="background:${t.accent};color:${t.bg};border:none;padding:13px 30px;border-radius:10px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;margin-right:10px">🔄 Play Again</button>
+      <button onclick="backToDashboard()" style="background:transparent;border:2px solid ${t.border};color:${t.muted};padding:13px 30px;border-radius:10px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;cursor:pointer">← All Games</button>
+    </div>
+  </div>`;
+}
+
+function replayGame(){
+  const id=ACTIVE;
+  launchGame(id);
+}
+
+/* ── INIT ── */
+buildNav();
+buildDashboard();
+</script>
+</body>
+</html>

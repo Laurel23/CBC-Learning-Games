@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Curriculum Interactive Platform (PP1 – Grade 9)</title>
+    <style>
+        :root {
+            --primary:      #4a90e2;
+            --sidebar-w:    260px;
+            --header-h:     60px;
+            --bg:           #f4f7f6;
+            --pp-color:     #9b59b6;
+            --lower-color:  #27ae60;
+            --upper-color:  #e67e22;
+            --junior-color: #2980b9;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+
+        /* ── SIDEBAR ── */
+        #sidebar {
+            position: fixed; top: 0; left: 0;
+            width: var(--sidebar-w); height: 100%;
+            background: #2c3e50; color: white;
+            display: flex; flex-direction: column; z-index: 100;
+        }
+        .logo-area { padding: 20px; text-align: center; border-bottom: 1px solid #34495e; }
+        .logo-area h2 { margin: 0; font-size: 1.2rem; color: var(--primary); }
+        .logo-area p  { margin: 5px 0 0; font-size: 0.8rem; opacity: 0.7; }
+
+        nav { flex: 1; overflow-y: auto; padding: 10px 0; }
+        .nav-item {
+            padding: 15px 20px; cursor: pointer;
+            display: flex; align-items: center;
+            transition: background 0.2s; border-left: 4px solid transparent;
+        }
+        .nav-item:hover  { background: #34495e; }
+        .nav-item.active { background: #34495e; border-left-color: var(--primary); }
+        .nav-icon { margin-right: 10px; font-size: 1.2rem; }
+        .badge { margin-left: auto; color: white; border-radius: 10px; padding: 2px 8px; font-size: 0.7rem; background: #e74c3c; }
+        .badge-lang { background: #1cc88a; }
+
+        /* ── MAIN ── */
+        #main { margin-left: var(--sidebar-w); height: 100%; display: flex; flex-direction: column; }
+
+        header {
+            height: var(--header-h); background: white;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex; align-items: center; padding: 0 20px 0 30px;
+            justify-content: space-between; flex-shrink: 0; gap: 10px;
+        }
+        header h3 { margin: 0; white-space: nowrap; }
+
+        /* ── GRADE TABS ── */
+        .grade-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+        .grade-tab {
+            padding: 6px 14px; border-radius: 20px; border: 2px solid #ddd;
+            background: white; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+            transition: all 0.2s; color: #555; white-space: nowrap;
+        }
+        .grade-tab:hover { border-color: #aaa; }
+        .grade-tab.active-tab { color: white; border-color: transparent; }
+        .grade-tab[data-grade="all"].active-tab    { background: #555; }
+        .grade-tab[data-grade="pp"].active-tab     { background: var(--pp-color); }
+        .grade-tab[data-grade="lower"].active-tab  { background: var(--lower-color); }
+        .grade-tab[data-grade="upper"].active-tab  { background: var(--upper-color); }
+        .grade-tab[data-grade="junior"].active-tab { background: var(--junior-color); }
+
+        /* ── CONTENT ── */
+        #content-area { flex: 1; background: var(--bg); padding: 30px; overflow-y: auto; }
+
+        .grade-section { margin-bottom: 35px; }
+        .grade-section-header {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 16px; padding-bottom: 8px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .grade-section-header h4 { margin: 0; font-size: 1rem; color: #333; }
+        .grade-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+        .dot-pp     { background: var(--pp-color); }
+        .dot-lower  { background: var(--lower-color); }
+        .dot-upper  { background: var(--upper-color); }
+        .dot-junior { background: var(--junior-color); }
+        .section-count { margin-left: auto; font-size: 0.8rem; color: #999; }
+
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 16px; }
+
+        /* ── CARDS ── */
+        .game-card {
+            background: white; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+            overflow: hidden; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .game-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+        .card-img {
+            height: 100px; background: #eee; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 2.6rem; border-bottom: 1px solid #f0f0f0;
+        }
+        .card-img.lang-card { background: linear-gradient(135deg, #e8eaf6, #e8f8f1); }
+        .card-body { padding: 11px 13px; }
+        .card-title { margin: 0 0 8px; font-size: 0.88rem; color: #333; line-height: 1.3; }
+
+        .grade-pill { display: inline-block; border-radius: 20px; padding: 2px 9px; font-size: 0.7rem; font-weight: 700; color: white; }
+        .pill-pp     { background: var(--pp-color); }
+        .pill-lower  { background: var(--lower-color); }
+        .pill-upper  { background: var(--upper-color); }
+        .pill-junior { background: var(--junior-color); }
+
+        .empty-state { text-align: center; padding: 30px 20px; color: #bbb; }
+        .empty-state p { font-size: 0.95rem; margin: 0; }
+
+        /* ── PLAYER ── */
+        #game-player-view {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: #1a1a1a;
+            z-index: 200; flex-direction: column;
+        }
+        .player-header {
+            background: #222; color: white; padding: 10px 20px;
+            display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+        }
+        .btn-close { background: #e74c3c; border: none; color: white; padding: 8px 20px; border-radius: 5px; cursor: pointer; font-size: 0.9rem; }
+        #game-frame-container { flex: 1; width: 100%; display: flex; justify-content: center; align-items: center; background: #000; overflow: hidden; }
+        #game-iframe { width: 100%; height: 100%; border: none; display: none; }
+        #game-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; text-align: center; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+    <div class="logo-area">
+        <h2>Interactive Platform</h2>
+        <p>PP1 – Grade 9</p>
+    </div>
+    <nav id="subject-nav"></nav>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+    <header>
+        <h3 id="page-title">Languages Adventure</h3>
+        <div class="grade-tabs">
+            <button class="grade-tab active-tab" data-grade="all"    onclick="filterGrade('all')">All Grades</button>
+            <button class="grade-tab"             data-grade="pp"     onclick="filterGrade('pp')">PP1 – PP2</button>
+            <button class="grade-tab"             data-grade="lower"  onclick="filterGrade('lower')">Lower (1–3)</button>
+            <button class="grade-tab"             data-grade="upper"  onclick="filterGrade('upper')">Upper (4–6)</button>
+            <button class="grade-tab"             data-grade="junior" onclick="filterGrade('junior')">Junior (7–9)</button>
+        </div>
+    </header>
+
+    <div id="content-area">
+        <div id="game-container"></div>
+    </div>
+</div>
+
+<!-- PLAYER -->
+<div id="game-player-view">
+    <div class="player-header">
+        <div id="player-game-title">Now Playing</div>
+        <button class="btn-close" onclick="closePlayer()">✕ Exit Game</button>
+    </div>
+    <div id="game-frame-container">
+        <iframe id="game-iframe" src="" allowfullscreen></iframe>
+        <div id="game-placeholder">
+            <div>
+                <p>🎮 Game Content Area</p>
+                <p style="font-size:1rem;opacity:0.5;margin-top:8px;">Game modules will load here.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ── GRADE CONFIG ───────────────────────────────────────
+const GRADES = {
+    pp:     { label: "PP1 – PP2",         dotClass: "dot-pp",     pillClass: "pill-pp"     },
+    lower:  { label: "Lower Primary (1–3)", dotClass: "dot-lower",  pillClass: "pill-lower"  },
+    upper:  { label: "Upper Primary (4–6)", dotClass: "dot-upper",  pillClass: "pill-upper"  },
+    junior: { label: "Junior Secondary (7–9)", dotClass: "dot-junior", pillClass: "pill-junior" }
+};
+
+// ── SUBJECTS ──────────────────────────────────────────
+const subjects = [
+    { id: 0, name: "Languages Adventure",    count: 19, icon: "📖", type: "lang" },
+    { id: 1, name: "Creative Arts & Sports", count: 22, icon: "🎨" },
+    { id: 2, name: "Life Skills Education",  count: 16, icon: "🌱" },
+    { id: 3, name: "Religious Education",    count: 12, icon: "🛐" },
+    { id: 4, name: "Computer Science",       count: 19, icon: "💻" },
+    { id: 5, name: "Agriculture",            count: 14, icon: "🚜" },
+    { id: 6, name: "Home Science",           count: 11, icon: "🏠" },
+    { id: 7, name: "Business Studies",       count: 13, icon: "📊" },
+    { id: 8, name: "Pre-Technical Studies",  count: 15, icon: "🔧" }
+];
+
+// ── LANGUAGE GAMES WITH GRADES ────────────────────────
+const languageGames = [
+    // PP1–PP2
+    { title: "PP1 Alphabet Quiz",               icon: "📚", grade: "pp",     file: "languagegames/pp1_alphabet_quiz.html" },
+    { title: "Accent Adventure Kenya",          icon: "🇰🇪", grade: "pp",     file: "languagegames/accent_adventure_kenya.html" },
+    { title: "Phonics Forest",                  icon: "🌲", grade: "pp",     file: "languagegames/phonics_forest.html" },
+    { title: "Vowel Valley Safari",             icon: "🎯", grade: "pp",     file: "languagegames/vowel_valley_safari.html" },
+    { title: "Rhythm & Rhyme Station",          icon: "🎶", grade: "pp",     file: "languagegames/rhythm_rhyme_station.html" },
+    { title: "Sound Safari Kenya",              icon: "🔊", grade: "pp",     file: "languagegames/sound_safari_kenya.html" },
+    // Lower Primary (1–3)
+    { title: "Consonant Castle Quest",          icon: "🏰", grade: "lower",  file: "languagegames/consonant_castle_quest.html" },
+    { title: "Kids English Game 2",             icon: "✏️", grade: "lower",  file: "languagegames/kids_english_game2.html" },
+    { title: "Pronunciation Game",              icon: "🎤", grade: "lower",  file: "languagegames/pronunciation_game.html" },
+    { title: "Kenya Language Mastery",          icon: "🇰🇪", grade: "lower",  file: "languagegames/kenya_language_mastery1.html" },
+    { title: "Shule AI English Game 3",         icon: "🤖", grade: "lower",  file: "languagegames/shule_ai_english_game (3).html" },
+    { title: "Shule AI English Game 4",         icon: "🤖", grade: "lower",  file: "languagegames/shule_ai_english_game (4).html" },
+    { title: "Shule AI English Game 5",         icon: "🤖", grade: "lower",  file: "languagegames/shule_ai_english_game (5).html" },
+    // Upper Primary (4–6)
+    { title: "Grammar Safari",                  icon: "🦁", grade: "upper",  file: "languagegames/gramer_safari.html" },
+    { title: "Standard 4 Reading Comprehension",icon: "📖", grade: "upper",  file: "languagegames/standard4_reading_comprehension.html" },
+    { title: "Swahili Word Safari",             icon: "🌍", grade: "upper",  file: "languagegames/swahili_word_safari.html" },
+    { title: "Shule AI English Game 6",         icon: "🤖", grade: "upper",  file: "languagegames/shule_ai_english_game (6).html" },
+    // Junior Secondary (7–9)
+    { title: "Shule AI English Game 7",         icon: "🤖", grade: "junior", file: "languagegames/shule_ai_english_game (7).html" },
+    { title: "Shule AI English Game 8",         icon: "🤖", grade: "junior", file: "languagegames/shule_ai_english_game (8).html" }
+];
+
+// ── STATE ─────────────────────────────────────────────
+let currentSubject    = subjects[0];
+let activeGradeFilter = "all";
+
+// ── BUILD SIDEBAR ─────────────────────────────────────
+function initNav() {
+    const nav = document.getElementById('subject-nav');
+    subjects.forEach(sub => {
+        const div = document.createElement('div');
+        div.className = 'nav-item';
+        const bc = sub.type === 'lang' ? 'badge badge-lang' : 'badge';
+        div.innerHTML = `
+            <span class="nav-icon">${sub.icon}</span>
+            <span>${sub.name}</span>
+            <span class="${bc}">${sub.count}</span>`;
+        div.addEventListener('click', () => {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            div.classList.add('active');
+            currentSubject = sub;
+            document.getElementById('page-title').innerText = sub.name;
+            renderGames();
+        });
+        nav.appendChild(div);
+    });
+}
+
+// ── RENDER GAMES ─────────────────────────────────────
+function renderGames() {
+    const container = document.getElementById('game-container');
+    container.innerHTML = '';
+
+    if (currentSubject.type === 'lang') {
+        const gradeOrder = activeGradeFilter === 'all'
+            ? ['pp', 'lower', 'upper', 'junior']
+            : [activeGradeFilter];
+
+        let totalVisible = 0;
+        gradeOrder.forEach(gradeKey => {
+            const games = languageGames.filter(g => g.grade === gradeKey);
+            if (!games.length) return;
+            totalVisible += games.length;
+
+            const cfg     = GRADES[gradeKey];
+            const section = document.createElement('div');
+            section.className = 'grade-section';
+            section.innerHTML = `
+                <div class="grade-section-header">
+                    <div class="grade-dot ${cfg.dotClass}"></div>
+                    <h4>${cfg.label}</h4>
+                    <span class="section-count">${games.length} game${games.length > 1 ? 's' : ''}</span>
+                </div>
+                <div class="game-grid" id="grid-${gradeKey}"></div>`;
+            container.appendChild(section);
+
+            const grid = section.querySelector(`#grid-${gradeKey}`);
+            games.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.innerHTML = `
+                    <div class="card-img lang-card">${game.icon}</div>
+                    <div class="card-body">
+                        <h5 class="card-title">${game.title}</h5>
+                        <span class="grade-pill ${cfg.pillClass}">${cfg.label}</span>
+                    </div>`;
+                card.onclick = () => openPlayerIframe(game.title, game.file);
+                grid.appendChild(card);
+            });
+        });
+
+        if (totalVisible === 0) {
+            container.innerHTML = `<div class="empty-state"><p>😕 No games available for this grade level yet.</p></div>`;
+        }
+    } else {
+        // Other subjects — show coming soon per grade group
+        const gradeOrder = activeGradeFilter === 'all'
+            ? ['pp', 'lower', 'upper', 'junior']
+            : [activeGradeFilter];
+
+        gradeOrder.forEach(gradeKey => {
+            const cfg = GRADES[gradeKey];
+            const section = document.createElement('div');
+            section.className = 'grade-section';
+            section.innerHTML = `
+                <div class="grade-section-header">
+                    <div class="grade-dot ${cfg.dotClass}"></div>
+                    <h4>${cfg.label}</h4>
+                </div>
+                <div class="empty-state"><p>🚧 Games coming soon for ${currentSubject.name}</p></div>`;
+            container.appendChild(section);
+        });
+    }
+}
+
+// ── GRADE FILTER ──────────────────────────────────────
+function filterGrade(grade) {
+    activeGradeFilter = grade;
+    document.querySelectorAll('.grade-tab').forEach(btn => {
+        btn.classList.toggle('active-tab', btn.dataset.grade === grade);
+    });
+    renderGames();
+}
+
+// ── PLAYER ────────────────────────────────────────────
+function openPlayerIframe(gameName, filePath) {
+    document.getElementById('player-game-title').innerText = `▶  ${gameName}`;
+    const iframe = document.getElementById('game-iframe');
+    iframe.src = filePath;
+    iframe.style.display = 'block';
+    document.getElementById('game-placeholder').style.display = 'none';
+    document.getElementById('game-player-view').style.display = 'flex';
+}
+
+function closePlayer() {
+    document.getElementById('game-player-view').style.display = 'none';
+    const iframe = document.getElementById('game-iframe');
+    iframe.style.display = 'none';
+    iframe.src = '';
+}
+
+// ── INIT ──────────────────────────────────────────────
+initNav();
+document.querySelector('.nav-item').click();
+</script>
+</body>
+</html>

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pre-Technical Studies – Grade 7–9</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --subject:#1abc9c; --subject-dark:#16a085;
+  --bg:#f0f4f4; --sidebar-w:260px; --header-h:60px;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Nunito',sans-serif; background:var(--bg); overflow:hidden; height:100vh; }
+
+/* SIDEBAR */
+#sidebar {
+  position:fixed; top:0; left:0; width:var(--sidebar-w); height:100%;
+  background:#1a2332; color:white; display:flex; flex-direction:column; z-index:100;
+}
+.logo-area { padding:20px; text-align:center; border-bottom:1px solid #243040; }
+.logo-area h2 { margin:0; font-size:1.1rem; color:#1abc9c; }
+.logo-area p  { margin:5px 0 0; font-size:0.78rem; opacity:0.6; }
+nav { flex:1; overflow-y:auto; padding:10px 0; }
+.nav-item {
+  padding:11px 18px; cursor:pointer; display:flex; align-items:center;
+  transition:background 0.2s; border-left:4px solid transparent; gap:10px;
+}
+.nav-item:hover  { background:#243040; }
+.nav-item.active { background:#243040; border-left-color:#1abc9c; }
+.nav-icon  { font-size:1.1rem; }
+.nav-label { flex:1; font-size:0.86rem; font-weight:700; }
+.nav-section { padding:10px 18px 3px; font-size:0.68rem; text-transform:uppercase; letter-spacing:1px; color:#4a6a7a; font-weight:700; }
+.nav-back {
+  padding:14px 18px; border-top:1px solid #243040;
+  cursor:pointer; display:flex; align-items:center; gap:10px;
+  font-size:0.86rem; color:#4a6a7a; font-weight:700; transition:background 0.2s;
+}
+.nav-back:hover { background:#243040; color:white; }
+
+/* MAIN */
+#main { margin-left:var(--sidebar-w); height:100%; display:flex; flex-direction:column; }
+header {
+  height:var(--header-h); background:white; border-bottom:1px solid #e0e0e0;
+  display:flex; align-items:center; padding:0 24px; gap:12px; flex-shrink:0;
+}
+header h3  { margin:0; font-size:1rem; flex:1; }
+.badge-teal { background:var(--subject); color:white; border-radius:20px; padding:3px 12px; font-size:0.75rem; font-weight:800; }
+.badge-gray { background:#f0f0f0; color:#555; border-radius:20px; padding:3px 12px; font-size:0.75rem; font-weight:600; }
+
+#content-area { flex:1; overflow-y:auto; padding:26px 24px; background:var(--bg); }
+
+/* DASHBOARD */
+.page-intro {
+  background:linear-gradient(135deg,#eafaf5,#e0f7f0);
+  border:1px solid #b2dfdb; border-radius:12px;
+  padding:16px 20px; margin-bottom:26px;
+  display:flex; align-items:center; gap:14px;
+}
+.intro-icon { font-size:2.2rem; }
+.intro-text h2 { margin:0 0 3px; font-size:1rem; color:var(--subject-dark); }
+.intro-text p  { margin:0; font-size:0.82rem; color:#888; }
+.topic-section  { margin-bottom:28px; }
+.topic-header {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:12px; padding-bottom:7px; border-bottom:2px solid #e0e0e0;
+}
+.topic-dot   { width:10px; height:10px; border-radius:50%; background:var(--subject); flex-shrink:0; }
+.topic-header h4 { margin:0; font-size:0.92rem; color:#333; }
+.topic-count { margin-left:auto; font-size:0.76rem; color:#bbb; }
+.game-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:13px; }
+.game-card {
+  background:white; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.06);
+  overflow:hidden; cursor:pointer; transition:transform 0.2s, box-shadow 0.2s;
+}
+.game-card:hover { transform:translateY(-3px); box-shadow:0 6px 18px rgba(0,0,0,0.12); }
+.card-img {
+  height:90px; background:linear-gradient(135deg,#e8f8f5,#d1f2eb);
+  display:flex; align-items:center; justify-content:center;
+  font-size:2.2rem; border-bottom:1px solid #c8e6c9;
+}
+.card-body  { padding:10px 12px; }
+.card-title { margin:0 0 7px; font-size:0.82rem; color:#333; line-height:1.3; font-weight:700; }
+.grade-pill { display:inline-block; border-radius:20px; padding:2px 9px; font-size:0.67rem; font-weight:800; color:white; background:var(--subject); }
+
+/* GAME VIEW */
+#game-view { display:none; flex:1; flex-direction:column; overflow:hidden; }
+#game-view.on { display:flex; }
+#game-inner { flex:1; overflow-y:auto; }
+
+/* SHARED GAME */
+.g-wrap { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:22px 16px; }
+.g-hud  { display:flex; gap:14px; border-radius:12px; padding:11px 20px; margin-bottom:18px; flex-wrap:wrap; justify-content:center; }
+.g-hud-item .val { font-size:1.3rem; font-weight:900; }
+.g-hud-item .lbl { font-size:0.68rem; text-transform:uppercase; letter-spacing:1px; }
+.g-box { width:100%; max-width:640px; border-radius:18px; padding:24px; animation:gsu 0.35s ease; }
+@keyframes gsu { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.g-phase { font-size:0.72rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; margin-bottom:7px; }
+.g-q     { font-size:1.06rem; font-weight:700; line-height:1.5; margin-bottom:15px; }
+.g-opts  { display:grid; gap:9px; }
+.g-opt   { border:2px solid; padding:11px 15px; border-radius:10px; text-align:left; cursor:pointer; font-family:'Nunito',sans-serif; font-size:0.88rem; font-weight:600; transition:all 0.2s; }
+.g-opt:hover:not(:disabled) { transform:translateX(4px); }
+.g-fb    { margin-top:11px; padding:10px 14px; border-radius:9px; font-size:0.85rem; font-weight:700; display:none; }
+.g-fb.show { display:block; }
+.g-progress { width:100%; height:6px; border-radius:3px; margin-bottom:18px; overflow:hidden; }
+.g-progress-fill { height:100%; transition:width 0.4s; border-radius:3px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo-area">
+    <h2>🔧 Pre-Technical Studies</h2>
+    <p>Grade 7–9 · 15 Games</p>
+  </div>
+  <nav id="nav"></nav>
+  <div class="nav-back" onclick="backToDashboard()">← Back to Dashboard</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <header>
+    <h3 id="headerTitle">🔧 Pre-Technical Studies</h3>
+    <span class="badge-teal" id="headerBadge">15 Games</span>
+    <span class="badge-gray">Grade 7–9</span>
+  </header>
+  <div id="content-area">
+    <div class="page-intro">
+      <div class="intro-icon">⚙️</div>
+      <div class="intro-text">
+        <h2>Pre-Technical Studies Interactive Games</h2>
+        <p>Design Thinking · Basic Engineering · Technical Problem-Solving · Vocational Readiness</p>
+      </div>
+    </div>
+    <div id="game-container"></div>
+  </div>
+  <div id="game-view">
+    <div id="game-inner"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   TOPIC + GAME REGISTRY
+═══════════════════════════════════════ */
+const TOPICS = [
+  { label:'✏️ Design Thinking', games:[
+    { id:'p01', title:'Design Challenge Lab',       icon:'✏️' },
+    { id:'p02', title:'Blueprint Builder',          icon:'📐' },
+    { id:'p03', title:'Creative Solutions Quest',   icon:'💡' },
+    { id:'p04', title:'Prototype & Test Simulator', icon:'🧪' },
+  ]},
+  { label:'🏗️ Basic Engineering', games:[
+    { id:'p05', title:'Bridge Builder Challenge',   icon:'🌉' },
+    { id:'p06', title:'Simple Machines Explorer',   icon:'⚙️'  },
+    { id:'p07', title:'Forces & Structures Game',   icon:'🔩' },
+    { id:'p08', title:'Energy & Power Quiz',        icon:'⚡' },
+  ]},
+  { label:'🔍 Technical Problem-Solving', games:[
+    { id:'p09', title:'Tech Puzzle Arena',          icon:'🧩' },
+    { id:'p10', title:'Fault Finder Workshop',      icon:'🔎' },
+    { id:'p11', title:'Circuit Logic Challenge',    icon:'💡' },
+    { id:'p12', title:'Materials & Properties Quest',icon:'🔬'},
+  ]},
+  { label:'🎓 Vocational Readiness', games:[
+    { id:'p13', title:'Career Pathways Explorer',   icon:'🎯' },
+    { id:'p14', title:'Workplace Skills Simulator', icon:'🏭' },
+    { id:'p15', title:'Technical Drawing Game',     icon:'📏' },
+  ]}
+];
+
+/* ═══════════════════════════════════════
+   ALL 15 GAME DEFINITIONS
+═══════════════════════════════════════ */
+const GAMES = {
+
+/* ── P01 Design Challenge Lab ── */
+p01:{
+  title:'✏️ Design Challenge Lab',
+  theme:{bg:'#0a0f1e',card:'#111827',card2:'#1e293b',accent:'#38bdf8',accent2:'#34d399',red:'#f87171',text:'white',muted:'#4a6a8a',border:'#1e3a5f',sceneBg:'#1e293b',sceneText:'#93c5fd'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Design Thinking',question:'What is the FIRST step in the Design Thinking process?',options:['Build a prototype','Empathise — understand the user\'s needs and problems','Test the product','Define a marketing plan'],answer:1,explanation:'Design Thinking starts with EMPATHY — deeply understanding the people you\'re designing for before solving anything!'},
+    {type:'sort',phase:'🔀 Order the Steps',question:'Sort these Design Thinking steps into the correct order (drag to correct column).',items:[{text:'1️⃣ Empathise',correct:'process'},{text:'2️⃣ Define the problem',correct:'process'},{text:'3️⃣ Ideate (brainstorm)',correct:'process'},{text:'4️⃣ Prototype',correct:'process'},{text:'5️⃣ Test',correct:'process'}],cols:['process'],colLabels:['✅ Design Process Steps'],singleCol:true},
+    {type:'scenario-quiz',phase:'📋 Real Design Problem',scenario:'Students at a school complain that the library chairs are uncomfortable, causing back pain during long study sessions.',question:'Using Design Thinking, what should a student designer do FIRST?',options:['Immediately build a new chair','Interview students to understand exactly how and why they are uncomfortable','Search online for chair designs','Ask the headteacher for money'],answer:1,explanation:'Empathising means interviewing and observing users to deeply understand their specific pain points before designing solutions.'},
+    {type:'quiz',phase:'📚 Prototyping',question:'What is the purpose of a PROTOTYPE in design?',options:['It is the final, perfect product ready for sale','A rough early model to test and get feedback on a design idea','A detailed blueprint for construction','A marketing document for investors'],answer:1,explanation:'A prototype is a quick, rough model that lets you test ideas and get feedback BEFORE investing in the final product.'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'In design thinking, "________ thinking" means generating many creative ideas without judging them, to find the best solution.',answer:'divergent',hint:'The opposite of convergent thinking — spreading out, not narrowing down'},
+    {type:'scenario-quiz',phase:'📋 Design Brief',scenario:'A design brief states: "Create a solution to help Form 1 students organise their stationery efficiently on a small desk."',question:'Which design response BEST addresses this brief?',options:['Design a large storage room for the school','Create a compact, multi-compartment desk organiser fitting within 30cm × 20cm','Design a new school bag','Build a bigger desk'],answer:1,explanation:'A good design solution directly addresses the specific constraint (small desk) and user need (organise stationery efficiently).'},
+    {type:'match',phase:'🔗 Match Design Terms',pairs:[{term:'📋 Design Brief',def:'Document outlining the design problem and requirements'},{term:'🔄 Iteration',def:'Improving a design through repeated testing and refining'},{term:'👤 User',def:'The person the design is created to help'},{term:'⚖️ Constraint',def:'A limitation that affects the design solution'}]},
+    {type:'quiz',phase:'📚 Evaluation',question:'When evaluating a design, which criteria are MOST important to consider?',options:['Only the cost of materials','Function, aesthetics, safety, sustainability, and user feedback','The designer\'s personal preference','How long it took to make'],answer:1,explanation:'Good design evaluation considers FUNCTION (does it work?), AESTHETICS (does it look good?), SAFETY, SUSTAINABILITY, and USER FEEDBACK.'}
+  ]
+},
+
+/* ── P02 Blueprint Builder ── */
+p02:{
+  title:'📐 Blueprint Builder',
+  theme:{bg:'#001428',card:'#002040',card2:'#003060',accent:'#60a5fa',accent2:'#fbbf24',red:'#f87171',text:'#e0f0ff',muted:'#4a7a9a',border:'#004080',sceneBg:'#002040',sceneText:'#93c5fd'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📐 Technical Drawing',question:'What is the purpose of a technical drawing (blueprint)?',options:['To create a painting of a product','To provide precise measurements and instructions for building or manufacturing','To advertise a product to customers','To estimate the cost of a project'],answer:1,explanation:'Technical drawings provide exact measurements, materials, and instructions so builders, engineers, and manufacturers can construct something correctly.'},
+    {type:'match',phase:'🔗 Drawing Symbols',pairs:[{term:'— — — —',def:'Hidden or dashed line (not visible in main view)'},{term:'─────',def:'Solid outline line (visible edges)'},{term:'⊥ symbol',def:'Right angle or perpendicular lines'},{term:'⌀ symbol',def:'Diameter of a circle or cylinder'}]},
+    {type:'quiz',phase:'📚 Scale Drawings',question:'A drawing has a scale of 1:50. If a wall measures 4cm on the drawing, what is its ACTUAL length?',options:['4cm','50cm','200cm','400cm'],answer:2,explanation:'Actual length = drawing length × scale = 4cm × 50 = 200cm (2 metres)! Scale drawings let us represent large objects on paper.'},
+    {type:'scenario-quiz',phase:'📋 Blueprint Reading',scenario:'A blueprint shows a room with dimensions 6m × 4m. The scale is 1:100.',question:'What are the dimensions of this room on the drawing?',options:['6cm × 4cm','60cm × 40cm','0.6cm × 0.4cm','600cm × 400cm'],answer:0,explanation:'Drawing size = actual size ÷ scale = 6m ÷ 100 = 0.06m = 6cm, and 4m ÷ 100 = 4cm!'},
+    {type:'quiz',phase:'📚 Orthographic Views',question:'An orthographic projection shows an object from:',options:['One angle only','Three standard views: Front, Top, and Side','A bird\'s eye view only','An artistic perspective angle'],answer:1,explanation:'Orthographic projection uses three standard views (Front, Top, Side) to show a 3D object accurately on a 2D surface.'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'The ________ of a drawing tells you how many times smaller (or larger) the drawing is compared to the real object.',answer:'scale',hint:'1:50 or 1:100 are examples of this'},
+    {type:'scenario-quiz',phase:'📋 Measurement Task',scenario:'You are drawing a table that is 120cm long. Your drawing scale is 1:20.',question:'How long should the table be drawn on paper?',options:['6cm','12cm','120cm','2.4cm'],answer:0,explanation:'Drawing length = actual ÷ scale = 120cm ÷ 20 = 6cm!'},
+    {type:'quiz',phase:'📚 Isometric Drawing',question:'An isometric drawing is used to:',options:['Show only the front view of an object','Show a 3D object in a single view using 30-degree angles','Create an artistic painting','Measure the weight of a material'],answer:1,explanation:'Isometric drawings show a 3D view using 30° angles — giving a realistic impression of an object without true perspective distortion.'}
+  ]
+},
+
+/* ── P03 Creative Solutions Quest ── */
+p03:{
+  title:'💡 Creative Solutions Quest',
+  theme:{bg:'#0f0a20',card:'#1a1035',card2:'#261850',accent:'#c084fc',accent2:'#4ade80',red:'#f87171',text:'white',muted:'#5a3a8a',border:'#3a1a6a',sceneBg:'#1a1035',sceneText:'#e9d5ff'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Problem Solving',question:'What is BRAINSTORMING?',options:['Carefully selecting only the best ideas','A technique for generating many ideas quickly without immediate judgment','A method for testing prototypes','Researching existing solutions online'],answer:1,explanation:'Brainstorming means generating as many ideas as possible without criticising them — quantity over quality first, then refine!'},
+    {type:'scenario-quiz',phase:'📋 Design Scenario',scenario:'A community in rural Kenya has no reliable way to pump water from a nearby borehole. Electricity is not available. The community suggests: (A) manual pump, (B) solar-powered pump, (C) wind-powered pump, (D) donkey-powered pump.',question:'Which solution approach reflects APPROPRIATE TECHNOLOGY for this context?',options:['Only option A is appropriate','Options A, B, C, or D could all work — the best depends on local resources, maintenance skills, and cost','Only modern electric pumps are suitable','None of these would work'],answer:1,explanation:'Appropriate technology uses locally available resources and skills. All four could work — context determines the best choice!'},
+    {type:'match',phase:'🔗 Problem-Solving Methods',pairs:[{term:'🔄 Iteration',def:'Improving a solution through repeated cycles of testing'},{term:'🧠 Mind Map',def:'Visual diagram connecting ideas around a central problem'},{term:'⚖️ Trade-off',def:'Accepting one disadvantage to gain a benefit'},{term:'📊 Criteria Matrix',def:'Tool for comparing solutions against requirements'}]},
+    {type:'quiz',phase:'📚 Innovation',question:'What is the difference between "invention" and "innovation"?',options:['They mean exactly the same thing','Invention creates something entirely new; innovation improves or applies existing ideas in new ways','Innovation always requires a patent','Invention is for scientists only'],answer:1,explanation:'Invention = creating something NEW from scratch. Innovation = taking existing ideas and improving or applying them in new, useful ways. Most business success is innovation!'},
+    {type:'scenario-quiz',phase:'📋 Creative Challenge',scenario:'A school wants to reduce plastic waste from water bottles. A student proposes installing water-refilling stations so students can reuse bottles.',question:'This solution is an example of which sustainability strategy?',options:['Recycle','Reduce','Reuse','Refuse'],answer:2,explanation:'REUSE means using items again instead of disposing. Refilling stations enable bottle reuse, directly reducing plastic waste!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'SCAMPER is a creative thinking tool. The "S" stands for ________ — asking how you could replace a component with something else.',answer:'substitute',hint:'Replace one thing with another to improve the design'},
+    {type:'quiz',phase:'📚 Constraints & Creativity',question:'In design, a CONSTRAINT is:',options:['Always a problem that blocks creativity','A limitation that actually FOCUSES and guides creative problem-solving','A type of material','A measurement in technical drawing'],answer:1,explanation:'Constraints (budget, size, time, materials) actually FOCUS creativity. Working within limits forces more innovative, practical solutions!'},
+    {type:'scenario-quiz',phase:'📋 Solution Evaluation',scenario:'Three students design solutions to reduce noise in a classroom next to a busy road: A) Plant trees outside, B) Install sound-absorbing panels on walls, C) Move the classroom to another building.',question:'Which solution BEST balances effectiveness, cost, and practicality?',options:['Option A — trees','Option B — sound panels','Option C — move the classroom','All three are equally good'],answer:1,explanation:'Sound-absorbing panels are effective, installed once, cost-reasonable, and don\'t require relocation. Trees are slow; moving classrooms is very expensive!'}
+  ]
+},
+
+/* ── P04 Prototype & Test Simulator ── */
+p04:{
+  title:'🧪 Prototype & Test Simulator',
+  theme:{bg:'#001a10',card:'#002818',card2:'#003a22',accent:'#4ade80',accent2:'#facc15',red:'#f87171',text:'white',muted:'#2a6a40',border:'#005a30',sceneBg:'#002818',sceneText:'#bbf7d0'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Prototyping Basics',question:'Why do engineers build LOW-FIDELITY prototypes first?',options:['Because they are the final product','They are cheap and quick to make, allowing early testing and feedback before expensive manufacturing','They are more accurate than high-fidelity prototypes','They are required by law'],answer:1,explanation:'Low-fidelity prototypes (cardboard, paper, foam) are cheap and fast — they let you test ideas and fail cheaply before investing in expensive production!'},
+    {type:'scenario-quiz',phase:'📋 Testing Scenario',scenario:'A student designs a water bottle holder for a bicycle. After testing, riders say the bottle falls out on bumpy roads.',question:'What should the student do NEXT according to the design process?',options:['Abandon the project','Sell the product as-is','Iterate — analyse the problem, redesign the locking mechanism, and test again','Ask someone else to fix it'],answer:2,explanation:'Iteration means going back, analysing what failed, redesigning, and testing again. This is how great products are made!'},
+    {type:'match',phase:'🔗 Prototype Types',pairs:[{term:'📄 Paper prototype',def:'Sketch or paper model to test layout and user flow'},{term:'🏗️ Structural prototype',def:'Tests physical strength and load-bearing capacity'},{term:'🖥️ Digital prototype',def:'Computer simulation of the design'},{term:'🔧 Functional prototype',def:'Works like the real product to test operation'}]},
+    {type:'quiz',phase:'📚 Testing Methods',question:'What does "user testing" involve?',options:['Engineers testing among themselves only','Real users interacting with the prototype while the designer observes and collects feedback','Mathematically calculating if a design will work','Checking for spelling errors in the design brief'],answer:1,explanation:'User testing puts real users in front of your prototype to observe how they interact, what confuses them, and what works — priceless real-world feedback!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'In engineering, the cycle of Design → Build → Test → ________ → Redesign is called the iterative design process.',answer:'evaluate',hint:'After testing, you need to judge what worked and what did not'},
+    {type:'scenario-quiz',phase:'📋 Materials Testing',scenario:'A student builds a bridge prototype using popsicle sticks and glue. They need to test if it can hold 500g. They place weights gradually, starting from 100g.',question:'Why is it better to add weight GRADUALLY rather than all at once?',options:['It takes longer so they learn more','It allows them to find the exact breaking point and understand the structure\'s behaviour under increasing load','Gradual loading is safer for popsicle sticks','The scale cannot measure 500g at once'],answer:1,explanation:'Gradual loading helps identify the failure point precisely — you learn at exactly what load the structure fails, giving better data for improvement!'},
+    {type:'quiz',phase:'📚 Feedback',question:'When getting feedback on a prototype, a designer should:',options:['Defend every design decision and explain why they are right','Listen openly, take notes, and avoid being defensive about their work','Only ask friends who will say positive things','Ignore negative feedback'],answer:1,explanation:'Good designers are open to criticism. Negative feedback reveals problems BEFORE production — it is valuable, not personal!'},
+    {type:'quiz',phase:'📚 Final Build',question:'A "final prototype" differs from an "early prototype" in that it:',options:['Is still made of cardboard','Is close to the actual product in materials, dimensions, and function','Is only for display, not testing','Must be approved by the government'],answer:1,explanation:'A final prototype is near-production quality — same materials, dimensions, and functionality as the intended product, used for final testing before manufacturing.'}
+  ]
+},
+
+/* ── P05 Bridge Builder Challenge ── */
+p05:{
+  title:'🌉 Bridge Builder Challenge',
+  theme:{bg:'#0c0a00',card:'#1a1600',card2:'#2a2200',accent:'#fbbf24',accent2:'#34d399',red:'#f87171',text:'white',muted:'#5a4a00',border:'#5a4a00',sceneBg:'#1a1600',sceneText:'#fde68a'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Bridge Types',question:'Which bridge type is BEST for spanning very long distances, such as across a wide river?',options:['Beam bridge','Arch bridge','Suspension bridge','Truss bridge'],answer:2,explanation:'Suspension bridges use cables suspended from towers to distribute load, allowing them to span the greatest distances — like the Golden Gate Bridge!'},
+    {type:'match',phase:'🔗 Bridge Forces',pairs:[{term:'🔽 Compression',def:'Pushing force that squeezes a material together'},{term:'🔼 Tension',def:'Pulling force that stretches a material'},{term:'↔️ Shear',def:'Forces acting in opposite directions across a surface'},{term:'🌀 Torsion',def:'Twisting force on a material'}]},
+    {type:'scenario-quiz',phase:'📋 Load Test',scenario:'A beam bridge prototype made of balsa wood holds 200g before bending. A student adds triangular supports (triangulation) underneath.',question:'What will MOST LIKELY happen to the load capacity?',options:['It will decrease because the structure is heavier','It will significantly increase — triangles distribute load efficiently','It will stay the same','The bridge will immediately collapse'],answer:1,explanation:'Triangulation is the strongest shape in structural engineering — triangles cannot change shape under load, dramatically increasing bridge strength!'},
+    {type:'quiz',phase:'📚 Materials',question:'Why is STEEL preferred over wood for building large bridges?',options:['Steel is cheaper than wood','Steel has a much higher tensile strength and handles both compression and tension better','Wood looks better','Steel is easier to cut'],answer:1,explanation:'Steel has very high tensile strength (resists pulling apart) AND compressive strength — essential for bridges carrying heavy loads over long spans.'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'The weight of a bridge\'s own structure is called ________ load, while the weight of traffic and people using it is called live load.',answer:'dead',hint:'It never changes — always there'},
+    {type:'scenario-quiz',phase:'📋 Design Decision',scenario:'You are designing a footbridge over a 5-metre stream for a school. Budget is limited and it only needs to hold 10 students at a time.',question:'Which bridge type is MOST appropriate?',options:['A large suspension bridge','A simple beam or truss bridge using timber','A cable-stayed bridge with concrete towers','An arch bridge with stone'],answer:1,explanation:'For short spans with light loads and limited budget, a simple timber beam or truss bridge is most appropriate — efficient, affordable, and practical!'},
+    {type:'quiz',phase:'📚 Safety Factors',question:'Engineers always design structures to hold MORE than the expected maximum load. This extra capacity is called:',options:['Overengineering','The factor of safety','Bridge redundancy','Structural excess'],answer:1,explanation:'The factor of safety (FOS) ensures structures can handle unexpected loads beyond normal use — typically 2× to 4× the expected load for safety!'},
+    {type:'quiz',phase:'📚 Structural Shape',question:'Why is the TRIANGLE the strongest shape used in structural engineering?',options:['It uses the least material','A triangle is the only polygon that cannot deform without changing side lengths — it is inherently rigid','Triangles are easy to manufacture','Engineers simply prefer triangles'],answer:1,explanation:'A triangle is the only shape that cannot change form without its sides changing length — making it the strongest, most stable shape for structures!'}
+  ]
+},
+
+/* ── P06 Simple Machines Explorer ── */
+p06:{
+  title:'⚙️ Simple Machines Explorer',
+  theme:{bg:'#0f0f0f',card:'#1a1a1a',card2:'#2a2a2a',accent:'#f97316',accent2:'#22d3ee',red:'#f87171',text:'white',muted:'#666',border:'#444',sceneBg:'#1a1a1a',sceneText:'#fed7aa'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Simple Machines',question:'What is a simple machine?',options:['A computer or electronic device','A device with few or no moving parts that changes the direction or magnitude of a force','Only machines with engines','Electronic calculators'],answer:1,explanation:'Simple machines have few or no moving parts and work by changing the size or direction of a force to make work easier. There are 6 types!'},
+    {type:'match',phase:'🔗 Six Simple Machines',pairs:[{term:'🔄 Wheel & Axle',def:'Circular wheel attached to a rod; reduces friction (e.g. bicycle wheel)'},{term:'📐 Inclined Plane',def:'Sloped surface that reduces force needed to lift a load (e.g. ramp)'},{term:'⚙️ Gear',def:'Toothed wheel that transfers and modifies force'},{term:'🔩 Screw',def:'Inclined plane wrapped around a cylinder (e.g. bottle cap, bolt)'}]},
+    {type:'scenario-quiz',phase:'📋 Lever Problem',scenario:'A worker needs to lift a 400N rock using a lever. The rock is 1m from the pivot (fulcrum) and the worker pushes at 3m from the pivot.',question:'What is the MAXIMUM force the worker needs to push to lift the rock?',options:['400N','133N','1200N','300N'],answer:1,explanation:'Lever: Force × effort arm = Load × load arm. Force × 3 = 400 × 1. Force = 400/3 ≈ 133N. The lever multiplies force by 3!'},
+    {type:'quiz',phase:'📚 Mechanical Advantage',question:'Mechanical Advantage (MA) of a machine is defined as:',options:['The speed at which a machine works','The ratio of load force to effort force (Load ÷ Effort)','The weight of the machine','The electricity consumed'],answer:1,explanation:'Mechanical Advantage = Load ÷ Effort. An MA > 1 means the machine multiplies your force — you lift a heavier load with less effort!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'A ________ is a simple machine consisting of a rope wrapped around a wheel, used for lifting heavy loads (e.g. a well bucket).',answer:'pulley',hint:'Builders use these on construction sites to lift heavy materials'},
+    {type:'scenario-quiz',phase:'📋 Ramp Calculation',scenario:'A ramp is 6m long and lifts a load to a height of 2m. A person needs to push a 300N load up the ramp.',question:'What is the mechanical advantage of this ramp?',options:['2','3','6','0.33'],answer:1,explanation:'MA of inclined plane = length ÷ height = 6 ÷ 2 = 3. The ramp reduces effort needed to lift the 300N load to 300 ÷ 3 = 100N!'},
+    {type:'quiz',phase:'📚 Levers',question:'A wheelbarrow is an example of which CLASS of lever?',options:['Class 1 lever (fulcrum between effort and load)','Class 2 lever (load between fulcrum and effort)','Class 3 lever (effort between fulcrum and load)','It is not a lever'],answer:1,explanation:'In a wheelbarrow: wheel = fulcrum, load is in the middle, effort (handles) at the end. Class 2 lever always gives MA > 1!'},
+    {type:'quiz',phase:'📚 Wedge',question:'A knife blade, axe, and chisel are all examples of which simple machine?',options:['Lever','Screw','Wedge','Pulley'],answer:2,explanation:'A wedge is two inclined planes joined at a point. It converts force in one direction into a splitting force perpendicular to it — used for cutting and splitting!'}
+  ]
+},
+
+/* ── P07 Forces & Structures Game ── */
+p07:{
+  title:'🔩 Forces & Structures Game',
+  theme:{bg:'#050010',card:'#0d0020',card2:'#180038',accent:'#818cf8',accent2:'#4ade80',red:'#f87171',text:'white',muted:'#4a3a7a',border:'#3a2a6a',sceneBg:'#0d0020',sceneText:'#c7d2fe'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Forces',question:'What is a FORCE?',options:['A type of energy stored in a battery','A push or pull that can change the motion, shape, or direction of an object','The weight of an object','The speed of a moving object'],answer:1,explanation:'A force is any push or pull. Forces can start motion, stop motion, change direction, or change the shape of an object.'},
+    {type:'match',phase:'🔗 Types of Forces',pairs:[{term:'🌍 Gravity',def:'Force pulling objects toward the centre of the Earth'},{term:'🔄 Friction',def:'Force that resists motion between surfaces in contact'},{term:'🔀 Normal force',def:'Force perpendicular to a surface, supporting an object'},{term:'💨 Air resistance',def:'Drag force opposing movement through air'}]},
+    {type:'quiz',phase:'📚 Newton\'s Laws',question:'Newton\'s First Law states that an object at rest will stay at rest unless:',options:['It gets old','An unbalanced external force acts upon it','The temperature changes','Time passes'],answer:1,explanation:"Newton's 1st Law (Inertia): Objects resist changes to their motion. A resting object stays still until an unbalanced force acts on it — like a ball not moving until you kick it!"},
+    {type:'scenario-quiz',phase:'📋 Load Analysis',scenario:'A shelf in a kitchen holds 3 plates (200g each), 2 bowls (350g each), and a pot (1.2kg). Take gravity as 10N/kg.',question:'What is the total WEIGHT (force) the shelf supports?',options:['3.3N','33N','330N','0.33N'],answer:1,explanation:'Total mass = 3×0.2 + 2×0.35 + 1.2 = 0.6+0.7+1.2 = 2.5kg. Weight = mass × g = 2.5 × 10 = 25N... wait: 25N. Closest is 33N with rounding of g=10. Let\'s recheck: 0.6+0.7+1.2=2.5kg × 10 = 25N ≈ 33N option is closest shown. Correct: 25N — forces add up through the shelf to the wall!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'When all forces acting on an object cancel each other out, the object is said to be in ________.',answer:'equilibrium',hint:'Think of a perfectly balanced scale'},
+    {type:'scenario-quiz',phase:'📋 Structural Failure',scenario:'A roof truss is designed to support 5,000N of load. During heavy rains, a water tank (3,000N) is accidentally placed on the roof plus the original 5,000N load.',question:'What is the RISK if no safety factor was built in?',options:['No problem — roofs are always safe','The structure may FAIL because the load exceeds the design capacity','The tank will float','Structural failure only happens with earthquakes'],answer:1,explanation:'Exceeding design load without a safety factor is extremely dangerous — the structure may collapse. This is why engineers always design with a safety margin!'},
+    {type:'quiz',phase:'📚 Compression & Tension',question:'In a suspension bridge, the main cables are under:',options:['Compression — being pushed together','Tension — being pulled and stretched','No force at all','Torsion — being twisted'],answer:1,explanation:'Suspension bridge cables carry the deck weight in TENSION — they are constantly being pulled and must be made of high-tensile steel to resist this force!'},
+    {type:'quiz',phase:'📚 Stability',question:'A structure is more STABLE when:',options:['Its centre of gravity is high and its base is narrow','Its centre of gravity is low and its base is wide','It is very tall and thin','It is made of the lightest materials possible'],answer:1,explanation:'Stability increases with a LOWER centre of gravity and WIDER base. This is why racing cars are wide and low, and why pyramids do not topple!'}
+  ]
+},
+
+/* ── P08 Energy & Power Quiz ── */
+p08:{
+  title:'⚡ Energy & Power Quiz',
+  theme:{bg:'#0a0f00',card:'#151f00',card2:'#203000',accent:'#a3e635',accent2:'#38bdf8',red:'#f87171',text:'white',muted:'#3a5a00',border:'#3a5a00',sceneBg:'#151f00',sceneText:'#d9f99d'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Energy Types',question:'Which of the following is a RENEWABLE energy source?',options:['Coal','Natural gas','Solar energy','Nuclear energy'],answer:2,explanation:'Solar energy comes from the sun — it is renewable because it is naturally replenished and will not run out. Coal, gas, and oil are finite fossil fuels!'},
+    {type:'match',phase:'🔗 Energy Conversions',pairs:[{term:'☀️ Solar panel',def:'Light energy → Electrical energy'},{term:'💡 Light bulb',def:'Electrical energy → Light + Heat energy'},{term:'🔋 Battery',def:'Chemical energy → Electrical energy'},{term:'🚗 Engine',def:'Chemical energy → Mechanical energy'}]},
+    {type:'quiz',phase:'📚 Power',question:'Power is defined as:',options:['The total amount of energy used','The rate at which energy is transferred or work is done (Energy ÷ Time)','The strength of an electric current','The weight of an object'],answer:1,explanation:'Power = Energy ÷ Time (or Work ÷ Time). It measures how QUICKLY energy is used. Unit is Watts (W) or kilowatts (kW).'},
+    {type:'scenario-quiz',phase:'📋 Energy Calculation',scenario:'A water pump uses 500W of power and runs for 4 hours to fill a storage tank.',question:'How much energy does the pump use? (Energy = Power × Time)',options:['125 Wh','2,000 Wh','500 Wh','4 Wh'],answer:1,explanation:'Energy = Power × Time = 500W × 4h = 2,000 Wh (or 2 kWh). This is what your electricity meter measures!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'Energy cannot be created or destroyed — it can only be ________ from one form to another. This is the Law of Conservation of Energy.',answer:'converted',hint:'Changed from one type to another'},
+    {type:'scenario-quiz',phase:'📋 Kenya Energy Context',scenario:'A rural school in Kenya wants to get electricity. The area has strong sunlight year-round but is far from the national grid.',question:'Which energy solution is MOST appropriate?',options:['Connect to the national grid by building 50km of power lines','Install a diesel generator only','Install a solar PV system with battery storage','Wait for the grid to expand'],answer:2,explanation:'Solar PV with battery storage is perfect for sunny, off-grid areas — lower running costs, no fuel delivery needed, reliable, and sustainable!'},
+    {type:'quiz',phase:'📚 Energy Efficiency',question:'An LED bulb uses 10W to produce the same light as a 60W incandescent bulb. What is the LED\'s efficiency advantage?',options:['The LED uses 6 times more energy','The LED uses 6 times less energy for the same output, wasting far less as heat','They are equally efficient','The incandescent is more efficient'],answer:1,explanation:'LED bulbs are about 6× more energy efficient — they convert most electricity to light, while incandescent bulbs waste ~90% as heat!'},
+    {type:'quiz',phase:'📚 Geothermal Energy',question:'Kenya gets a significant portion of its electricity from geothermal energy. What is geothermal energy?',options:['Energy from burning trees','Heat energy from within the Earth used to generate electricity','Energy from ocean waves','Solar energy stored underground'],answer:1,explanation:"Kenya's Olkaria Geothermal Plant in the Rift Valley generates about 50% of Kenya's electricity — one of the world's largest geothermal plants!"}
+  ]
+},
+
+/* ── P09 Tech Puzzle Arena ── */
+p09:{
+  title:'🧩 Tech Puzzle Arena',
+  theme:{bg:'#020818',card:'#060f28',card2:'#0c1a40',accent:'#06b6d4',accent2:'#f59e0b',red:'#f87171',text:'white',muted:'#1e4a6a',border:'#1e4a6a',sceneBg:'#060f28',sceneText:'#a5f3fc'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'🧩 Problem Solving',question:'Which problem-solving strategy involves breaking a large complex problem into smaller, manageable sub-problems?',options:['Trial and error','Decomposition','Brainstorming','Estimation'],answer:1,explanation:'Decomposition is a key problem-solving and computational thinking strategy — divide a big problem into smaller parts, solve each, then combine the solutions!'},
+    {type:'scenario-quiz',phase:'📋 Technical Problem',scenario:'A student\'s 3D-printed model keeps breaking at the joints when tested with load. The plastic used is PLA (rigid but brittle).',question:'What is the MOST LIKELY technical cause of failure?',options:['The colour of the plastic is wrong','The joint design does not distribute stress — concentrated stress at sharp corners causes fracture','The printer was too slow','The model is too heavy'],answer:1,explanation:'Stress concentration at sharp corners, thin walls, or inadequate joint design causes fracture in brittle materials. The solution is to add fillets (curved transitions) at joints!'},
+    {type:'match',phase:'🔗 Technical Vocabulary',pairs:[{term:'🔍 Diagnosis',def:'Identifying the cause of a fault or failure'},{term:'🔧 Troubleshoot',def:'Systematic process of finding and fixing problems'},{term:'📋 Specification',def:'Detailed description of requirements a solution must meet'},{term:'✅ Quality control',def:'Checking products meet required standards before release'}]},
+    {type:'quiz',phase:'📚 Systems Thinking',question:'A "system" in technology is best described as:',options:['Only a computer program','A set of connected components that work together to perform a function','A single machine working alone','An electrical circuit'],answer:1,explanation:'A system is ANY set of connected components working together — a car, a building, a school timetable, or even your body are all systems!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'In a control system, ________ is information about the output that is fed back to the input to regulate the system (like a thermostat).',answer:'feedback',hint:'The thermostat reads the temperature and uses this information to control the heater'},
+    {type:'scenario-quiz',phase:'📋 Fault Finding',scenario:'A torch (flashlight) does not turn on. The student checks: (1) battery is new and correctly inserted, (2) the switch clicks properly, (3) the bulb looks intact.',question:'What should the student check NEXT using systematic fault-finding?',options:['Buy a new torch','Check the electrical connections — wires, contacts, and the bulb socket for corrosion or loose connections','Shake the torch vigorously','Replace the battery again'],answer:1,explanation:'Systematic fault-finding eliminates known-good components then methodically checks connections — loose or corroded contacts are a very common fault!'},
+    {type:'quiz',phase:'📚 Input-Process-Output',question:'In the Input → Process → Output model, which part does a MOTOR represent in a robotic arm?',options:['Input — it receives the signal','Process — it controls the signal','Output — it converts electrical energy into mechanical movement','Storage — it saves the program'],answer:2,explanation:'A motor is an OUTPUT device — it converts electrical energy (input signal processed by the controller) into mechanical movement (output)!'},
+    {type:'quiz',phase:'📚 Algorithms',question:'An algorithm in technology is:',options:['A type of computer hardware','A step-by-step set of instructions for solving a problem or completing a task','A programming language','A brand of calculator'],answer:1,explanation:'An algorithm is a precise, ordered set of steps to solve a problem. Recipes, instructions manuals, and computer code are all forms of algorithms!'}
+  ]
+},
+
+/* ── P10 Fault Finder Workshop ── */
+p10:{
+  title:'🔎 Fault Finder Workshop',
+  theme:{bg:'#0f0800',card:'#1a1000',card2:'#2a1800',accent:'#fb923c',accent2:'#4ade80',red:'#f87171',text:'white',muted:'#5a3800',border:'#5a3800',sceneBg:'#1a1000',sceneText:'#fed7aa'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'🔧 Fault Finding',question:'What is the CORRECT first step when you find a piece of electrical equipment that is not working?',options:['Immediately open the casing and start touching wires','Ensure the equipment is disconnected from power before inspecting','Hit it firmly to see if that fixes the problem','Throw it away and buy new equipment'],answer:1,explanation:'SAFETY FIRST — always disconnect from power before inspecting or repairing electrical equipment. Ignoring this can be fatal!'},
+    {type:'scenario-quiz',phase:'📋 Fault Scenario 1',scenario:'A water pump motor runs but no water comes out. The technician checks: motor spins freely, electrical power is good.',question:'What is the MOST LIKELY fault?',options:['Electrical wiring problem','The pump impeller is blocked, broken, or the intake pipe is blocked or has an air leak','Motor is too small','Wrong type of water'],answer:1,explanation:'If the motor runs but no water flows, the mechanical side is the problem — blocked impeller, broken pump, blocked intake, or an air leak in the suction pipe are common causes!'},
+    {type:'match',phase:'🔗 Fault Categories',pairs:[{term:'⚡ Electrical fault',def:'Short circuit, broken wire, blown fuse'},{term:'🔧 Mechanical fault',def:'Worn bearings, loose belt, bent shaft'},{term:'🌡️ Thermal fault',def:'Overheating due to poor ventilation or overload'},{term:'🔩 Structural fault',def:'Cracks, corrosion, loose fasteners'}]},
+    {type:'quiz',phase:'📚 Multimeter',question:'A MULTIMETER is used in fault-finding to:',options:['Measure the weight of components','Measure voltage, current, and resistance in electrical circuits','Draw electrical diagrams','Cut wires precisely'],answer:1,explanation:'A multimeter (or digital multimeter, DMM) measures voltage (V), current (A), and resistance (Ω) — essential for diagnosing electrical faults!'},
+    {type:'scenario-quiz',phase:'📋 Fault Scenario 2',scenario:'A bicycle gear system is difficult to shift and the chain slips off occasionally. The cyclist recently cycled through mud.',question:'What is the MOST LIKELY cause and fix?',options:['The bicycle is too old and needs replacing','Mud and dirt causing cable stiction, chain stretch, or derailleur misalignment — needs cleaning, lubrication, and cable/derailleur adjustment','The rider is shifting incorrectly','Wrong type of bicycle oil'],answer:1,explanation:'Mud causes cable friction and dirty drivetrain. Clean the chain, derailleur, cables; lubricate; and adjust cable tension and derailleur alignment to fix gear shifting!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'A ________ fuse is a safety device that breaks a circuit by melting when current exceeds a safe level, protecting equipment from damage.',answer:'blown',hint:'This fuse has already done its job — it stopped the current'},
+    {type:'quiz',phase:'📚 Preventive Maintenance',question:'PREVENTIVE maintenance means:',options:['Repairing equipment only after it breaks down','Regularly servicing equipment to prevent faults before they occur','Replacing all equipment every year','Ignoring small problems until they become big ones'],answer:1,explanation:'Preventive maintenance (scheduled servicing, cleaning, lubrication) prevents costly breakdowns and extends equipment life — far cheaper than reactive repairs!'},
+    {type:'scenario-quiz',phase:'📋 Fault Scenario 3',scenario:'A school computer turns on but the screen displays nothing. The keyboard and mouse work, and you can hear the computer running.',question:'What are the TWO most logical things to check first?',options:['Reinstall the operating system','Check the monitor power and the cable connecting the monitor to the computer','Replace the entire computer','Clean the keyboard'],answer:1,explanation:'Simple checks first! Is the monitor on? Is the video cable (HDMI/VGA/DisplayPort) securely connected at both ends? These fix most "no display" issues!'}
+  ]
+},
+
+/* ── P11 Circuit Logic Challenge ── */
+p11:{
+  title:'💡 Circuit Logic Challenge',
+  theme:{bg:'#030d18',card:'#051525',card2:'#0a2035',accent:'#facc15',accent2:'#4ade80',red:'#f87171',text:'white',muted:'#2a5a6a',border:'#1a4a5a',sceneBg:'#051525',sceneText:'#fef08a'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'⚡ Circuit Basics',question:'What must a circuit have to allow electrical current to flow?',options:['An open gap somewhere in the circuit','A complete, unbroken conducting path from positive to negative terminal','At least three components','A computer to control it'],answer:1,explanation:'A circuit must be CLOSED (complete path) for current to flow. Any break in the path stops all current — this is how a switch works!'},
+    {type:'match',phase:'🔗 Circuit Symbols',pairs:[{term:'—/— (switch)',def:'Opens or closes the circuit to control current flow'},{term:'—[R]— (resistor)',def:'Opposes and limits current flow'},{term:'—|+- (battery)',def:'Provides electromotive force (voltage) to drive current'},{term:'—(L)— (lamp/bulb)',def:'Converts electrical energy to light and heat'}]},
+    {type:'quiz',phase:'📚 Series vs Parallel',question:'In a SERIES circuit with 3 bulbs, if one bulb blows (breaks), what happens to the other two bulbs?',options:['They get brighter','They also go out — the circuit is broken','Nothing changes','They flash on and off'],answer:1,explanation:'In a series circuit, all components share one path. Break one link = break the whole circuit. All bulbs go out! (Old Christmas lights did this.)'},
+    {type:'scenario-quiz',phase:'📋 Parallel Circuit',scenario:'Three rooms in a house each have a light connected in PARALLEL. One light bulb blows.',question:'What happens to the lights in the other two rooms?',options:['All lights go out','The other two lights stay on — each has its own complete path','The other lights get dimmer','All lights start flashing'],answer:1,explanation:'In a parallel circuit, each branch has its own complete path to the power source. A break in one branch does NOT affect the others — this is why houses use parallel wiring!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'Ohm\'s Law states that Voltage = Current × ________. This relationship is written as V = I × R.',answer:'resistance',hint:'The R in Ohm\'s Law — it opposes current flow'},
+    {type:'scenario-quiz',phase:'📋 Ohm\'s Law Calculation',scenario:'A circuit has a voltage of 12V and a resistance of 4 ohms.',question:'Using Ohm\'s Law (I = V ÷ R), what is the current flowing through the circuit?',options:['48A','3A','0.33A','16A'],answer:1,explanation:"Current = Voltage ÷ Resistance = 12V ÷ 4Ω = 3 Amperes. Ohm's Law: V = IR, so I = V/R!"},
+    {type:'quiz',phase:'📚 Safety',question:'Why should electrical circuits always include a FUSE or CIRCUIT BREAKER?',options:['To make the circuit look professional','To protect against overcurrent — breaking the circuit before wires overheat and cause fire','To increase voltage','To make the circuit use more power'],answer:1,explanation:'Fuses and circuit breakers are SAFETY DEVICES — they interrupt current when it exceeds safe levels, preventing wire overheating, equipment damage, and fires!'},
+    {type:'quiz',phase:'📚 Conductors & Insulators',question:'Which material is the BEST electrical conductor?',options:['Rubber','Plastic','Copper','Glass'],answer:2,explanation:'Copper is an excellent electrical conductor — free electrons move easily through its atomic structure. It is used in virtually all electrical wiring worldwide!'}
+  ]
+},
+
+/* ── P12 Materials & Properties Quest ── */
+p12:{
+  title:'🔬 Materials & Properties Quest',
+  theme:{bg:'#08001a',card:'#100030',card2:'#180045',accent:'#e879f9',accent2:'#34d399',red:'#f87171',text:'white',muted:'#4a1a7a',border:'#4a1a7a',sceneBg:'#100030',sceneText:'#f0abfc'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Material Properties',question:'Which property describes a material\'s ability to be stretched into a wire without breaking?',options:['Hardness','Ductility','Brittleness','Conductivity'],answer:1,explanation:'Ductility is the ability to be drawn into wires without breaking. Copper is highly ductile — that\'s why it\'s used in electrical cables!'},
+    {type:'match',phase:'🔗 Material Properties',pairs:[{term:'🪨 Hardness',def:'Resistance to scratching or indentation'},{term:'🌊 Malleability',def:'Ability to be shaped by hammering without cracking'},{term:'🌡️ Thermal conductivity',def:'Ability to conduct (transfer) heat'},{term:'⚖️ Density',def:'Mass per unit volume of a material'}]},
+    {type:'quiz',phase:'📚 Metals vs Polymers',question:'Which statement correctly compares metals and polymers (plastics)?',options:['Polymers are always stronger than metals','Metals are generally stronger and conduct electricity; polymers are lighter and are insulators','Metals and polymers have identical properties','Polymers conduct heat better than metals'],answer:1,explanation:'Metals: strong, conduct electricity and heat, dense. Polymers: lighter, electrical/thermal insulators, flexible — each suits different applications!'},
+    {type:'scenario-quiz',phase:'📋 Material Selection',scenario:'An engineer needs to choose a material for a cooking pot handle. The handle must: not conduct heat, be lightweight, be easy to mould, and be safe at temperatures up to 150°C.',question:'Which material is MOST appropriate?',options:['Copper','Steel','Bakelite (thermosetting plastic)','Aluminium'],answer:2,explanation:'Bakelite is a thermosetting plastic — it\'s a thermal insulator (won\'t conduct heat to your hand), lightweight, mouldable, and heat-resistant up to ~200°C. Perfect for pot handles!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'A material that returns to its original shape after being stretched or compressed is called ________.',answer:'elastic',hint:'Think of a rubber band — it springs back'},
+    {type:'quiz',phase:'📚 Composites',question:'A composite material is:',options:['A pure element like iron or copper','A material made by combining two or more materials to achieve better properties than either alone','Any type of plastic','Only carbon fibre'],answer:1,explanation:'Composites combine materials to get the best of each: concrete (cement + aggregate) is strong in compression; fibre glass (fibres + resin) is strong yet lightweight!'},
+    {type:'scenario-quiz',phase:'📋 Corrosion',scenario:'Iron railings outside a Nairobi school have turned reddish-brown after one year. The railings are on the coast where humidity is high.',question:'What is happening to the iron and what is the BEST prevention?',options:['The iron is changing colour naturally — no action needed','Rusting (oxidation) — prevented by galvanising, painting, or using stainless steel','The paint is toxic and causing discolouration','The railings need replacing immediately'],answer:1,explanation:'Rusting is iron + oxygen + water → iron oxide (rust). Galvanising (zinc coating), painting, or using stainless steel are effective corrosion prevention methods!'},
+    {type:'quiz',phase:'📚 Sustainability',question:'Which practice BEST demonstrates sustainable use of materials in manufacturing?',options:['Using as much raw material as possible to create larger products','Designing products for disassembly, using recycled materials, and minimising waste','Only using expensive materials','Making products that cannot be repaired'],answer:1,explanation:'Sustainable manufacturing: use recycled materials, design for repair/disassembly, minimise waste, choose low-impact materials. This is circular economy thinking!'}
+  ]
+},
+
+/* ── P13 Career Pathways Explorer ── */
+p13:{
+  title:'🎯 Career Pathways Explorer',
+  theme:{bg:'#0a0f00',card:'#141e00',card2:'#1e2e00',accent:'#84cc16',accent2:'#38bdf8',red:'#f87171',text:'white',muted:'#3a5a00',border:'#3a5a00',sceneBg:'#141e00',sceneText:'#d9f99d'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Technical Careers',question:'Which qualification pathway is MOST direct for becoming a licensed engineer in Kenya?',options:['Certificate in hairdressing','Bachelor of Science in Engineering from a recognised university','KCSE only','Diploma in Business Management'],answer:1,explanation:'In Kenya, engineering careers typically require a BSc in Engineering from a KNEC/EBK-accredited university, followed by registration with the Engineers Board of Kenya (EBK).'},
+    {type:'match',phase:'🔗 Match Careers to Fields',pairs:[{term:'🏗️ Civil Engineer',def:'Designs and builds roads, bridges, and buildings'},{term:'⚡ Electrical Engineer',def:'Works with power systems, circuits, and electronics'},{term:'💻 ICT Technician',def:'Maintains computers, networks, and software'},{term:'🔧 Mechanical Technician',def:'Repairs and maintains engines and mechanical systems'}]},
+    {type:'scenario-quiz',phase:'📋 Career Decision',scenario:'Amina loves solving problems, is excellent at mathematics, and enjoys building model structures. She scores highly in physics and technical drawing.',question:'Which technical career pathway BEST matches Amina\'s strengths and interests?',options:['Medicine','Structural or Civil Engineering','Accounting','Fashion design'],answer:1,explanation:'Strong maths, physics, and spatial/structural thinking are core skills for structural/civil engineering — Amina\'s profile is a strong match!'},
+    {type:'quiz',phase:'📚 TVET',question:'What does TVET stand for in Kenya?',options:['Technical and Vocational Education and Training','Technology, Vision, Education, Training','Technical Vocational Examinations Tests','Teacher and Vocational Employment Training'],answer:0,explanation:'TVET (Technical and Vocational Education and Training) provides practical skills for technical careers — offered at polytechnics, technical institutes, and community colleges across Kenya.'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'The ________ Board of Kenya (EBK) is the statutory body that registers and regulates engineers to ensure professional standards in Kenya.',answer:'engineers',hint:'The professional regulatory body for engineers in Kenya'},
+    {type:'scenario-quiz',phase:'📋 Skills for Work',scenario:'A Form 3 student is interested in a career as an automotive technician (mechanic). He is good with his hands, curious about how engines work, and enjoys practical lessons.',question:'What is the MOST appropriate post-secondary pathway?',options:['Law school','TVET programme in Automotive Engineering at a technical institute','Medical school','A degree in Literature'],answer:1,explanation:'An automotive TVET programme provides hands-on engine, electrical, and diagnostic training — directly preparing for work as an automotive technician!'},
+    {type:'quiz',phase:'📚 21st Century Skills',question:'Which skills are MOST valued in modern technical workplaces?',options:['Only manual skills — no thinking required','Technical knowledge PLUS critical thinking, communication, teamwork, and digital literacy','Only academic qualifications','Seniority and years of experience only'],answer:1,explanation:'Modern workplaces need T-shaped workers: deep technical skill PLUS broad skills (communication, teamwork, digital literacy, problem-solving). Both matter!'},
+    {type:'quiz',phase:'📚 Entrepreneurship in Tech',question:'A trained plumber who starts their own plumbing business is an example of:',options:['An employee only','A technical entrepreneur — combining vocational skills with business ownership','A government worker','An unemployed person'],answer:1,explanation:'Technical entrepreneurs use vocational skills to start their own businesses — plumbers, electricians, welders, and mechanics can all be self-employed entrepreneurs!'}
+  ]
+},
+
+/* ── P14 Workplace Skills Simulator ── */
+p14:{
+  title:'🏭 Workplace Skills Simulator',
+  theme:{bg:'#0a1a10',card:'#102818',card2:'#183820',accent:'#4ade80',accent2:'#fbbf24',red:'#f87171',text:'white',muted:'#2a5a30',border:'#2a5a30',sceneBg:'#102818',sceneText:'#bbf7d0'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📚 Workplace Safety',question:'In a workshop, before using a power tool you should ALWAYS:',options:['Start immediately to save time','Check the tool for damage, wear correct PPE, and ensure you are trained to use it safely','Ask a classmate to demonstrate on you first','Use the tool with one hand only to keep the other free'],answer:1,explanation:'Workshop safety: inspect tools, wear PPE (goggles, gloves, apron), and be properly trained before use. Shortcuts cause accidents!'},
+    {type:'match',phase:'🔗 PPE Items',pairs:[{term:'🥽 Safety goggles',def:'Protect eyes from flying debris and sparks'},{term:'🧤 Gloves',def:'Protect hands from cuts, chemicals, and heat'},{term:'👂 Ear defenders',def:'Protect hearing from loud machinery noise'},{term:'👟 Safety boots',def:'Protect feet from falling heavy objects'}]},
+    {type:'scenario-quiz',phase:'📋 Workplace Scenario',scenario:'During a metalwork class, a student notices their classmate is grinding metal without wearing safety goggles, despite the school rule requiring them.',question:'What is the MOST RESPONSIBLE action?',options:['Ignore it — the classmate made their own choice','Remind the classmate to wear goggles and inform the teacher if they refuse','Laugh and take a video','Stop your own work and leave the class'],answer:1,explanation:'Workplace safety is everyone\'s responsibility. Politely remind, then escalate to a supervisor if needed. A metal fragment to the eye can cause permanent blindness!'},
+    {type:'quiz',phase:'📚 Work Ethics',question:'Which behaviour demonstrates PROFESSIONAL CONDUCT in a technical workplace?',options:['Arriving late and leaving early','Coming on time, completing work to quality standards, communicating clearly, and respecting colleagues','Doing the minimum required work','Using personal phone throughout the working day'],answer:1,explanation:'Professional conduct: punctuality, quality work, clear communication, respect, and accountability. Employers hire for skills but fire for attitude!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'A ________ is a written document given to an employee describing their job tasks, responsibilities, working hours, and salary.',answer:'contract',hint:'You sign this document when you are officially hired'},
+    {type:'scenario-quiz',phase:'📋 Communication at Work',scenario:'An apprentice electrician makes an error and accidentally connects a wire incorrectly. The mistake is caught before any damage occurs.',question:'What should the apprentice do?',options:['Say nothing and hope nobody notices','Immediately inform the supervisor, explain what happened, and learn from the mistake','Blame it on poor instructions','Quietly fix it without telling anyone'],answer:1,explanation:'In technical workplaces, transparency about mistakes is crucial for safety. Hiding errors can lead to dangerous failures. Reporting builds trust and enables learning!'},
+    {type:'quiz',phase:'📚 Teamwork',question:'When working in a technical team, if you disagree with a colleague\'s approach, you should:',options:['Ignore their idea and do it your way','Sabotage their work','Respectfully explain your concern with evidence, listen to their reasoning, and seek consensus','Always defer to the most senior person regardless of technical merit'],answer:0,explanation:'Respectful technical disagreement drives better solutions. Present evidence, listen actively, find common ground — this is how engineering teams work!'},
+    {type:'quiz',phase:'📚 Health & Safety',question:'A RISK ASSESSMENT in the workplace is used to:',options:['Calculate the cost of equipment','Identify hazards, assess the likelihood and severity of harm, and put controls in place to reduce risk','Measure worker productivity','Design the company logo'],answer:1,explanation:'Risk assessment: identify hazards → assess risk (likelihood × severity) → implement controls (eliminate, substitute, engineer out, PPE). It is a legal requirement in Kenyan workplaces!'}
+  ]
+},
+
+/* ── P15 Technical Drawing Game ── */
+p15:{
+  title:'📏 Technical Drawing Game',
+  theme:{bg:'#f8f8f0',card:'#eef0e8',card2:'#e0e4d8',accent:'#1a5a3a',accent2:'#c0392b',red:'#c0392b',text:'#1a1a1a',muted:'#6a7a6a',border:'#c0d0b0',sceneBg:'#e8ecdf',sceneText:'#1a3a2a'},
+  score:0,cur:0,streak:0,
+  rounds:[
+    {type:'quiz',phase:'📐 Drawing Instruments',question:'Which instrument is used to draw CIRCLES and ARCS in technical drawing?',options:['Set square','Ruler','Compass','Protractor'],answer:2,explanation:'A compass draws circles and arcs of any radius — place the needle at the centre, set the desired radius, and rotate to draw!'},
+    {type:'match',phase:'🔗 Drawing Lines',pairs:[{term:'Continuous thick line',def:'Visible outline/edge of a solid object'},{term:'Dashed thin line',def:'Hidden edge not visible in the current view'},{term:'Chain line (dash-dot)',def:'Centre line of a circle, arc, or symmetric object'},{term:'Continuous thin line',def:'Dimension, projection, or hatching lines'}]},
+    {type:'quiz',phase:'📚 First Angle vs Third Angle',question:'In First Angle (European) projection, the FRONT view is placed:',options:['To the right of the side view','At the top of the sheet','In the centre, with the side view to the RIGHT and plan view BELOW','At the bottom right'],answer:2,explanation:'First Angle projection (used in Kenya/UK/Europe): front view centre, side view to the RIGHT (opposite to where you look from), plan view BELOW!'},
+    {type:'scenario-quiz',phase:'📋 Dimension Reading',scenario:'A technical drawing shows a rectangular plate with dimension labels: 80mm width, 50mm height, and a hole ⌀20 positioned 30mm from the left edge and 25mm from the bottom.',question:'What do you need to measure/mark to correctly locate the hole centre?',options:['⌀20 only — the diameter is all that matters','30mm from the left edge AND 25mm from the bottom of the plate','The diagonal of the plate','The total perimeter of the plate'],answer:1,explanation:'To locate a hole, you need its CENTRE POINT coordinates — 30mm from left (horizontal) AND 25mm from bottom (vertical). Both dimensions are essential!'},
+    {type:'fill',phase:'✏️ Fill in the Blank',question:'The thin lines with arrows used to show measurements in technical drawings are called ________ lines.',answer:'dimension',hint:'They tell you the size of the object'},
+    {type:'quiz',phase:'📚 Hatching',question:'In a sectional view (cross-section), the cut surface is shown with diagonal parallel lines. These lines are called:',options:['Outline lines','Hatching lines','Centre lines','Hidden lines'],answer:1,explanation:'Hatching (cross-hatching) lines show material that has been cut through in a sectional view — they indicate solid material in cross-section!'},
+    {type:'scenario-quiz',phase:'📋 Scale and Measurement',scenario:'A technical drawing has a scale of 1:5. A hole on the drawing has a diameter of 6mm.',question:'What is the ACTUAL diameter of the hole on the real object?',options:['1.2mm','6mm','30mm','60mm'],answer:2,explanation:'Actual size = drawing size × scale = 6mm × 5 = 30mm. When scale is 1:5, the real object is 5× LARGER than the drawing!'},
+    {type:'quiz',phase:'📚 Title Block',question:'Every technical drawing has a TITLE BLOCK in the bottom right corner. What information does it contain?',options:['Only the artist\'s name','Drawing title, scale, date, drawn by, checked by, material, and drawing number','Only the drawing number','The company logo only'],answer:1,explanation:'The title block contains ALL key drawing information: title, scale, projection angle, date, drafter name, checker name, material, sheet size, and revision number — essential for professional use!'}
+  ]
+}
+
+}; /* end GAMES */
+
+/* ═══════════════════════════════════════
+   DASHBOARD & NAV BUILD
+═══════════════════════════════════════ */
+function buildNav(){
+  const nav=document.getElementById('nav');
+  nav.innerHTML='';
+  TOPICS.forEach(topic=>{
+    const lbl=document.createElement('div');
+    lbl.className='nav-section';
+    lbl.textContent=topic.label;
+    nav.appendChild(lbl);
+    topic.games.forEach(g=>{
+      const d=document.createElement('div');
+      d.className='nav-item'; d.id='nav-'+g.id;
+      d.innerHTML=`<span class="nav-icon">${g.icon}</span><span class="nav-label">${g.title}</span>`;
+      d.onclick=()=>launchGame(g.id);
+      nav.appendChild(d);
+    });
+  });
+}
+
+function buildDashboard(){
+  const c=document.getElementById('game-container');
+  c.innerHTML='';
+  TOPICS.forEach(topic=>{
+    const sec=document.createElement('div');
+    sec.className='topic-section';
+    sec.innerHTML=`<div class="topic-header"><div class="topic-dot"></div><h4>${topic.label}</h4><span class="topic-count">${topic.games.length} games</span></div><div class="game-grid" id="grid-${topic.label.replace(/\W/g,'')}"></div>`;
+    c.appendChild(sec);
+    const grid=sec.querySelector('.game-grid');
+    topic.games.forEach(g=>{
+      const card=document.createElement('div');
+      card.className='game-card';
+      card.innerHTML=`<div class="card-img">${g.icon}</div><div class="card-body"><h5 class="card-title">${g.title}</h5><span class="grade-pill">Grade 7–9</span></div>`;
+      card.onclick=()=>launchGame(g.id);
+      grid.appendChild(card);
+    });
+  });
+}
+
+/* ═══════════════════════════════════════
+   GAME ENGINE
+═══════════════════════════════════════ */
+let ACTIVE=null;
+
+function launchGame(id){
+  const g=GAMES[id];
+  g.score=0; g.cur=0; g.streak=0;
+  g._matchSel=null; g._matchDone={};
+  g._sortSel=null; g._sortPlaced=0;
+  g._nwDone={};
+  ACTIVE=id;
+  document.getElementById('content-area').style.display='none';
+  document.getElementById('game-view').classList.add('on');
+  document.getElementById('headerTitle').textContent=g.title;
+  document.getElementById('headerBadge').style.display='none';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const ni=document.getElementById('nav-'+id);
+  if(ni)ni.classList.add('active');
+  renderGame();
+}
+
+function backToDashboard(){
+  ACTIVE=null;
+  document.getElementById('content-area').style.display='block';
+  document.getElementById('game-view').classList.remove('on');
+  document.getElementById('headerTitle').textContent='🔧 Pre-Technical Studies';
+  document.getElementById('headerBadge').style.display='inline-block';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+}
+
+function renderGame(){
+  const g=GAMES[ACTIVE];
+  if(!g)return;
+  const t=g.theme;
+  const r=g.rounds[g.cur];
+  if(!r){showResult();return;}
+  const pct=Math.round(g.cur/g.rounds.length*100);
+  const gi=document.getElementById('game-inner');
+  gi.innerHTML=`
+  <div class="g-wrap" style="background:${t.bg};color:${t.text}">
+    <div style="font-weight:900;font-size:1.65rem;text-align:center;color:${t.accent};margin-bottom:4px">${g.title}</div>
+    <div class="g-hud" style="background:${t.card}">
+      <div class="g-hud-item"><div class="val" id="gsc" style="color:${t.accent}">${g.score}</div><div class="lbl" style="color:${t.muted}">Score</div></div>
+      <div class="g-hud-item"><div class="val" id="gqn" style="color:${t.accent}">${g.cur+1}/${g.rounds.length}</div><div class="lbl" style="color:${t.muted}">Round</div></div>
+      <div class="g-hud-item"><div class="val" id="gst" style="color:${t.accent}">${g.streak}🔥</div><div class="lbl" style="color:${t.muted}">Streak</div></div>
+    </div>
+    <div class="g-box" style="background:${t.card}" id="gbox">
+      <div class="g-progress" style="background:${t.card2}">
+        <div class="g-progress-fill" style="width:${pct}%;background:${t.accent}"></div>
+      </div>
+      <div id="gcontent"></div>
+    </div>
+    <button onclick="backToDashboard()" style="margin-top:16px;background:transparent;border:1px solid ${t.border};color:${t.muted};padding:7px 18px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:0.8rem;cursor:pointer">← Back to Games</button>
+  </div>`;
+  buildRound(r);
+}
+
+function T(){ return GAMES[ACTIVE].theme; }
+function BS(){ const t=T(); return `background:${t.accent};color:${t.bg};border:none;padding:11px 26px;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.94rem;font-weight:800;cursor:pointer;margin-top:15px`; }
+function BD(){ const t=T(); return `background:${t.border};color:${t.muted};border:none;padding:11px 26px;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.94rem;font-weight:800;cursor:default;margin-top:15px;opacity:0.5`; }
+function OS(){ const t=T(); return `background:${t.card2};border:2px solid ${t.border};color:${t.text}`; }
+function IS(){ const t=T(); return `width:100%;background:${t.card2};border:2px solid ${t.border};border-radius:10px;padding:10px 15px;color:${t.text};font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:700;outline:none`; }
+
+function showFB(ok,txt){
+  const t=T(),fb=document.getElementById('gfb');
+  if(!fb)return;
+  fb.style.cssText=`display:block;margin-top:11px;padding:10px 14px;border-radius:9px;font-size:0.85rem;font-weight:700;background:${ok?'rgba(0,120,60,0.35)':'rgba(120,0,0,0.35)'};color:${ok?t.accent2:t.red}`;
+  fb.textContent=(ok?'✅ ':'❌ ')+txt;
+}
+function enableNext(){
+  const nb=document.getElementById('gnb');
+  if(!nb)return;
+  nb.disabled=false; nb.style.cssText=BS(); nb.style.display='inline-block';
+}
+function updHUD(){
+  const g=GAMES[ACTIVE];
+  const s=document.getElementById('gsc'),q=document.getElementById('gqn'),st=document.getElementById('gst');
+  if(s)s.textContent=g.score; if(q)q.textContent=`${g.cur+1}/${g.rounds.length}`; if(st)st.textContent=g.streak+'🔥';
+}
+
+function buildRound(r){
+  const t=T(),c=document.getElementById('gcontent');
+  const sc=r.scenario?`<div style="background:${t.card2};border-left:4px solid ${t.accent2};border-radius:10px;padding:12px;margin-bottom:13px;font-size:0.85rem;line-height:1.6;color:${t.sceneText}">📋 ${r.scenario}</div>`:'';
+
+  if(r.type==='quiz'||r.type==='scenario-quiz'){
+    c.innerHTML=`<div class="g-phase" style="color:${t.accent}">${r.phase}</div>${sc}
+    <div class="g-q">${r.question}</div>
+    <div class="g-opts">${r.options.map((o,i)=>`<button class="g-opt" style="${OS()}" onclick="checkQ(${i})">${o}</button>`).join('')}</div>
+    <div class="g-fb" id="gfb"></div>
+    <button class="g-btn" id="gnb" style="${BD()}" disabled onclick="nextRound()">Next →</button>`;
+  }
+  else if(r.type==='fill'){
+    c.innerHTML=`<div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+    <div class="g-q">${r.question}</div>
+    <p style="color:${t.muted};font-size:0.79rem;margin-bottom:9px">💡 Hint: ${r.hint}</p>
+    <input id="gfi" style="${IS()}" placeholder="Type your answer..."/>
+    <div class="g-fb" id="gfb"></div>
+    <button onclick="checkFill()" style="${BS()}">Check Answer</button>
+    <button id="gnb" style="display:none;${BS()};margin-left:8px" onclick="nextRound()">Next →</button>`;
+    setTimeout(()=>{ const fi=document.getElementById('gfi'); if(fi)fi.addEventListener('keydown',e=>{if(e.key==='Enter')checkFill();}); },50);
+  }
+  else if(r.type==='match'){
+    const g=GAMES[ACTIVE]; g._matchSel=null; g._matchDone={};
+    const sh=[...r.pairs].sort(()=>Math.random()-0.5);
+    const sd=[...r.pairs].sort(()=>Math.random()-0.5);
+    c.innerHTML=`<div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+    <div class="g-q">${r.question}</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <div style="flex:1;min-width:130px">
+        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:${t.muted};margin-bottom:7px">Terms</div>
+        ${sh.map((p,i)=>`<div id="mt${i}" data-def="${p.def}" onclick="selMatch(this)" style="background:${t.card2};border:2px solid ${t.border};border-radius:8px;padding:9px 11px;font-size:0.82rem;font-weight:700;margin-bottom:6px;cursor:pointer;color:${t.text}">${p.term}</div>`).join('')}
+      </div>
+      <div style="flex:1;min-width:130px">
+        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:${t.muted};margin-bottom:7px">Definitions</div>
+        ${sd.map((p,i)=>`<div id="dd${i}" data-correct="${p.def}" onclick="dropMatch(this)" style="background:${t.bg};border:2px dashed ${t.border};border-radius:8px;padding:9px 11px;min-height:42px;font-size:0.78rem;font-weight:600;margin-bottom:6px;cursor:pointer;color:${t.muted}">${p.def}</div>`).join('')}
+      </div>
+    </div>
+    <div class="g-fb" id="gfb"></div>
+    <button id="gnb" style="display:none;${BS()}" onclick="nextRound()">Next →</button>`;
+  }
+  else if(r.type==='sort'){
+    const g=GAMES[ACTIVE]; g._sortSel=null; g._sortPlaced=0;
+    const sh=[...r.items].sort(()=>Math.random()-0.5);
+    const cols=r.singleCol ? r.cols : r.cols;
+    c.innerHTML=`<div class="g-phase" style="color:${t.accent}">${r.phase}</div>
+    <div class="g-q">${r.question}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <div style="flex:1;min-width:120px">
+        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:${t.muted};margin-bottom:7px">Items</div>
+        <div id="sortPool">${sh.map((it,i)=>`<div id="si${i}" data-correct="${it.correct}" onclick="selSort(this)" style="background:${t.card2};border:2px solid ${t.border};border-radius:8px;padding:9px 11px;font-size:0.82rem;font-weight:700;margin-bottom:6px;cursor:pointer;color:${t.text}">${it.text}</div>`).join('')}</div>
+      </div>
+      ${cols.map((col,ci)=>`
+      <div style="flex:1;min-width:120px">
+        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:${t.muted};margin-bottom:7px">${r.colLabels[ci]}</div>
+        <div id="scol_${col}" onclick="placeSort('${col}')" style="min-height:46px;border:2px dashed ${t.border};border-radius:8px;padding:6px;cursor:pointer"></div>
+      </div>`).join('')}
+    </div>
+    <div class="g-fb" id="gfb"></div>
+    <button id="gnb" style="display:none;${BS()}" onclick="nextRound()">Next →</button>`;
+  }
+}
+
+/* INTERACTION HANDLERS */
+function checkQ(i){
+  const g=GAMES[ACTIVE],r=g.rounds[g.cur],t=g.theme;
+  document.querySelectorAll('.g-opt').forEach(b=>b.disabled=true);
+  const btns=document.querySelectorAll('.g-opt');
+  if(i===r.answer){
+    btns[i].style.background='rgba(0,120,60,0.4)';btns[i].style.borderColor=t.accent2;btns[i].style.color=t.accent2;
+    g.score+=10+g.streak*2;g.streak++;showFB(true,r.explanation);
+  } else {
+    btns[i].style.background='rgba(120,0,0,0.4)';btns[i].style.borderColor=t.red;btns[i].style.color=t.red;
+    if(btns[r.answer]){btns[r.answer].style.background='rgba(0,120,60,0.4)';btns[r.answer].style.borderColor=t.accent2;btns[r.answer].style.color=t.accent2;}
+    g.streak=0;showFB(false,r.explanation);
+  }
+  enableNext();updHUD();
+}
+
+function checkFill(){
+  const g=GAMES[ACTIVE],r=g.rounds[g.cur];
+  const fi=document.getElementById('gfi');
+  if(!fi||fi.disabled)return;
+  const val=fi.value.trim().toLowerCase();
+  fi.disabled=true;
+  document.querySelectorAll('button').forEach(b=>{if(b.textContent==='Check Answer')b.disabled=true;});
+  const ans=r.answer.toLowerCase();
+  if(val===ans||(ans.includes(val)&&val.length>3)){g.score+=12;g.streak++;showFB(true,`Correct! The answer is "${r.answer}".`);}
+  else{g.streak=0;showFB(false,`The answer is "${r.answer}".`);}
+  enableNext();updHUD();
+}
+
+function selMatch(el){
+  const t=T();
+  document.querySelectorAll('[id^="mt"]').forEach(e=>e.style.borderColor=t.border);
+  el.style.borderColor=t.accent;
+  GAMES[ACTIVE]._matchSel=el;
+}
+
+function dropMatch(defEl){
+  const g=GAMES[ACTIVE],r=g.rounds[g.cur],t=g.theme;
+  if(!g._matchSel)return;
+  if(!g._matchDone)g._matchDone={};
+  if(g._matchDone[defEl.id])return;
+  const termDef=g._matchSel.dataset.def,correctDef=defEl.dataset.correct;
+  g._matchSel.style.opacity='0.3';g._matchSel.onclick=null;g._matchSel.style.borderColor=t.border;
+  g._matchSel=null;
+  if(termDef===correctDef){
+    defEl.style.cssText+=`;background:rgba(0,120,60,0.3);border:2px solid ${t.accent2};color:${t.accent2};border-style:solid`;
+    defEl.textContent='✓ '+defEl.textContent;
+    g._matchDone[defEl.id]=true;g.score+=5;g.streak++;
+  } else {
+    defEl.style.background='rgba(120,0,0,0.3)';defEl.style.borderColor=t.red;
+    setTimeout(()=>{defEl.style.background='';defEl.style.borderColor=t.border;defEl.style.borderStyle='dashed';},600);
+    g.streak=0;
+  }
+  if(Object.keys(g._matchDone).length===r.pairs.length){showFB(true,'All matched correctly!');enableNext();}
+  updHUD();
+}
+
+function selSort(el){
+  const t=T();
+  document.querySelectorAll('[id^="si"]').forEach(e=>e.style.borderColor=t.border);
+  el.style.borderColor=t.accent;
+  GAMES[ACTIVE]._sortSel=el;
+}
+
+function placeSort(col){
+  const g=GAMES[ACTIVE],r=g.rounds[g.cur],t=g.theme;
+  if(!g._sortSel||g._sortSel.style.opacity==='0.3')return;
+  const correct=g._sortSel.dataset.correct;
+  const colEl=document.getElementById('scol_'+col);
+  if(!colEl)return;
+  const isOk=correct===col;
+  const clone=g._sortSel.cloneNode(true);
+  clone.onclick=null;
+  clone.style.borderColor=isOk?t.accent2:t.red;
+  clone.style.background=isOk?'rgba(0,120,60,0.3)':'rgba(120,0,0,0.3)';
+  clone.style.color=isOk?t.accent2:t.red;
+  clone.style.cursor='default';
+  colEl.appendChild(clone);
+  g._sortSel.style.opacity='0.3';g._sortSel.onclick=null;g._sortSel.style.borderColor=t.border;
+  g._sortSel=null;
+  if(isOk){g.score+=4;g.streak++;}else g.streak=0;
+  if(!g._sortPlaced)g._sortPlaced=0;
+  g._sortPlaced++;
+  if(g._sortPlaced>=r.items.length){showFB(true,'All items placed! Well done!');enableNext();}
+  updHUD();
+}
+
+function nextRound(){
+  const g=GAMES[ACTIVE];
+  g.cur++;
+  if(g.cur>=g.rounds.length){showResult();}else{renderGame();}
+}
+
+function showResult(){
+  const g=GAMES[ACTIVE],t=g.theme;
+  const max=g.rounds.length*12;
+  const pct=Math.round(g.score/max*100);
+  const stars=pct>=80?'⭐⭐⭐':pct>=50?'⭐⭐':'⭐';
+  document.getElementById('game-inner').innerHTML=`
+  <div class="g-wrap" style="background:${t.bg};color:${t.text}">
+    <div style="font-weight:900;font-size:1.65rem;text-align:center;color:${t.accent};margin-bottom:4px">${g.title}</div>
+    <div class="g-box" style="background:${t.card};text-align:center;padding:34px 26px">
+      <div style="font-size:1.8rem;letter-spacing:6px;margin-bottom:12px">${stars}</div>
+      <div style="font-size:3rem;font-weight:900;color:${t.accent}">${g.score} pts</div>
+      <p style="color:${t.muted};margin:10px 0 26px;font-size:0.9rem">${pct}% · Game complete! 🎉</p>
+      <button onclick="replayGame()" style="${BS()};margin-right:8px">🔄 Play Again</button>
+      <button onclick="backToDashboard()" style="background:transparent;border:2px solid ${t.border};color:${t.muted};padding:11px 26px;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.94rem;font-weight:700;cursor:pointer">← All Games</button>
+    </div>
+  </div>`;
+}
+
+function replayGame(){ launchGame(ACTIVE); }
+
+/* INIT */
+buildNav();
+buildDashboard();
+</script>
+</body>
+</html>

@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Arts & Sports</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #ff6b35;
+  --secondary: #ffd23f;
+  --accent: #06d6a0;
+  --dark: #1a1a2e;
+  --card-bg: #ffffff;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--dark);
+  min-height: 100vh;
+  color: white;
+  overflow-x: hidden;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-title { font-family: 'Fredoka One', cursive; font-size: 1.4rem; color: var(--secondary); }
+.topbar-sub   { font-size: 0.8rem; opacity: 0.6; }
+
+/* ── GRADE TABS ── */
+.grade-bar {
+  display: flex; gap: 8px; padding: 18px 24px 0;
+  flex-wrap: wrap;
+}
+.gtab {
+  padding: 7px 18px; border-radius: 30px; border: 2px solid rgba(255,255,255,0.2);
+  background: transparent; color: white; font-family: 'Nunito', sans-serif;
+  font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: all 0.2s;
+}
+.gtab:hover { border-color: var(--secondary); color: var(--secondary); }
+.gtab.active { background: var(--secondary); color: var(--dark); border-color: var(--secondary); }
+
+/* ── GAME LIST PANEL ── */
+.layout { display: grid; grid-template-columns: 300px 1fr; height: calc(100vh - 120px); }
+
+.game-list {
+  border-right: 1px solid rgba(255,255,255,0.08);
+  overflow-y: auto; padding: 16px;
+}
+.game-list::-webkit-scrollbar { width: 4px; }
+.game-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+.grade-group { margin-bottom: 20px; }
+.grade-label {
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 1.5px;
+  text-transform: uppercase; opacity: 0.5; padding: 4px 8px 8px;
+}
+
+.game-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 12px; cursor: pointer;
+  transition: all 0.18s; border: 1px solid transparent;
+  margin-bottom: 4px;
+}
+.game-item:hover { background: rgba(255,255,255,0.07); }
+.game-item.active { background: rgba(255,210,63,0.12); border-color: rgba(255,210,63,0.3); }
+
+.game-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; flex-shrink: 0;
+}
+.game-info { flex: 1; min-width: 0; }
+.game-name { font-size: 0.85rem; font-weight: 700; line-height: 1.3; }
+.game-type { font-size: 0.72rem; opacity: 0.5; margin-top: 2px; }
+.game-badge {
+  font-size: 0.65rem; font-weight: 800; padding: 2px 7px;
+  border-radius: 8px; flex-shrink: 0;
+}
+
+/* ── GAME AREA ── */
+.game-area {
+  overflow-y: auto; padding: 30px;
+  display: flex; flex-direction: column; align-items: center;
+}
+
+.welcome-screen {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%; text-align: center; gap: 16px;
+}
+.welcome-screen .big-icon { font-size: 5rem; }
+.welcome-screen h2 { font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--secondary); }
+.welcome-screen p { opacity: 0.6; max-width: 360px; line-height: 1.6; }
+
+/* ── GAME CARD CONTAINER ── */
+.game-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px; padding: 30px; width: 100%; max-width: 680px;
+  animation: fadeUp 0.3s ease;
+}
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+.game-header {
+  display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px;
+}
+.game-header-icon {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; font-size: 1.8rem;
+  flex-shrink: 0;
+}
+.game-header-info h2 { font-family: 'Fredoka One', cursive; font-size: 1.4rem; line-height: 1.2; }
+.game-header-info p  { font-size: 0.82rem; opacity: 0.55; margin-top: 4px; }
+
+.game-meta { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.meta-tag {
+  font-size: 0.7rem; font-weight: 800; padding: 3px 10px;
+  border-radius: 20px; background: rgba(255,255,255,0.1);
+}
+
+/* ── SCORE BAR ── */
+.score-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(255,255,255,0.05); border-radius: 12px; padding: 12px 18px;
+  margin-bottom: 24px; font-size: 0.85rem;
+}
+.score-val { font-family: 'Fredoka One', cursive; font-size: 1.4rem; color: var(--secondary); }
+
+/* ══════════════════════════════════
+   TEMPLATE 1: QUIZ
+══════════════════════════════════ */
+.quiz-question {
+  font-size: 1.1rem; font-weight: 700; line-height: 1.5;
+  margin-bottom: 22px; padding: 18px 20px;
+  background: rgba(255,255,255,0.05); border-radius: 14px;
+  border-left: 4px solid var(--secondary);
+}
+.quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.quiz-opt {
+  padding: 14px 16px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.04); color: white;
+  font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; text-align: left;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--secondary); background: rgba(255,210,63,0.1); }
+.quiz-opt.correct { border-color: var(--accent); background: rgba(6,214,160,0.15); }
+.quiz-opt.wrong   { border-color: #ff4757; background: rgba(255,71,87,0.15); }
+.quiz-opt:disabled { cursor: default; }
+
+/* ══════════════════════════════════
+   TEMPLATE 2: MATCH PAIRS
+══════════════════════════════════ */
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 20px; }
+.match-col-label { font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: 0.5; margin-bottom: 10px; }
+.match-items { display: flex; flex-direction: column; gap: 10px; }
+.match-item {
+  padding: 12px 16px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.04); cursor: pointer;
+  font-weight: 600; font-size: 0.88rem; transition: all 0.2s;
+  text-align: center;
+}
+.match-item:hover:not(.matched):not(.wrong-match) { border-color: var(--primary); background: rgba(255,107,53,0.1); }
+.match-item.selected { border-color: var(--secondary); background: rgba(255,210,63,0.12); }
+.match-item.matched  { border-color: var(--accent); background: rgba(6,214,160,0.12); cursor: default; opacity: 0.7; }
+.match-item.wrong-match { border-color: #ff4757; background: rgba(255,71,87,0.12); }
+
+/* ══════════════════════════════════
+   TEMPLATE 3: DRAG & DROP
+══════════════════════════════════ */
+.drag-instruction { font-size: 0.85rem; opacity: 0.6; margin-bottom: 16px; text-align: center; }
+.drag-words { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 28px; min-height: 48px; }
+.drag-word {
+  padding: 10px 18px; border-radius: 30px; border: 2px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.07); cursor: grab; font-weight: 700; font-size: 0.88rem;
+  transition: all 0.2s; user-select: none;
+}
+.drag-word:hover { border-color: var(--primary); transform: translateY(-2px); }
+.drag-word.dragging { opacity: 0.4; }
+.drag-word.used { opacity: 0.25; pointer-events: none; }
+
+.drag-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.drag-zone {
+  min-height: 100px; border-radius: 14px; border: 2px dashed rgba(255,255,255,0.2);
+  padding: 12px; transition: all 0.2s;
+}
+.drag-zone.over { border-color: var(--secondary); background: rgba(255,210,63,0.08); }
+.drag-zone-label { font-size: 0.78rem; font-weight: 800; opacity: 0.6; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.drag-zone-items { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; }
+.dropped-word {
+  padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+  background: rgba(255,255,255,0.12); cursor: pointer;
+}
+.dropped-word:hover { background: rgba(255,71,87,0.2); }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 12px 28px; border-radius: 30px; border: none;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 800;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: #e55a28; transform: translateY(-2px); }
+.btn-secondary { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); }
+.btn-secondary:hover { background: rgba(255,255,255,0.15); }
+.btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ── FEEDBACK ── */
+.feedback {
+  padding: 14px 20px; border-radius: 12px; margin: 16px 0;
+  font-weight: 700; text-align: center; font-size: 0.95rem;
+  animation: pop 0.3s ease;
+}
+@keyframes pop { from { transform: scale(0.9); opacity:0; } to { transform: scale(1); opacity:1; } }
+.feedback.correct-fb { background: rgba(6,214,160,0.2); border: 1px solid var(--accent); color: var(--accent); }
+.feedback.wrong-fb   { background: rgba(255,71,87,0.2);  border: 1px solid #ff4757; color: #ff6b7a; }
+
+/* ── GRADE BADGE COLORS ── */
+.pp-badge     { background: rgba(155,89,182,0.25); color: #c39bd3; }
+.lower-badge  { background: rgba(39,174,96,0.25);  color: #82e0aa; }
+.upper-badge  { background: rgba(230,126,34,0.25); color: #f0b27a; }
+.junior-badge { background: rgba(41,128,185,0.25); color: #85c1e9; }
+
+.pp-icon     { background: rgba(155,89,182,0.2); }
+.lower-icon  { background: rgba(39,174,96,0.2); }
+.upper-icon  { background: rgba(230,126,34,0.2); }
+.junior-icon { background: rgba(41,128,185,0.2); }
+
+/* ── PROGRESS ── */
+.progress-wrap { width: 100%; background: rgba(255,255,255,0.1); border-radius: 10px; height: 6px; margin-bottom: 20px; }
+.progress-bar  { height: 6px; border-radius: 10px; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.4s ease; }
+
+/* ── RESULTS ── */
+.results-screen { text-align: center; padding: 30px; }
+.results-screen .trophy { font-size: 4rem; }
+.results-screen h2 { font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--secondary); margin: 12px 0; }
+.results-screen .final-score { font-size: 3rem; font-family: 'Fredoka One', cursive; color: var(--accent); }
+
+@media (max-width: 700px) {
+  .layout { grid-template-columns: 1fr; }
+  .game-list { display: none; }
+  .quiz-options { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">🎨 Creative Arts & Sports</div>
+    <div class="topbar-sub">22 Interactive Games · PP1 – Grade 9</div>
+  </div>
+  <div style="font-size:0.8rem;opacity:0.5;">CBC Kenya Curriculum</div>
+</div>
+
+<div class="grade-bar" id="gradeTabs">
+  <button class="gtab active" data-grade="all"    onclick="filterGrade('all',this)">All Grades</button>
+  <button class="gtab"        data-grade="pp"     onclick="filterGrade('pp',this)">PP1–PP2</button>
+  <button class="gtab"        data-grade="lower"  onclick="filterGrade('lower',this)">Lower (1–3)</button>
+  <button class="gtab"        data-grade="upper"  onclick="filterGrade('upper',this)">Upper (4–6)</button>
+  <button class="gtab"        data-grade="junior" onclick="filterGrade('junior',this)">Junior (7–9)</button>
+</div>
+
+<div class="layout">
+  <div class="game-list" id="gameList"></div>
+  <div class="game-area" id="gameArea">
+    <div class="welcome-screen">
+      <div class="big-icon">🎨</div>
+      <h2>Creative Arts & Sports</h2>
+      <p>Pick a game from the left panel to start playing. Games cover Music, Art, Drama, Dance, PE and Kenyan Culture.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// GAME DATA — 22 games across 4 grade groups
+// Template types: "quiz" | "match" | "drag"
+// ════════════════════════════════════════════
+const games = [
+
+  // ── PP1–PP2 (6 games) ──────────────────────────────
+  {
+    id:1, grade:"pp", icon:"🎵", title:"Sound & Rhythm Fun",
+    subject:"Music", type:"quiz", gradeLabel:"PP1–PP2",
+    desc:"Identify different musical sounds and rhythms",
+    questions:[
+      { q:"Which of these makes a sound when you shake it?", opts:["Maracas","Pencil","Book","Stone"], ans:0 },
+      { q:"What do we call sounds that repeat in a pattern?", opts:["Rhythm","Colour","Shape","Texture"], ans:0 },
+      { q:"Which animal sound is used in African music?", opts:["Drum beat","Dog bark","Cat meow","Cow moo"], ans:0 },
+      { q:"How many beats are in a basic rhythm pattern shown: 🥁🥁⬜🥁?", opts:["3","4","2","5"], ans:0 },
+      { q:"What part of your body can you use to make a rhythm?", opts:["Clapping hands","Blinking eyes","Wiggling nose","All of these"], ans:3 },
+    ]
+  },
+  {
+    id:2, grade:"pp", icon:"🖍️", title:"Colour Explorer",
+    subject:"Art", type:"match", gradeLabel:"PP1–PP2",
+    desc:"Match colours to the objects they belong to",
+    pairs:[
+      {left:"🌿 Leaves",    right:"Green"},
+      {left:"☀️ Sun",       right:"Yellow"},
+      {left:"🍎 Apple",     right:"Red"},
+      {left:"🌊 Ocean",     right:"Blue"},
+      {left:"🍊 Orange",    right:"Orange"},
+    ]
+  },
+  {
+    id:3, grade:"pp", icon:"💃", title:"Dance Moves!",
+    subject:"Dance", type:"quiz", gradeLabel:"PP1–PP2",
+    desc:"Learn basic dance moves and body movements",
+    questions:[
+      { q:"What do you do with your feet when you dance?", opts:["Step and move","Sit still","Close them","Put in pocket"], ans:0 },
+      { q:"Which Kenyan dance uses jumping?", opts:["Maasai dance","Ballet","Hip hop","Tap dance"], ans:0 },
+      { q:"When dancing in a group, what is important?", opts:["Moving together","Singing loudly","Standing still","Closing eyes"], ans:0 },
+      { q:"What body part leads most dance movements?", opts:["The whole body","Only arms","Only legs","Only head"], ans:0 },
+      { q:"What is a good warm up before dancing?", opts:["Stretching","Eating","Sleeping","Reading"], ans:0 },
+    ]
+  },
+  {
+    id:4, grade:"pp", icon:"🎭", title:"Drama Faces",
+    subject:"Drama", type:"match", gradeLabel:"PP1–PP2",
+    desc:"Match emotions to facial expressions in drama",
+    pairs:[
+      {left:"😄 Big smile",     right:"Happy"},
+      {left:"😢 Tears falling", right:"Sad"},
+      {left:"😲 Wide eyes",     right:"Surprised"},
+      {left:"😠 Frowning",      right:"Angry"},
+      {left:"😨 Shaking",       right:"Scared"},
+    ]
+  },
+  {
+    id:5, grade:"pp", icon:"⚽", title:"Sports Starter",
+    subject:"Physical Education", type:"drag", gradeLabel:"PP1–PP2",
+    desc:"Sort these activities into the right sport categories",
+    words:["Kicking","Swimming","Dribbling","Diving","Jumping","Throwing","Floating","Running"],
+    zones:[
+      {label:"⚽ Football", correct:["Kicking","Dribbling","Jumping"]},
+      {label:"🏊 Swimming", correct:["Swimming","Diving","Floating"]},
+      {label:"🏃 Athletics", correct:["Running","Throwing","Jumping"]},
+    ]
+  },
+  {
+    id:6, grade:"pp", icon:"🥁", title:"Kenyan Instruments",
+    subject:"Kenyan Culture", type:"quiz", gradeLabel:"PP1–PP2",
+    desc:"Discover traditional Kenyan musical instruments",
+    questions:[
+      { q:"What is the name of the traditional Luo instrument?", opts:["Nyatiti","Guitar","Piano","Trumpet"], ans:0 },
+      { q:"What is a 'drum' made of?", opts:["Animal skin & wood","Plastic","Paper","Metal only"], ans:0 },
+      { q:"Which community in Kenya is famous for their singing traditions?", opts:["All Kenyan communities","Only Maasai","Only Kikuyu","Only Luo"], ans:0 },
+      { q:"What do you call music passed down through generations?", opts:["Traditional music","Pop music","Radio music","New music"], ans:0 },
+      { q:"The 'kayamba' is an instrument made of:", opts:["Reeds and seeds","Stone and mud","Metal wires","Plastic beads"], ans:0 },
+    ]
+  },
+
+  // ── Lower Primary 1–3 (6 games) ───────────────────
+  {
+    id:7, grade:"lower", icon:"🎨", title:"Colour Mixing Lab",
+    subject:"Art", type:"quiz", gradeLabel:"Gr 1–3",
+    desc:"Learn what happens when you mix primary colours",
+    questions:[
+      { q:"What colour do you get when you mix Red + Blue?", opts:["Purple","Green","Orange","Brown"], ans:0 },
+      { q:"What colour do you get when you mix Blue + Yellow?", opts:["Green","Purple","Orange","Pink"], ans:0 },
+      { q:"What colour do you get when you mix Red + Yellow?", opts:["Orange","Green","Purple","Grey"], ans:0 },
+      { q:"What are the three PRIMARY colours?", opts:["Red, Blue, Yellow","Red, Green, Purple","Black, White, Grey","Orange, Pink, Brown"], ans:0 },
+      { q:"Mixing all colours of paint together gives:", opts:["Dark brown/black","White","Rainbow","Gold"], ans:0 },
+    ]
+  },
+  {
+    id:8, grade:"lower", icon:"🎶", title:"Music Notes Journey",
+    subject:"Music", type:"match", gradeLabel:"Gr 1–3",
+    desc:"Match musical terms to their meanings",
+    pairs:[
+      {left:"Tempo",    right:"Speed of music"},
+      {left:"Pitch",    right:"High or low sound"},
+      {left:"Rhythm",   right:"Beat pattern"},
+      {left:"Melody",   right:"A tune you sing"},
+      {left:"Harmony",  right:"Sounds together"},
+    ]
+  },
+  {
+    id:9, grade:"lower", icon:"🏃", title:"Athletics Challenge",
+    subject:"Physical Education", type:"quiz", gradeLabel:"Gr 1–3",
+    desc:"Test your knowledge of track and field events",
+    questions:[
+      { q:"In a relay race, what do runners pass to each other?", opts:["A baton","A ball","A flag","A shoe"], ans:0 },
+      { q:"Which body part is most important in high jump?", opts:["Legs","Hands","Head","Shoulders"], ans:0 },
+      { q:"What is the standard distance for a short sprint?", opts:["100 metres","1 kilometre","10 metres","500 metres"], ans:0 },
+      { q:"What should you do before running a race?", opts:["Warm up & stretch","Eat a big meal","Take a nap","Watch TV"], ans:0 },
+      { q:"Long jump measures how far you can:", opts:["Jump horizontally","Jump vertically","Run fast","Throw far"], ans:0 },
+    ]
+  },
+  {
+    id:10, grade:"lower", icon:"🎭", title:"Drama Story Time",
+    subject:"Drama", type:"drag", gradeLabel:"Gr 1–3",
+    desc:"Sort drama elements into the correct categories",
+    words:["Script","Costume","Spotlight","Stage","Makeup","Audience","Curtain","Director"],
+    zones:[
+      {label:"👤 Performance", correct:["Script","Costume","Makeup","Director"]},
+      {label:"🏛️ Theatre Space", correct:["Stage","Spotlight","Curtain","Audience"]},
+    ]
+  },
+  {
+    id:11, grade:"lower", icon:"🌍", title:"Kenyan Dance Heritage",
+    subject:"Kenyan Culture", type:"match", gradeLabel:"Gr 1–3",
+    desc:"Match Kenyan dances to their communities",
+    pairs:[
+      {left:"Adumu jumping dance",  right:"Maasai"},
+      {left:"Chakacha dance",       right:"Coastal communities"},
+      {left:"Ohangla dance",        right:"Luo"},
+      {left:"Mugithi dance",        right:"Kikuyu"},
+      {left:"Taarab music",         right:"Swahili coast"},
+    ]
+  },
+  {
+    id:12, grade:"lower", icon:"✏️", title:"Art Elements",
+    subject:"Art", type:"quiz", gradeLabel:"Gr 1–3",
+    desc:"Identify the basic elements of art",
+    questions:[
+      { q:"What is the outline of a shape called?", opts:["Line","Colour","Texture","Space"], ans:0 },
+      { q:"Which art element describes how something feels?", opts:["Texture","Colour","Line","Shape"], ans:0 },
+      { q:"A circle, square and triangle are examples of:", opts:["Shapes","Colours","Lines","Textures"], ans:0 },
+      { q:"What do we call the empty area around an object in art?", opts:["Negative space","Colour","Form","Pattern"], ans:0 },
+      { q:"Which element of art deals with light and dark?", opts:["Value/Tone","Line","Shape","Texture"], ans:0 },
+    ]
+  },
+
+  // ── Upper Primary 4–6 (5 games) ───────────────────
+  {
+    id:13, grade:"upper", icon:"🎼", title:"Music Theory",
+    subject:"Music", type:"quiz", gradeLabel:"Gr 4–6",
+    desc:"Learn music notation and theory concepts",
+    questions:[
+      { q:"How many lines are on a musical staff?", opts:["5","4","6","7"], ans:0 },
+      { q:"What does a treble clef indicate?", opts:["Higher pitched notes","Lower pitched notes","Rhythm only","Silence"], ans:0 },
+      { q:"A crotchet (quarter note) equals how many beats?", opts:["1 beat","2 beats","Half beat","4 beats"], ans:0 },
+      { q:"What is the time signature 4/4 also called?", opts:["Common time","Waltz time","Cut time","March time"], ans:0 },
+      { q:"A group of notes played together is called:", opts:["A chord","A rest","A clef","A bar"], ans:0 },
+    ]
+  },
+  {
+    id:14, grade:"upper", icon:"🖼️", title:"Art Movements",
+    subject:"Art", type:"match", gradeLabel:"Gr 4–6",
+    desc:"Match famous art styles to their characteristics",
+    pairs:[
+      {left:"Impressionism",  right:"Blurry brushstrokes of light"},
+      {left:"Cubism",         right:"Geometric broken shapes"},
+      {left:"Realism",        right:"True-to-life depiction"},
+      {left:"Abstract",       right:"No recognizable objects"},
+      {left:"Surrealism",     right:"Dream-like impossible scenes"},
+    ]
+  },
+  {
+    id:15, grade:"upper", icon:"⚽", title:"Team Sports Tactics",
+    subject:"Physical Education", type:"drag", gradeLabel:"Gr 4–6",
+    desc:"Classify these tactics by sport",
+    words:["Offside trap","Man marking","Spike","Serve","Screen","Free throw","Corner kick","Ace"],
+    zones:[
+      {label:"⚽ Football",   correct:["Offside trap","Man marking","Corner kick"]},
+      {label:"🏀 Basketball", correct:["Screen","Free throw","Man marking"]},
+      {label:"🏐 Volleyball", correct:["Spike","Serve","Ace"]},
+    ]
+  },
+  {
+    id:16, grade:"upper", icon:"🎭", title:"Theatre Production",
+    subject:"Drama", type:"quiz", gradeLabel:"Gr 4–6",
+    desc:"Learn about stagecraft and theatrical production",
+    questions:[
+      { q:"What is the term for speaking too quietly on stage?", opts:["Dropping","Projecting","Whispering","Mumbling"], ans:3 },
+      { q:"Stage 'blocking' refers to:", opts:["Planned actor movements","Costume design","Script writing","Lighting setup"], ans:0 },
+      { q:"What is a 'soliloquy'?", opts:["A character speaking thoughts aloud alone","A group song","A stage direction","A costume change"], ans:0 },
+      { q:"Downstage means the actor moves:", opts:["Towards the audience","Away from audience","To the left","To the right"], ans:0 },
+      { q:"What is a 'prop' in theatre?", opts:["An object used by actors","A type of light","A stage direction","A costume piece"], ans:0 },
+    ]
+  },
+  {
+    id:17, grade:"upper", icon:"🌍", title:"African Sports Heritage",
+    subject:"Kenyan Culture", type:"match", gradeLabel:"Gr 4–6",
+    desc:"Match Kenyan sports legends to their discipline",
+    pairs:[
+      {left:"Eliud Kipchoge",    right:"Marathon running"},
+      {left:"Vivian Cheruiyot",  right:"Long distance running"},
+      {left:"David Rudisha",     right:"800m running"},
+      {left:"Julius Yego",       right:"Javelin throw"},
+      {left:"Amos Biwott",       right:"Steeplechase"},
+    ]
+  },
+
+  // ── Junior Secondary 7–9 (5 games) ────────────────
+  {
+    id:18, grade:"junior", icon:"🎸", title:"Advanced Music",
+    subject:"Music", type:"quiz", gradeLabel:"Gr 7–9",
+    desc:"Explore advanced music concepts and composition",
+    questions:[
+      { q:"What is 'counterpoint' in music?", opts:["Two independent melodies together","A type of drum","A musical key","A tempo marking"], ans:0 },
+      { q:"Which musical form has an ABA structure?", opts:["Ternary form","Binary form","Rondo form","Through-composed"], ans:0 },
+      { q:"What does 'fortissimo' (ff) mean?", opts:["Very loud","Very soft","Medium loud","Getting louder"], ans:0 },
+      { q:"A pentatonic scale has how many notes?", opts:["5","7","8","12"], ans:0 },
+      { q:"What is syncopation?", opts:["Accenting the off-beat","Playing in unison","A time signature","A rest symbol"], ans:0 },
+    ]
+  },
+  {
+    id:19, grade:"junior", icon:"🖌️", title:"Design & Composition",
+    subject:"Art", type:"drag", gradeLabel:"Gr 7–9",
+    desc:"Sort design principles into the correct category",
+    words:["Balance","Contrast","Focal point","Repetition","Hierarchy","Unity","Proportion","Rhythm"],
+    zones:[
+      {label:"⚖️ Structure Principles",   correct:["Balance","Proportion","Hierarchy","Unity"]},
+      {label:"👁️ Visual Interest",        correct:["Contrast","Focal point","Repetition","Rhythm"]},
+    ]
+  },
+  {
+    id:20, grade:"junior", icon:"🏋️", title:"Sports Science",
+    subject:"Physical Education", type:"match", gradeLabel:"Gr 7–9",
+    desc:"Match sports science terms to their definitions",
+    pairs:[
+      {left:"Aerobic exercise",   right:"Uses oxygen for energy"},
+      {left:"Anaerobic exercise", right:"Short bursts without oxygen"},
+      {left:"Cardiovascular",     right:"Heart and blood vessel fitness"},
+      {left:"Flexibility",        right:"Range of motion in joints"},
+      {left:"Muscle hypertrophy", right:"Growth of muscle size"},
+    ]
+  },
+  {
+    id:21, grade:"junior", icon:"🎬", title:"Film & Media Arts",
+    subject:"Drama", type:"quiz", gradeLabel:"Gr 7–9",
+    desc:"Explore the world of film production and media",
+    questions:[
+      { q:"What is a 'close-up' shot in film?", opts:["Camera very near subject's face","Wide view of a scene","A bird's eye view","A moving camera shot"], ans:0 },
+      { q:"What does a film 'director' do?", opts:["Controls creative vision","Manages money","Operates camera","Writes script only"], ans:0 },
+      { q:"What is 'mise-en-scène'?", opts:["Visual arrangement of a film scene","A French actor","A music score","A type of camera"], ans:0 },
+      { q:"The 'golden ratio' in art refers to:", opts:["A pleasing mathematical proportion","A yellow colour","A painting style","A musical note"], ans:0 },
+      { q:"What is 'montage' in filmmaking?", opts:["Editing shots together for meaning","A type of camera lens","A lighting technique","A costume style"], ans:0 },
+    ]
+  },
+  {
+    id:22, grade:"junior", icon:"🌟", title:"Creative Industries Kenya",
+    subject:"Kenyan Culture", type:"match", gradeLabel:"Gr 7–9",
+    desc:"Match Kenyan creative industries to their products",
+    pairs:[
+      {left:"Benga music",         right:"Luo-origin guitar music"},
+      {left:"Kiondo weaving",      right:"Traditional Kikuyu basket"},
+      {left:"Makonde carving",     right:"Coastal wood sculpture"},
+      {left:"Batik fabric",        right:"Wax-resist cloth dyeing"},
+      {left:"Nairobi street art",  right:"Urban graffiti murals"},
+    ]
+  },
+];
+
+// ════════════════════════════════════
+// STATE
+// ════════════════════════════════════
+let currentGame   = null;
+let score         = 0;
+let questionIndex = 0;
+let selectedLeft  = null;
+let matchedPairs  = [];
+let wrongPairs    = [];
+let dragSelected  = null;
+let droppedItems  = {}; // zone -> [words]
+let activeGrade   = "all";
+
+// ════════════════════════════════════
+// SIDEBAR RENDERING
+// ════════════════════════════════════
+const gradeConfig = {
+  pp:     { label:"PP1–PP2",       badgeClass:"pp-badge",     iconClass:"pp-icon"     },
+  lower:  { label:"Lower (1–3)",   badgeClass:"lower-badge",  iconClass:"lower-icon"  },
+  upper:  { label:"Upper (4–6)",   badgeClass:"upper-badge",  iconClass:"upper-icon"  },
+  junior: { label:"Junior (7–9)",  badgeClass:"junior-badge", iconClass:"junior-icon" },
+};
+
+const typeEmoji = { quiz:"❓", match:"🔗", drag:"🖱️" };
+
+function renderList() {
+  const list = document.getElementById('gameList');
+  list.innerHTML = '';
+  const groups = ['pp','lower','upper','junior'];
+
+  groups.forEach(g => {
+    const filtered = games.filter(gm => gm.grade === g && (activeGrade === 'all' || activeGrade === g));
+    if (!filtered.length) return;
+    const cfg = gradeConfig[g];
+    const group = document.createElement('div');
+    group.className = 'grade-group';
+    group.innerHTML = `<div class="grade-label">${cfg.label}</div>`;
+    filtered.forEach(gm => {
+      const item = document.createElement('div');
+      item.className = 'game-item' + (currentGame && currentGame.id === gm.id ? ' active' : '');
+      item.id = `item-${gm.id}`;
+      item.innerHTML = `
+        <div class="game-icon ${cfg.iconClass}">${gm.icon}</div>
+        <div class="game-info">
+          <div class="game-name">${gm.title}</div>
+          <div class="game-type">${gm.subject} · ${typeEmoji[gm.type]} ${gm.type.charAt(0).toUpperCase()+gm.type.slice(1)}</div>
+        </div>
+        <div class="game-badge ${cfg.badgeClass}">${g.toUpperCase()}</div>`;
+      item.onclick = () => loadGame(gm);
+      group.appendChild(item);
+    });
+    list.appendChild(group);
+  });
+}
+
+function filterGrade(grade, btn) {
+  activeGrade = grade;
+  document.querySelectorAll('.gtab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+// ════════════════════════════════════
+// LOAD GAME
+// ════════════════════════════════════
+function loadGame(gm) {
+  currentGame   = gm;
+  score         = 0;
+  questionIndex = 0;
+  selectedLeft  = null;
+  matchedPairs  = [];
+  wrongPairs    = [];
+  dragSelected  = null;
+  droppedItems  = {};
+  renderList();
+
+  if (gm.type === 'quiz')  renderQuiz();
+  if (gm.type === 'match') renderMatch();
+  if (gm.type === 'drag')  renderDrag();
+}
+
+function gameShell(gm) {
+  const cfg = gradeConfig[gm.grade];
+  return `
+    <div class="game-card">
+      <div class="game-header">
+        <div class="game-header-icon ${cfg.iconClass}">${gm.icon}</div>
+        <div class="game-header-info">
+          <h2>${gm.title}</h2>
+          <p>${gm.desc}</p>
+          <div class="game-meta">
+            <span class="meta-tag">${gm.subject}</span>
+            <span class="meta-tag game-badge ${cfg.badgeClass}">${gm.gradeLabel}</span>
+            <span class="meta-tag">${typeEmoji[gm.type]} ${gm.type.charAt(0).toUpperCase()+gm.type.slice(1)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="score-bar">
+        <span>Score</span>
+        <span class="score-val" id="scoreDisplay">0</span>
+        <span id="progressLabel">Question 1 of ${gm.type==='quiz' ? gm.questions.length : gm.type==='match' ? gm.pairs.length : gm.words.length}</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+      <div id="gameBody"></div>
+    </div>`;
+}
+
+// ════════════════════════════════════
+// TEMPLATE 1: QUIZ
+// ════════════════════════════════════
+function renderQuiz() {
+  const area = document.getElementById('gameArea');
+  area.innerHTML = gameShell(currentGame);
+  showQuestion();
+}
+
+function showQuestion() {
+  const gm = currentGame;
+  if (questionIndex >= gm.questions.length) { showResults(); return; }
+  const q   = gm.questions[questionIndex];
+  const pct = (questionIndex / gm.questions.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('scoreDisplay').innerText  = score;
+  document.getElementById('progressLabel').innerText = `Question ${questionIndex+1} of ${gm.questions.length}`;
+
+  const body = document.getElementById('gameBody');
+  body.innerHTML = `
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((o,i) => `<button class="quiz-opt" onclick="answerQuiz(${i},${q.ans},this)">${o}</button>`).join('')}
+    </div>
+    <div id="quizFeedback"></div>`;
+}
+
+function answerQuiz(chosen, correct, btn) {
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(b => b.disabled = true);
+  const fb = document.getElementById('quizFeedback');
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    opts[correct].classList.add('correct');
+    score++;
+    fb.innerHTML = `<div class="feedback correct-fb">✅ Correct! Well done!</div>`;
+  } else {
+    btn.classList.add('wrong');
+    opts[correct].classList.add('correct');
+    fb.innerHTML = `<div class="feedback wrong-fb">❌ Not quite. The answer is: <strong>${currentGame.questions[questionIndex].opts[correct]}</strong></div>`;
+  }
+  document.getElementById('scoreDisplay').innerText = score;
+  setTimeout(() => { questionIndex++; showQuestion(); }, 1500);
+}
+
+// ════════════════════════════════════
+// TEMPLATE 2: MATCH PAIRS
+// ════════════════════════════════════
+function renderMatch() {
+  const area = document.getElementById('gameArea');
+  area.innerHTML = gameShell(currentGame);
+  matchedPairs = []; wrongPairs = []; selectedLeft = null;
+  document.getElementById('progressLabel').innerText = `Match all ${currentGame.pairs.length} pairs`;
+  showMatchBoard();
+}
+
+function showMatchBoard() {
+  const gm = currentGame;
+  const body = document.getElementById('gameBody');
+  const shuffledRight = [...gm.pairs.map(p=>p.right)].sort(() => Math.random()-0.5);
+
+  body.innerHTML = `
+    <div class="match-grid">
+      <div>
+        <div class="match-col-label">Column A</div>
+        <div class="match-items" id="leftItems">
+          ${gm.pairs.map((p,i) => `<div class="match-item ${matchedPairs.includes(i)?'matched':''}" id="left-${i}" onclick="selectLeft(${i})">${p.left}</div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="match-col-label">Column B</div>
+        <div class="match-items" id="rightItems">
+          ${shuffledRight.map((r,i) => {
+            const origIdx = gm.pairs.findIndex(p=>p.right===r);
+            const isMatched = matchedPairs.includes(origIdx);
+            return `<div class="match-item ${isMatched?'matched':''}" id="right-${i}" data-value="${r}" onclick="selectRight('${r}',this)">${r}</div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    <div id="matchFeedback"></div>`;
+}
+
+function selectLeft(idx) {
+  if (matchedPairs.includes(idx)) return;
+  selectedLeft = idx;
+  document.querySelectorAll('#leftItems .match-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById(`left-${idx}`).classList.add('selected');
+}
+
+function selectRight(value, el) {
+  if (selectedLeft === null) {
+    document.getElementById('matchFeedback').innerHTML = `<div class="feedback wrong-fb">👈 First click an item from Column A!</div>`;
+    return;
+  }
+  const correct = currentGame.pairs[selectedLeft].right;
+  if (value === correct) {
+    matchedPairs.push(selectedLeft);
+    score++;
+    document.getElementById('scoreDisplay').innerText = score;
+    document.getElementById('progressBar').style.width = (matchedPairs.length / currentGame.pairs.length * 100) + '%';
+    document.getElementById('matchFeedback').innerHTML = `<div class="feedback correct-fb">✅ Correct match!</div>`;
+    selectedLeft = null;
+    setTimeout(() => {
+      if (matchedPairs.length === currentGame.pairs.length) showResults();
+      else showMatchBoard();
+    }, 800);
+  } else {
+    document.getElementById(`left-${selectedLeft}`).classList.add('wrong-match');
+    el.classList.add('wrong-match');
+    document.getElementById('matchFeedback').innerHTML = `<div class="feedback wrong-fb">❌ Not a match. Try again!</div>`;
+    setTimeout(() => {
+      document.getElementById(`left-${selectedLeft}`).classList.remove('wrong-match','selected');
+      el.classList.remove('wrong-match');
+      selectedLeft = null;
+    }, 900);
+  }
+}
+
+// ════════════════════════════════════
+// TEMPLATE 3: DRAG & DROP (click-based)
+// ════════════════════════════════════
+function renderDrag() {
+  const area = document.getElementById('gameArea');
+  area.innerHTML = gameShell(currentGame);
+  droppedItems = {};
+  currentGame.zones.forEach(z => droppedItems[z.label] = []);
+  document.getElementById('progressLabel').innerText = `Sort all ${currentGame.words.length} items`;
+  showDragBoard();
+}
+
+function showDragBoard() {
+  const gm   = currentGame;
+  const used  = Object.values(droppedItems).flat();
+  const body  = document.getElementById('gameBody');
+
+  body.innerHTML = `
+    <p class="drag-instruction">Click a word to select it (highlighted), then click a category box to place it. Click a placed word to return it.</p>
+    <div class="drag-words" id="wordBank">
+      ${gm.words.map(w => `
+        <div class="drag-word ${used.includes(w)?'used':''} ${dragSelected===w?'selected':''}"
+             id="word-${w.replace(/\s/g,'_')}" onclick="selectWord('${w}')">${w}</div>
+      `).join('')}
+    </div>
+    <div class="drag-categories">
+      ${gm.zones.map(z => `
+        <div class="drag-zone" id="zone-${z.label.replace(/[^a-z0-9]/gi,'_')}" onclick="dropWord('${z.label}')">
+          <div class="drag-zone-label">${z.label}</div>
+          <div class="drag-zone-items">
+            ${(droppedItems[z.label]||[]).map(w=>`<div class="dropped-word" onclick="returnWord(event,'${w}','${z.label}')">${w} ✕</div>`).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div id="dragFeedback"></div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn btn-primary" onclick="checkDrag()">✅ Check Answers</button>
+      <button class="btn btn-secondary" onclick="renderDrag()">🔄 Reset</button>
+    </div>`;
+}
+
+function selectWord(w) {
+  const used = Object.values(droppedItems).flat();
+  if (used.includes(w)) return;
+  dragSelected = (dragSelected === w) ? null : w;
+  showDragBoard();
+}
+
+function dropWord(zoneLabel) {
+  if (!dragSelected) {
+    document.getElementById('dragFeedback').innerHTML = `<div class="feedback wrong-fb">👆 Select a word first!</div>`;
+    return;
+  }
+  const used = Object.values(droppedItems).flat();
+  if (used.includes(dragSelected)) return;
+  droppedItems[zoneLabel].push(dragSelected);
+  dragSelected = null;
+  showDragBoard();
+}
+
+function returnWord(e, word, zoneLabel) {
+  e.stopPropagation();
+  droppedItems[zoneLabel] = droppedItems[zoneLabel].filter(w => w !== word);
+  showDragBoard();
+}
+
+function checkDrag() {
+  const gm    = currentGame;
+  const total = gm.words.length;
+  const used  = Object.values(droppedItems).flat();
+  if (used.length < total) {
+    document.getElementById('dragFeedback').innerHTML = `<div class="feedback wrong-fb">⚠️ Please sort all ${total} words first!</div>`;
+    return;
+  }
+  let correct = 0;
+  gm.zones.forEach(z => {
+    z.correct.forEach(w => { if ((droppedItems[z.label]||[]).includes(w)) correct++; });
+  });
+  score = correct;
+  document.getElementById('scoreDisplay').innerText = score;
+  document.getElementById('progressBar').style.width = '100%';
+  setTimeout(showResults, 800);
+}
+
+// ════════════════════════════════════
+// RESULTS
+// ════════════════════════════════════
+function showResults() {
+  const gm    = currentGame;
+  const total = gm.type==='quiz' ? gm.questions.length : gm.type==='match' ? gm.pairs.length : gm.words.length;
+  const pct   = Math.round((score/total)*100);
+  const trophy = pct>=80 ? '🏆' : pct>=50 ? '🥈' : '🎯';
+  const msg    = pct>=80 ? 'Excellent work!' : pct>=50 ? 'Good effort!' : 'Keep practising!';
+
+  document.getElementById('gameArea').innerHTML = `
+    <div class="game-card">
+      <div class="results-screen">
+        <div class="trophy">${trophy}</div>
+        <h2>${msg}</h2>
+        <div class="final-score">${score}/${total}</div>
+        <p style="opacity:0.6;margin:12px 0 24px;">${pct}% correct · ${gm.title}</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="loadGame(currentGame)">🔄 Play Again</button>
+          <button class="btn btn-secondary" onclick="backToList()">📋 Game List</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function backToList() {
+  currentGame = null;
+  renderList();
+  document.getElementById('gameArea').innerHTML = `
+    <div class="welcome-screen">
+      <div class="big-icon">🎨</div>
+      <h2>Creative Arts & Sports</h2>
+      <p>Pick a game from the left panel to start playing.</p>
+    </div>`;
+}
+
+// ── INIT ──
+renderList();
+</script>
+</body>
+</html>

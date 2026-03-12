@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Skills Education</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:  #11998e;
+  --secondary:#38ef7d;
+  --accent:   #f7971e;
+  --danger:   #ff4757;
+  --dark:     #0f2027;
+  --card:     rgba(255,255,255,0.06);
+  --radius:   16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  min-height: 100vh; color: white; overflow-x: hidden;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: rgba(0,0,0,0.3); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 14px 26px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-title { font-family: 'Baloo 2', cursive; font-size: 1.4rem; color: var(--secondary); }
+.topbar-sub   { font-size: 0.78rem; opacity: 0.55; margin-top: 1px; }
+.topbar-badge {
+  background: rgba(56,239,125,0.15); border: 1px solid rgba(56,239,125,0.3);
+  color: var(--secondary); padding: 5px 14px; border-radius: 20px;
+  font-size: 0.78rem; font-weight: 700;
+}
+
+/* ── GRADE TABS ── */
+.grade-bar { display: flex; gap: 8px; padding: 16px 24px 0; flex-wrap: wrap; }
+.gtab {
+  padding: 7px 18px; border-radius: 30px; border: 2px solid rgba(255,255,255,0.15);
+  background: transparent; color: white;
+  font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 0.8rem;
+  cursor: pointer; transition: all 0.2s;
+}
+.gtab:hover { border-color: var(--secondary); color: var(--secondary); }
+.gtab.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+/* ── LAYOUT ── */
+.layout {
+  display: grid; grid-template-columns: 290px 1fr;
+  height: calc(100vh - 118px);
+}
+
+/* ── SIDEBAR ── */
+.game-list {
+  border-right: 1px solid rgba(255,255,255,0.07);
+  overflow-y: auto; padding: 14px;
+}
+.game-list::-webkit-scrollbar { width: 4px; }
+.game-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+
+.grade-group { margin-bottom: 18px; }
+.grade-label {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; opacity: 0.45; padding: 4px 8px 10px;
+}
+.game-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 13px; border-radius: 12px; cursor: pointer;
+  transition: all 0.18s; border: 1px solid transparent; margin-bottom: 4px;
+}
+.game-item:hover  { background: rgba(255,255,255,0.06); }
+.game-item.active { background: rgba(17,153,142,0.18); border-color: rgba(17,153,142,0.4); }
+.game-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; flex-shrink: 0;
+}
+.game-info { flex: 1; min-width: 0; }
+.game-name { font-size: 0.82rem; font-weight: 700; line-height: 1.3; }
+.game-type { font-size: 0.7rem; opacity: 0.45; margin-top: 2px; }
+.game-badge {
+  font-size: 0.62rem; font-weight: 800; padding: 2px 7px;
+  border-radius: 8px; flex-shrink: 0; white-space: nowrap;
+}
+
+/* ── GAME AREA ── */
+.game-area {
+  overflow-y: auto; padding: 28px;
+  display: flex; flex-direction: column; align-items: center;
+}
+
+.welcome-screen {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%; text-align: center; gap: 14px;
+}
+.welcome-screen .big-icon { font-size: 5rem; }
+.welcome-screen h2 { font-family: 'Baloo 2', cursive; font-size: 2.2rem; color: var(--secondary); }
+.welcome-screen p  { opacity: 0.55; max-width: 380px; line-height: 1.7; font-size: 0.95rem; }
+
+/* ── GAME CARD ── */
+.game-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 22px; padding: 28px; width: 100%; max-width: 700px;
+  animation: fadeUp 0.3s ease;
+}
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+.game-header { display: flex; gap: 16px; margin-bottom: 22px; align-items: flex-start; }
+.game-header-icon {
+  width: 54px; height: 54px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.7rem; flex-shrink: 0;
+}
+.game-header-info h2 { font-family: 'Baloo 2', cursive; font-size: 1.35rem; }
+.game-header-info p  { font-size: 0.8rem; opacity: 0.5; margin-top: 3px; }
+.game-meta { display: flex; gap: 7px; margin-top: 8px; flex-wrap: wrap; }
+.meta-tag  {
+  font-size: 0.68rem; font-weight: 700; padding: 3px 10px;
+  border-radius: 20px; background: rgba(255,255,255,0.09);
+}
+
+.score-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(0,0,0,0.2); border-radius: 12px; padding: 11px 18px;
+  margin-bottom: 20px; font-size: 0.83rem;
+}
+.score-val { font-family: 'Baloo 2', cursive; font-size: 1.5rem; color: var(--secondary); }
+
+.progress-wrap { width:100%; background:rgba(255,255,255,0.1); border-radius:10px; height:5px; margin-bottom:20px; }
+.progress-bar  { height:5px; border-radius:10px; background:linear-gradient(90deg,var(--primary),var(--secondary)); transition:width 0.4s ease; }
+
+/* ══ QUIZ ══ */
+.quiz-question {
+  font-size: 1.05rem; font-weight: 600; line-height: 1.6;
+  margin-bottom: 20px; padding: 16px 18px;
+  background: rgba(0,0,0,0.2); border-radius: 14px;
+  border-left: 4px solid var(--secondary);
+}
+.quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 18px; }
+.quiz-opt {
+  padding: 13px 15px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04); color: white;
+  font-family: 'Poppins', sans-serif; font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; text-align: left;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--secondary); background: rgba(56,239,125,0.08); }
+.quiz-opt.correct { border-color: var(--secondary); background: rgba(56,239,125,0.15); }
+.quiz-opt.wrong   { border-color: var(--danger);    background: rgba(255,71,87,0.15); }
+.quiz-opt:disabled { cursor: default; }
+
+/* ══ MATCH ══ */
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 18px; }
+.match-col-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: 0.45; margin-bottom: 10px; }
+.match-items { display: flex; flex-direction: column; gap: 9px; }
+.match-item {
+  padding: 12px 15px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04); cursor: pointer;
+  font-weight: 600; font-size: 0.86rem; transition: all 0.2s; text-align: center;
+}
+.match-item:hover:not(.matched):not(.wrong-match) { border-color: var(--primary); background: rgba(17,153,142,0.1); }
+.match-item.selected    { border-color: var(--secondary); background: rgba(56,239,125,0.1); }
+.match-item.matched     { border-color: var(--primary); background: rgba(17,153,142,0.15); cursor: default; opacity: 0.65; }
+.match-item.wrong-match { border-color: var(--danger);  background: rgba(255,71,87,0.12); }
+
+/* ══ DRAG ══ */
+.drag-instruction { font-size: 0.82rem; opacity: 0.55; margin-bottom: 14px; text-align: center; }
+.drag-words { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; margin-bottom: 24px; min-height: 46px; }
+.drag-word {
+  padding: 9px 16px; border-radius: 30px; border: 2px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.07); cursor: pointer; font-weight: 700; font-size: 0.85rem;
+  transition: all 0.2s; user-select: none;
+}
+.drag-word:hover:not(.used) { border-color: var(--accent); transform: translateY(-2px); }
+.drag-word.selected { border-color: var(--secondary); background: rgba(56,239,125,0.12); }
+.drag-word.used     { opacity: 0.22; pointer-events: none; }
+
+.drag-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px,1fr)); gap: 13px; margin-bottom: 18px; }
+.drag-zone {
+  min-height: 95px; border-radius: 14px; border: 2px dashed rgba(255,255,255,0.18);
+  padding: 12px; transition: all 0.2s;
+}
+.drag-zone.over { border-color: var(--secondary); background: rgba(56,239,125,0.07); }
+.drag-zone-label { font-size: 0.75rem; font-weight: 700; opacity: 0.55; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.drag-zone-items { display: flex; flex-wrap: wrap; gap: 5px; min-height: 36px; }
+.dropped-word {
+  padding: 5px 11px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;
+  background: rgba(255,255,255,0.11); cursor: pointer;
+}
+.dropped-word:hover { background: rgba(255,71,87,0.2); }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 11px 26px; border-radius: 30px; border: none;
+  font-family: 'Poppins', sans-serif; font-size: 0.9rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-primary   { background: linear-gradient(90deg,var(--primary),var(--secondary)); color: #0f2027; }
+.btn-primary:hover { opacity: 0.9; transform: translateY(-2px); }
+.btn-secondary { background: rgba(255,255,255,0.09); color: white; border: 1px solid rgba(255,255,255,0.18); }
+.btn-secondary:hover { background: rgba(255,255,255,0.14); }
+.btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ── FEEDBACK ── */
+.feedback {
+  padding: 13px 18px; border-radius: 12px; margin: 14px 0;
+  font-weight: 700; text-align: center; font-size: 0.9rem;
+  animation: pop 0.3s ease;
+}
+@keyframes pop { from { transform:scale(0.92); opacity:0; } to { transform:scale(1); opacity:1; } }
+.correct-fb { background: rgba(56,239,125,0.15); border: 1px solid var(--secondary); color: var(--secondary); }
+.wrong-fb   { background: rgba(255,71,87,0.15);  border: 1px solid var(--danger);    color: #ff8090; }
+
+/* ── GRADE BADGE COLORS ── */
+.pp-badge     { background:rgba(155,89,182,0.25); color:#c39bd3; }
+.lower-badge  { background:rgba(17,153,142,0.3);  color:#7fe8df; }
+.upper-badge  { background:rgba(247,151,30,0.25); color:#fac77d; }
+.junior-badge { background:rgba(41,128,185,0.25); color:#85c1e9; }
+.pp-icon      { background:rgba(155,89,182,0.2); }
+.lower-icon   { background:rgba(17,153,142,0.2); }
+.upper-icon   { background:rgba(247,151,30,0.2); }
+.junior-icon  { background:rgba(41,128,185,0.2); }
+
+/* ── RESULTS ── */
+.results-screen { text-align:center; padding:28px; }
+.results-screen .trophy { font-size:4.5rem; }
+.results-screen h2 { font-family:'Baloo 2',cursive; font-size:2rem; color:var(--secondary); margin:12px 0; }
+.results-screen .final-score { font-size:3.2rem; font-family:'Baloo 2',cursive; color:var(--accent); }
+
+@media(max-width:680px){
+  .layout { grid-template-columns:1fr; }
+  .game-list { display:none; }
+  .quiz-options { grid-template-columns:1fr; }
+  .match-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">🌱 Life Skills Education</div>
+    <div class="topbar-sub">16 Interactive Games · PP1 – Grade 9</div>
+  </div>
+  <div class="topbar-badge">CBC Kenya</div>
+</div>
+
+<div class="grade-bar">
+  <button class="gtab active" data-grade="all"    onclick="filterGrade('all',this)">All Grades</button>
+  <button class="gtab"        data-grade="pp"     onclick="filterGrade('pp',this)">PP1–PP2</button>
+  <button class="gtab"        data-grade="lower"  onclick="filterGrade('lower',this)">Lower (1–3)</button>
+  <button class="gtab"        data-grade="upper"  onclick="filterGrade('upper',this)">Upper (4–6)</button>
+  <button class="gtab"        data-grade="junior" onclick="filterGrade('junior',this)">Junior (7–9)</button>
+</div>
+
+<div class="layout">
+  <div class="game-list" id="gameList"></div>
+  <div class="game-area" id="gameArea">
+    <div class="welcome-screen">
+      <div class="big-icon">🌱</div>
+      <h2>Life Skills Education</h2>
+      <p>Choose a game from the panel to explore character development, values, decision-making and social responsibility.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// GAME DATA — 16 Life Skills games
+// ══════════════════════════════════════════
+const games = [
+
+  // ── PP1–PP2 (4 games) ────────────────────────────
+  {
+    id:1, grade:"pp", icon:"🤝", title:"Sharing is Caring",
+    subject:"Social Responsibility", type:"quiz", gradeLabel:"PP1–PP2",
+    desc:"Learn why sharing and kindness matter",
+    questions:[
+      { q:"Your friend forgot their lunch. What should you do?", opts:["Share your food","Ignore them","Laugh at them","Run away"], ans:0 },
+      { q:"Which of these is a kind action?", opts:["Helping someone up when they fall","Pushing others","Taking toys away","Shouting at friends"], ans:0 },
+      { q:"When someone is sad, you should:", opts:["Comfort and listen to them","Tease them","Walk away","Make fun"], ans:0 },
+      { q:"Sharing means:", opts:["Letting others use your things too","Keeping everything for yourself","Breaking things","Hiding your stuff"], ans:0 },
+      { q:"A good friend always:", opts:["Tells the truth and is kind","Lies and cheats","Ignores you","Takes your belongings"], ans:0 },
+    ]
+  },
+  {
+    id:2, grade:"pp", icon:"🧼", title:"Clean & Healthy Me",
+    subject:"Personal Growth", type:"match", gradeLabel:"PP1–PP2",
+    desc:"Match hygiene habits to the right time to do them",
+    pairs:[
+      { left:"🦷 Brush teeth",     right:"Morning & night" },
+      { left:"🤲 Wash hands",      right:"Before eating" },
+      { left:"🛁 Take a bath",     right:"Every day" },
+      { left:"👟 Wear clean clothes", right:"Every morning" },
+      { left:"🤧 Cover mouth",     right:"When sneezing" },
+    ]
+  },
+  {
+    id:3, grade:"pp", icon:"😊", title:"My Feelings",
+    subject:"Character Development", type:"match", gradeLabel:"PP1–PP2",
+    desc:"Match the situation to the feeling it causes",
+    pairs:[
+      { left:"Getting a gift 🎁",       right:"Happy" },
+      { left:"Losing a toy 😢",         right:"Sad" },
+      { left:"Loud thunder ⛈️",         right:"Scared" },
+      { left:"Someone takes your turn", right:"Angry" },
+      { left:"Waiting for surprise 🎉", right:"Excited" },
+    ]
+  },
+  {
+    id:4, grade:"pp", icon:"🏠", title:"Family & Community",
+    subject:"Social Responsibility", type:"quiz", gradeLabel:"PP1–PP2",
+    desc:"Learn about family roles and community helpers",
+    questions:[
+      { q:"Who helps keep our community safe?", opts:["Police officer","Farmer","Chef","Singer"], ans:0 },
+      { q:"What does a doctor do?", opts:["Helps sick people get better","Builds houses","Drives buses","Teaches children"], ans:0 },
+      { q:"Your role in your family is to:", opts:["Be respectful and help at home","Do nothing","Make noise","Ignore family"], ans:0 },
+      { q:"A community is:", opts:["People living and working together","A type of food","A school subject","A game"], ans:0 },
+      { q:"How can YOU help your community?", opts:["Keep it clean and be kind","Make it dirty","Argue with neighbours","None of these"], ans:0 },
+    ]
+  },
+
+  // ── Lower Primary 1–3 (4 games) ──────────────────
+  {
+    id:5, grade:"lower", icon:"⚖️", title:"Making Good Choices",
+    subject:"Decision Making", type:"quiz", gradeLabel:"Gr 1–3",
+    desc:"Practice making the right decisions in tricky situations",
+    questions:[
+      { q:"A stranger offers you sweets and asks you to come with them. You should:", opts:["Refuse and tell a trusted adult","Accept and follow them","Keep it secret","Give them your address"], ans:0 },
+      { q:"You find money on the floor at school. You should:", opts:["Hand it in to the teacher","Keep it for yourself","Hide it","Throw it away"], ans:0 },
+      { q:"Your friend dares you to do something dangerous. You should:", opts:["Say no firmly","Do it to impress them","Ignore the danger","Do it secretly"], ans:0 },
+      { q:"The best way to solve an argument with a friend is:", opts:["Talk calmly and listen to each other","Shout louder","Walk away forever","Fight"], ans:0 },
+      { q:"When you make a mistake you should:", opts:["Own up, apologise and learn from it","Blame someone else","Pretend it didn't happen","Lie about it"], ans:0 },
+    ]
+  },
+  {
+    id:6, grade:"lower", icon:"🌿", title:"Values in Action",
+    subject:"Values & Ethics", type:"drag", gradeLabel:"Gr 1–3",
+    desc:"Sort these actions into good values and bad values",
+    words:["Helping a friend","Stealing","Telling the truth","Bullying","Being respectful","Cheating","Showing kindness","Lying"],
+    zones:[
+      { label:"✅ Good Values",  correct:["Helping a friend","Telling the truth","Being respectful","Showing kindness"] },
+      { label:"❌ Bad Values",   correct:["Stealing","Bullying","Cheating","Lying"] },
+    ]
+  },
+  {
+    id:7, grade:"lower", icon:"💪", title:"Confidence Builder",
+    subject:"Personal Growth", type:"quiz", gradeLabel:"Gr 1–3",
+    desc:"Build self-confidence and a positive mindset",
+    questions:[
+      { q:"What does self-confidence mean?", opts:["Believing in yourself","Showing off","Being rude","Ignoring others"], ans:0 },
+      { q:"When you fail at something you should:", opts:["Try again and learn from it","Give up forever","Cry and do nothing","Blame others"], ans:0 },
+      { q:"A growth mindset means:", opts:["Believing you can improve with effort","Thinking you can never change","Avoiding challenges","Giving up easily"], ans:0 },
+      { q:"Which phrase shows positive self-talk?", opts:['"I can do this if I try!"','"I\'m terrible at everything"','"I give up"','"It\'s too hard for me"'], ans:0 },
+      { q:"Setting a goal means:", opts:["Deciding what you want to achieve","Daydreaming all day","Wishing without acting","Copying others"], ans:0 },
+    ]
+  },
+  {
+    id:8, grade:"lower", icon:"🌍", title:"Caring for Our World",
+    subject:"Social Responsibility", type:"match", gradeLabel:"Gr 1–3",
+    desc:"Match each environmental problem to its solution",
+    pairs:[
+      { left:"Plastic in the ocean 🌊",  right:"Use reusable bags" },
+      { left:"Air pollution 🏭",          right:"Plant more trees" },
+      { left:"Water shortage 💧",         right:"Fix leaking taps" },
+      { left:"Litter in streets 🗑️",      right:"Use dustbins" },
+      { left:"Deforestation 🌳",          right:"Stop cutting trees" },
+    ]
+  },
+
+  // ── Upper Primary 4–6 (4 games) ──────────────────
+  {
+    id:9, grade:"upper", icon:"🧠", title:"Critical Thinking",
+    subject:"Decision Making", type:"quiz", gradeLabel:"Gr 4–6",
+    desc:"Develop critical thinking and problem-solving skills",
+    questions:[
+      { q:"Critical thinking means:", opts:["Analysing information before deciding","Thinking fast without care","Copying others' ideas","Avoiding problems"], ans:0 },
+      { q:"Peer pressure is when:", opts:["Friends push you to do things you may not want","You push yourself to improve","You choose freely","You ignore others"], ans:0 },
+      { q:"The best first step when facing a problem is:", opts:["Clearly identify and understand the problem","Panic immediately","Ignore it","Blame others"], ans:0 },
+      { q:"What is a consequence?", opts:["The result of an action","A type of question","A decision tool","A classroom rule"], ans:0 },
+      { q:"To avoid peer pressure, you should:", opts:["Be assertive and know your values","Always agree with friends","Follow the crowd","Avoid having opinions"], ans:0 },
+    ]
+  },
+  {
+    id:10, grade:"upper", icon:"🤲", title:"Empathy in Practice",
+    subject:"Values & Ethics", type:"drag", gradeLabel:"Gr 4–6",
+    desc:"Sort these scenarios by the life skill they demonstrate",
+    words:["Listening without interrupting","Helping a newcomer feel welcome","Saying sorry genuinely","Standing up for someone bullied","Sharing credit for group work","Donating to those in need","Controlling anger calmly","Celebrating others' success"],
+    zones:[
+      { label:"💛 Empathy",       correct:["Listening without interrupting","Helping a newcomer feel welcome","Celebrating others' success"] },
+      { label:"🌟 Leadership",    correct:["Standing up for someone bullied","Sharing credit for group work","Controlling anger calmly"] },
+      { label:"🤝 Responsibility",correct:["Saying sorry genuinely","Donating to those in need"] },
+    ]
+  },
+  {
+    id:11, grade:"upper", icon:"🗣️", title:"Communication Skills",
+    subject:"Personal Growth", type:"match", gradeLabel:"Gr 4–6",
+    desc:"Match communication types to their correct descriptions",
+    pairs:[
+      { left:"Verbal communication",     right:"Speaking words aloud" },
+      { left:"Non-verbal communication", right:"Body language & gestures" },
+      { left:"Active listening",         right:"Fully focused on speaker" },
+      { left:"Assertive communication",  right:"Honest yet respectful" },
+      { left:"Passive communication",    right:"Avoiding expressing yourself" },
+    ]
+  },
+  {
+    id:12, grade:"upper", icon:"🛡️", title:"Safety & Risk",
+    subject:"Decision Making", type:"quiz", gradeLabel:"Gr 4–6",
+    desc:"Learn how to identify risks and stay safe",
+    questions:[
+      { q:"Online safety means:", opts:["Protecting personal info online","Sharing passwords with friends","Accepting all friend requests","Posting your home address"], ans:0 },
+      { q:"If someone online makes you uncomfortable, you should:", opts:["Tell a trusted adult immediately","Keep it to yourself","Continue chatting","Share more info"], ans:0 },
+      { q:"A risk is:", opts:["A possible danger or harm","Always something to ignore","A game to play","Always someone else's problem"], ans:0 },
+      { q:"Which is a risky online behaviour?", opts:["Meeting strangers you met online","Using a strong password","Logging out of accounts","Telling parents your online friends"], ans:0 },
+      { q:"Cyberbullying is:", opts:["Bullying using digital devices","A computer game","A type of coding","A social network"], ans:0 },
+    ]
+  },
+
+  // ── Junior Secondary 7–9 (4 games) ───────────────
+  {
+    id:13, grade:"junior", icon:"🧭", title:"Leadership & Integrity",
+    subject:"Character Development", type:"quiz", gradeLabel:"Gr 7–9",
+    desc:"Explore leadership styles and the importance of integrity",
+    questions:[
+      { q:"Integrity means:", opts:["Doing the right thing even when no one is watching","Only behaving well when observed","Following orders blindly","Putting yourself first always"], ans:0 },
+      { q:"A democratic leader:", opts:["Includes the team in decision-making","Makes all decisions alone","Ignores team input","Relies on fear to lead"], ans:0 },
+      { q:"What is accountability?", opts:["Taking responsibility for your actions","Blaming others","Making excuses","Hiding mistakes"], ans:0 },
+      { q:"Transformational leadership focuses on:", opts:["Inspiring others to grow and change","Maintaining strict rules only","Rewarding with money only","Avoiding challenges"], ans:0 },
+      { q:"Which behaviour destroys team trust?", opts:["Gossiping about team members","Open communication","Sharing feedback","Celebrating wins together"], ans:0 },
+    ]
+  },
+  {
+    id:14, grade:"junior", icon:"💼", title:"Career & Future Me",
+    subject:"Personal Growth", type:"match", gradeLabel:"Gr 7–9",
+    desc:"Match career fields to the skills they require",
+    pairs:[
+      { left:"Medicine & Health",      right:"Empathy & science knowledge" },
+      { left:"Engineering & Tech",     right:"Maths & problem solving" },
+      { left:"Law & Justice",          right:"Argumentation & ethics" },
+      { left:"Arts & Creative media",  right:"Creativity & expression" },
+      { left:"Business & Finance",     right:"Analytical & leadership skills" },
+    ]
+  },
+  {
+    id:15, grade:"junior", icon:"🌐", title:"Global Citizenship",
+    subject:"Social Responsibility", type:"drag", gradeLabel:"Gr 7–9",
+    desc:"Sort global issues by the type of action needed",
+    words:["Climate change","Voting responsibly","Gender equality","Recycling waste","Respecting human rights","Community service","Reducing carbon footprint","Peaceful conflict resolution"],
+    zones:[
+      { label:"🌍 Environmental", correct:["Climate change","Recycling waste","Reducing carbon footprint"] },
+      { label:"⚖️ Social Justice", correct:["Gender equality","Respecting human rights","Peaceful conflict resolution"] },
+      { label:"🏛️ Civic Duty",    correct:["Voting responsibly","Community service"] },
+    ]
+  },
+  {
+    id:16, grade:"junior", icon:"🧩", title:"Conflict Resolution",
+    subject:"Decision Making", type:"quiz", gradeLabel:"Gr 7–9",
+    desc:"Learn strategies to resolve conflict peacefully",
+    questions:[
+      { q:"The first step in resolving conflict is:", opts:["Calm down before responding","Shout your point louder","Walk out immediately","Involve everyone in the school"], ans:0 },
+      { q:"Mediation involves:", opts:["A neutral third party helping resolve a dispute","Two people fighting","A judge making a final ruling","Ignoring the problem"], ans:0 },
+      { q:"Win-win conflict resolution means:", opts:["Both parties find a satisfying solution","One side wins completely","The stronger person wins","Nobody benefits"], ans:0 },
+      { q:"Which is NOT a good conflict resolution strategy?", opts:["Name-calling and insults","Active listening","Finding common ground","Expressing feelings calmly"], ans:0 },
+      { q:"Restorative justice focuses on:", opts:["Repairing harm and rebuilding relationships","Punishing the wrongdoer harshly","Ignoring the victim","Avoiding accountability"], ans:0 },
+    ]
+  },
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let currentGame   = null;
+let score         = 0;
+let questionIndex = 0;
+let selectedLeft  = null;
+let matchedPairs  = [];
+let dragSelected  = null;
+let droppedItems  = {};
+let activeGrade   = "all";
+
+const gradeConfig = {
+  pp:     { label:"PP1–PP2",      badgeClass:"pp-badge",     iconClass:"pp-icon"     },
+  lower:  { label:"Lower (1–3)",  badgeClass:"lower-badge",  iconClass:"lower-icon"  },
+  upper:  { label:"Upper (4–6)",  badgeClass:"upper-badge",  iconClass:"upper-icon"  },
+  junior: { label:"Junior (7–9)", badgeClass:"junior-badge", iconClass:"junior-icon" },
+};
+const typeEmoji = { quiz:"❓", match:"🔗", drag:"🖱️" };
+
+// ── SIDEBAR ──────────────────────────────
+function renderList() {
+  const list = document.getElementById('gameList');
+  list.innerHTML = '';
+  ['pp','lower','upper','junior'].forEach(g => {
+    const filtered = games.filter(gm => gm.grade===g && (activeGrade==='all'||activeGrade===g));
+    if (!filtered.length) return;
+    const cfg   = gradeConfig[g];
+    const group = document.createElement('div');
+    group.className = 'grade-group';
+    group.innerHTML = `<div class="grade-label">${cfg.label}</div>`;
+    filtered.forEach(gm => {
+      const item = document.createElement('div');
+      item.className = 'game-item'+(currentGame&&currentGame.id===gm.id?' active':'');
+      item.innerHTML = `
+        <div class="game-icon ${cfg.iconClass}">${gm.icon}</div>
+        <div class="game-info">
+          <div class="game-name">${gm.title}</div>
+          <div class="game-type">${gm.subject} · ${typeEmoji[gm.type]}</div>
+        </div>
+        <div class="game-badge ${cfg.badgeClass}">${g.toUpperCase()}</div>`;
+      item.onclick = () => loadGame(gm);
+      group.appendChild(item);
+    });
+    list.appendChild(group);
+  });
+}
+
+function filterGrade(grade, btn) {
+  activeGrade = grade;
+  document.querySelectorAll('.gtab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+// ── LOAD GAME ────────────────────────────
+function loadGame(gm) {
+  currentGame=gm; score=0; questionIndex=0;
+  selectedLeft=null; matchedPairs=[]; dragSelected=null; droppedItems={};
+  renderList();
+  if (gm.type==='quiz')  renderQuiz();
+  if (gm.type==='match') renderMatch();
+  if (gm.type==='drag')  renderDrag();
+}
+
+function gameShell(gm) {
+  const cfg   = gradeConfig[gm.grade];
+  const total = gm.type==='quiz'?gm.questions.length:gm.type==='match'?gm.pairs.length:gm.words.length;
+  return `
+    <div class="game-card">
+      <div class="game-header">
+        <div class="game-header-icon ${cfg.iconClass}">${gm.icon}</div>
+        <div class="game-header-info">
+          <h2>${gm.title}</h2>
+          <p>${gm.desc}</p>
+          <div class="game-meta">
+            <span class="meta-tag">${gm.subject}</span>
+            <span class="meta-tag game-badge ${cfg.badgeClass}">${gm.gradeLabel}</span>
+            <span class="meta-tag">${typeEmoji[gm.type]} ${gm.type.charAt(0).toUpperCase()+gm.type.slice(1)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="score-bar">
+        <span>Score</span>
+        <span class="score-val" id="scoreDisplay">0</span>
+        <span id="progressLabel">1 of ${total}</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+      <div id="gameBody"></div>
+    </div>`;
+}
+
+// ── QUIZ ─────────────────────────────────
+function renderQuiz() {
+  document.getElementById('gameArea').innerHTML = gameShell(currentGame);
+  showQuestion();
+}
+function showQuestion() {
+  const gm = currentGame;
+  if (questionIndex >= gm.questions.length) { showResults(); return; }
+  const q   = gm.questions[questionIndex];
+  const pct = (questionIndex/gm.questions.length)*100;
+  document.getElementById('progressBar').style.width  = pct+'%';
+  document.getElementById('scoreDisplay').innerText   = score;
+  document.getElementById('progressLabel').innerText  = `${questionIndex+1} of ${gm.questions.length}`;
+  document.getElementById('gameBody').innerHTML = `
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i},${q.ans},this)">${o}</button>`).join('')}
+    </div>
+    <div id="quizFeedback"></div>`;
+}
+function answerQuiz(chosen, correct, btn) {
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('quizFeedback');
+  if (chosen===correct) {
+    btn.classList.add('correct'); score++;
+    fb.innerHTML=`<div class="feedback correct-fb">✅ Correct! Great thinking!</div>`;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt')[correct].classList.add('correct');
+    fb.innerHTML=`<div class="feedback wrong-fb">❌ The correct answer is: <strong>${currentGame.questions[questionIndex].opts[correct]}</strong></div>`;
+  }
+  document.getElementById('scoreDisplay').innerText = score;
+  setTimeout(()=>{ questionIndex++; showQuestion(); }, 1600);
+}
+
+// ── MATCH ─────────────────────────────────
+function renderMatch() {
+  document.getElementById('gameArea').innerHTML = gameShell(currentGame);
+  matchedPairs=[]; selectedLeft=null;
+  document.getElementById('progressLabel').innerText=`Match all ${currentGame.pairs.length} pairs`;
+  showMatchBoard();
+}
+function showMatchBoard() {
+  const gm  = currentGame;
+  const shuffled = [...gm.pairs.map(p=>p.right)].sort(()=>Math.random()-0.5);
+  document.getElementById('gameBody').innerHTML = `
+    <div class="match-grid">
+      <div>
+        <div class="match-col-label">Column A</div>
+        <div class="match-items">
+          ${gm.pairs.map((p,i)=>`<div class="match-item ${matchedPairs.includes(i)?'matched':''}" id="left-${i}" onclick="selectLeft(${i})">${p.left}</div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="match-col-label">Column B</div>
+        <div class="match-items">
+          ${shuffled.map((r,i)=>{
+            const oi=gm.pairs.findIndex(p=>p.right===r);
+            return `<div class="match-item ${matchedPairs.includes(oi)?'matched':''}" data-value="${r}" onclick="selectRight('${r}',this)">${r}</div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    <div id="matchFeedback"></div>`;
+}
+function selectLeft(idx) {
+  if (matchedPairs.includes(idx)) return;
+  selectedLeft=idx;
+  document.querySelectorAll('.match-items .match-item').forEach(el=>el.classList.remove('selected'));
+  document.getElementById(`left-${idx}`).classList.add('selected');
+}
+function selectRight(value, el) {
+  if (selectedLeft===null) {
+    document.getElementById('matchFeedback').innerHTML=`<div class="feedback wrong-fb">👈 Click a Column A item first!</div>`; return;
+  }
+  const correct = currentGame.pairs[selectedLeft].right;
+  if (value===correct) {
+    matchedPairs.push(selectedLeft); score++;
+    document.getElementById('scoreDisplay').innerText=score;
+    document.getElementById('progressBar').style.width=(matchedPairs.length/currentGame.pairs.length*100)+'%';
+    document.getElementById('matchFeedback').innerHTML=`<div class="feedback correct-fb">✅ Correct match!</div>`;
+    selectedLeft=null;
+    setTimeout(()=>{ if(matchedPairs.length===currentGame.pairs.length) showResults(); else showMatchBoard(); },800);
+  } else {
+    document.getElementById(`left-${selectedLeft}`).classList.add('wrong-match');
+    el.classList.add('wrong-match');
+    document.getElementById('matchFeedback').innerHTML=`<div class="feedback wrong-fb">❌ Not a match. Try again!</div>`;
+    setTimeout(()=>{
+      document.getElementById(`left-${selectedLeft}`).classList.remove('wrong-match','selected');
+      el.classList.remove('wrong-match'); selectedLeft=null;
+    },900);
+  }
+}
+
+// ── DRAG & DROP ───────────────────────────
+function renderDrag() {
+  document.getElementById('gameArea').innerHTML = gameShell(currentGame);
+  droppedItems={}; dragSelected=null;
+  currentGame.zones.forEach(z=>droppedItems[z.label]=[]);
+  document.getElementById('progressLabel').innerText=`Sort all ${currentGame.words.length} items`;
+  showDragBoard();
+}
+function showDragBoard() {
+  const gm  = currentGame;
+  const used = Object.values(droppedItems).flat();
+  document.getElementById('gameBody').innerHTML = `
+    <p class="drag-instruction">Click a word to select it, then click a category to place it. Click a placed word to return it.</p>
+    <div class="drag-words">
+      ${gm.words.map(w=>`<div class="drag-word ${used.includes(w)?'used':''} ${dragSelected===w?'selected':''}" onclick="selectWord('${w}')">${w}</div>`).join('')}
+    </div>
+    <div class="drag-categories">
+      ${gm.zones.map(z=>`
+        <div class="drag-zone" onclick="dropWord('${z.label}')">
+          <div class="drag-zone-label">${z.label}</div>
+          <div class="drag-zone-items">
+            ${(droppedItems[z.label]||[]).map(w=>`<div class="dropped-word" onclick="returnWord(event,'${w}','${z.label}')">${w} ✕</div>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>
+    <div id="dragFeedback"></div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn btn-primary" onclick="checkDrag()">✅ Check Answers</button>
+      <button class="btn btn-secondary" onclick="renderDrag()">🔄 Reset</button>
+    </div>`;
+}
+function selectWord(w) {
+  if (Object.values(droppedItems).flat().includes(w)) return;
+  dragSelected=(dragSelected===w)?null:w;
+  showDragBoard();
+}
+function dropWord(zoneLabel) {
+  if (!dragSelected) { document.getElementById('dragFeedback').innerHTML=`<div class="feedback wrong-fb">👆 Select a word first!</div>`; return; }
+  if (Object.values(droppedItems).flat().includes(dragSelected)) return;
+  droppedItems[zoneLabel].push(dragSelected); dragSelected=null; showDragBoard();
+}
+function returnWord(e,word,zoneLabel) {
+  e.stopPropagation();
+  droppedItems[zoneLabel]=droppedItems[zoneLabel].filter(w=>w!==word);
+  showDragBoard();
+}
+function checkDrag() {
+  const gm=currentGame, total=gm.words.length, used=Object.values(droppedItems).flat();
+  if (used.length<total) { document.getElementById('dragFeedback').innerHTML=`<div class="feedback wrong-fb">⚠️ Sort all ${total} words first!</div>`; return; }
+  let correct=0;
+  gm.zones.forEach(z=>{ z.correct.forEach(w=>{ if((droppedItems[z.label]||[]).includes(w)) correct++; }); });
+  score=correct;
+  document.getElementById('scoreDisplay').innerText=score;
+  document.getElementById('progressBar').style.width='100%';
+  setTimeout(showResults,800);
+}
+
+// ── RESULTS ───────────────────────────────
+function showResults() {
+  const gm    = currentGame;
+  const total = gm.type==='quiz'?gm.questions.length:gm.type==='match'?gm.pairs.length:gm.words.length;
+  const pct   = Math.round((score/total)*100);
+  const trophy= pct>=80?'🏆':pct>=50?'🥈':'🎯';
+  const msg   = pct>=80?'Outstanding!':pct>=50?'Good effort!':'Keep practising!';
+  document.getElementById('gameArea').innerHTML=`
+    <div class="game-card">
+      <div class="results-screen">
+        <div class="trophy">${trophy}</div>
+        <h2>${msg}</h2>
+        <div class="final-score">${score}/${total}</div>
+        <p style="opacity:0.55;margin:12px 0 24px;">${pct}% correct · ${gm.title}</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="loadGame(currentGame)">🔄 Play Again</button>
+          <button class="btn btn-secondary" onclick="backToList()">📋 Game List</button>
+        </div>
+      </div>
+    </div>`;
+}
+function backToList() {
+  currentGame=null; renderList();
+  document.getElementById('gameArea').innerHTML=`
+    <div class="welcome-screen">
+      <div class="big-icon">🌱</div>
+      <h2>Life Skills Education</h2>
+      <p>Choose a game from the panel to start learning.</p>
+    </div>`;
+}
+
+renderList();
+</script>
+</body>
+</html>

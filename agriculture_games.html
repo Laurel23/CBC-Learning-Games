@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agriculture Games – Shule Platform</title>
+<style>
+  :root {
+    --green: #2e7d32; --green-light: #66bb6a; --green-pale: #e8f5e9;
+    --amber: #f57f17; --amber-light: #ffca28; --amber-pale: #fff8e1;
+    --brown: #5d4037; --brown-light: #a1887f; --brown-pale: #efebe9;
+    --blue: #1565c0; --blue-light: #42a5f5; --blue-pale: #e3f2fd;
+    --red: #c62828; --red-light: #ef5350;
+    --bg: #f1f8e9; --card-bg: #fff;
+    --radius: 12px; --shadow: 0 4px 16px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); min-height: 100vh; }
+
+  #menu-screen { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+  .menu-header {
+    text-align: center; margin-bottom: 30px;
+    background: linear-gradient(135deg, var(--green), #1b5e20);
+    color: white; border-radius: var(--radius); padding: 30px 20px;
+  }
+  .menu-header h1 { font-size: 2rem; margin-bottom: 6px; }
+  .menu-header p { opacity: .8; font-size: 1rem; }
+  .grade-section { margin-bottom: 28px; }
+  .grade-label {
+    font-size: .8rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: #666; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .grade-label::after { content:''; flex:1; height:1px; background:#ddd; }
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 14px; }
+  .game-card {
+    background: var(--card-bg); border-radius: var(--radius);
+    box-shadow: var(--shadow); cursor: pointer; overflow: hidden;
+    transition: transform .2s, box-shadow .2s; border: 2px solid transparent;
+  }
+  .game-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); border-color: var(--green-light); }
+  .card-img { height: 80px; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; }
+  .game-card-body { padding: 10px 12px 14px; }
+  .game-card-title { font-size: .88rem; font-weight: 700; color: #333; margin-bottom: 4px; line-height: 1.3; }
+  .game-card-type { font-size: .72rem; color: #888; }
+  .grade-pill-upper  { background: #fff3e0; color: #e65100; border-radius: 20px; padding: 2px 8px; font-size: .7rem; font-weight: 700; margin-top: 6px; display: inline-block; }
+  .grade-pill-junior { background: #e3f2fd; color: #1565c0; border-radius: 20px; padding: 2px 8px; font-size: .7rem; font-weight: 700; margin-top: 6px; display: inline-block; }
+
+  #game-screen { display: none; min-height: 100vh; flex-direction: column; }
+  .game-topbar {
+    background: var(--green); color: white; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .game-topbar h2 { font-size: 1rem; }
+  .btn-back { background: rgba(255,255,255,0.2); border: none; color: white; padding: 7px 16px; border-radius: 8px; cursor: pointer; font-size: .85rem; }
+  .btn-back:hover { background: rgba(255,255,255,0.35); }
+  #game-mount { flex: 1; padding: 24px 20px; max-width: 900px; margin: 0 auto; width: 100%; }
+
+  .game-box { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px; }
+  .game-title { font-size: 1.3rem; font-weight: 800; color: var(--green); margin-bottom: 6px; }
+  .game-subtitle { color: #777; font-size: .9rem; margin-bottom: 20px; }
+  .score-bar { display: flex; gap: 16px; margin-bottom: 20px; }
+  .score-chip { background: var(--green-pale); border-radius: 20px; padding: 6px 14px; font-size: .85rem; font-weight: 700; color: var(--green); }
+  .score-chip.amber { background: var(--amber-pale); color: var(--amber); }
+  .score-chip.blue  { background: var(--blue-pale);  color: var(--blue); }
+
+  .btn { padding: 10px 22px; border: none; border-radius: 8px; cursor: pointer; font-size: .9rem; font-weight: 700; transition: opacity .2s; }
+  .btn:hover { opacity: .85; }
+  .btn-green { background: var(--green); color: white; }
+  .btn-amber { background: var(--amber); color: white; }
+  .btn-blue  { background: var(--blue);  color: white; }
+  .btn-gray  { background: #e0e0e0; color: #555; }
+
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: #333; margin-bottom: 16px; line-height: 1.5; }
+  .quiz-options { display: grid; gap: 10px; }
+  .quiz-opt {
+    padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 10px;
+    cursor: pointer; font-size: .92rem; transition: all .15s; background: white; text-align: left;
+  }
+  .quiz-opt:hover  { border-color: var(--green-light); background: var(--green-pale); }
+  .quiz-opt.correct { border-color: var(--green); background: var(--green-pale); color: var(--green); font-weight: 700; }
+  .quiz-opt.wrong   { border-color: var(--red);   background: #ffebee; color: var(--red); }
+  .quiz-feedback { margin-top: 14px; padding: 12px 16px; border-radius: 8px; font-size: .9rem; font-weight: 600; display: none; }
+  .quiz-feedback.show    { display: block; }
+  .quiz-feedback.correct { background: var(--green-pale); color: var(--green); }
+  .quiz-feedback.wrong   { background: #ffebee; color: var(--red); }
+  .progress-bar  { background: #e0e0e0; border-radius: 20px; height: 8px; margin-bottom: 16px; }
+  .progress-fill { background: var(--green); border-radius: 20px; height: 8px; transition: width .4s; }
+
+  .drag-instructions { font-size: .88rem; color: #777; margin-bottom: 14px; }
+  .drag-source-grid  { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; min-height: 60px; }
+  .drag-item {
+    padding: 10px 16px; background: var(--amber-pale); border: 2px solid var(--amber-light);
+    border-radius: 8px; cursor: grab; font-size: .88rem; font-weight: 600; user-select: none; transition: opacity .2s;
+  }
+  .drag-item:active { cursor: grabbing; opacity: .7; }
+  .drag-item.dragging { opacity: .4; }
+  .drop-zones { display: grid; gap: 12px; }
+  .drop-zone {
+    border: 2px dashed #ccc; border-radius: 10px; padding: 14px 16px;
+    min-height: 56px; display: flex; align-items: center; gap: 10px; transition: all .2s;
+  }
+  .drop-zone.drag-over { border-color: var(--green); background: var(--green-pale); }
+  .drop-zone.correct   { border-color: var(--green); background: var(--green-pale); }
+  .drop-zone.wrong     { border-color: var(--red);   background: #ffebee; }
+  .drop-label   { font-size: .88rem; color: #555; flex-shrink: 0; min-width: 140px; font-weight: 600; }
+  .dropped-item { padding: 6px 12px; background: var(--amber); color: white; border-radius: 6px; font-size: .85rem; font-weight: 600; display: inline-block; }
+
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col-title { font-weight: 700; font-size: .85rem; color: #888; margin-bottom: 8px; text-transform: uppercase; }
+  .match-item {
+    padding: 12px 14px; border: 2px solid #e0e0e0; border-radius: 8px;
+    cursor: pointer; font-size: .88rem; transition: all .15s; background: white; margin-bottom: 8px;
+  }
+  .match-item:hover       { border-color: var(--blue-light); }
+  .match-item.selected    { border-color: var(--blue); background: var(--blue-pale); }
+  .match-item.matched     { border-color: var(--green); background: var(--green-pale); color: var(--green); font-weight: 700; pointer-events: none; }
+  .match-item.wrong-flash { border-color: var(--red); background: #ffebee; }
+
+  .sim-panel  { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .sim-stat   { background: var(--green-pale); border-radius: 10px; padding: 14px 16px; }
+  .sim-stat-label { font-size: .78rem; color: #666; font-weight: 600; margin-bottom: 4px; }
+  .sim-stat-val   { font-size: 1.6rem; font-weight: 800; color: var(--green); }
+  .sim-actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .sim-log { background: #fafafa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px; height: 120px; overflow-y: auto; font-size: .82rem; color: #555; margin-top: 14px; }
+  .sim-log p { margin-bottom: 4px; }
+
+  .result-box { text-align: center; padding: 30px 20px; }
+  .result-emoji { font-size: 3.5rem; margin-bottom: 12px; }
+  .result-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; }
+  .result-score { font-size: 1.1rem; color: #666; margin-bottom: 20px; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<div id="menu-screen">
+  <div class="menu-header">
+    <div style="font-size:2.5rem;margin-bottom:8px">🚜</div>
+    <h1>Agriculture Games</h1>
+    <p>Grade 4 – Grade 9 · 14 Interactive Games</p>
+  </div>
+  <div class="grade-section">
+    <div class="grade-label">🟠 Upper Primary — Grade 4 to 6</div>
+    <div class="games-grid" id="upper-grid"></div>
+  </div>
+  <div class="grade-section">
+    <div class="grade-label">🔵 Junior Secondary — Grade 7 to 9</div>
+    <div class="games-grid" id="junior-grid"></div>
+  </div>
+</div>
+
+<div id="game-screen">
+  <div class="game-topbar">
+    <button class="btn-back" onclick="goMenu()">← Back to Games</button>
+    <h2 id="game-topbar-title">Game</h2>
+    <div style="width:80px"></div>
+  </div>
+  <div id="game-mount"></div>
+</div>
+
+<script>
+const GAMES = [
+  { id:"farm_plot",   grade:"upper",  emoji:"🌾", title:"Farm Plot Planner",         type:"Drag & Drop", bg:"#e8f5e9" },
+  { id:"seed_sorter", grade:"upper",  emoji:"🌱", title:"Seed Sorter Safari",         type:"Matching",    bg:"#fff9c4" },
+  { id:"water_wise",  grade:"upper",  emoji:"💧", title:"Water Wise Farmer",          type:"Simulation",  bg:"#e3f2fd" },
+  { id:"pest_patrol", grade:"upper",  emoji:"🐛", title:"Pest Patrol",                type:"Quiz / MCQ",  bg:"#fce4ec" },
+  { id:"harvest",     grade:"upper",  emoji:"🌽", title:"Harvest Time!",              type:"Drag & Drop", bg:"#fff3e0" },
+  { id:"soil_lab",    grade:"upper",  emoji:"🪱", title:"Soil Health Lab",            type:"Simulation",  bg:"#efebe9" },
+  { id:"crop_rot",    grade:"junior", emoji:"🔄", title:"Crop Rotation Challenge",    type:"Simulation",  bg:"#e8f5e9" },
+  { id:"agri_market", grade:"junior", emoji:"💰", title:"Agri-Market Trader",         type:"Role-play",   bg:"#fff8e1" },
+  { id:"climate",     grade:"junior", emoji:"🌍", title:"Climate & Crop Match",       type:"Matching",    bg:"#e0f7fa" },
+  { id:"fertiliser",  grade:"junior", emoji:"🧪", title:"Fertiliser Formula",         type:"Quiz / MCQ",  bg:"#f3e5f5" },
+  { id:"food_chain",  grade:"junior", emoji:"🍎", title:"Food Chain Farm",            type:"Drag & Drop", bg:"#e8f5e9" },
+  { id:"sustain",     grade:"junior", emoji:"♻️", title:"Sustainable Farm Builder",   type:"Simulation",  bg:"#e0f2f1" },
+  { id:"animal_quiz", grade:"junior", emoji:"🐄", title:"Animal Husbandry Quiz",      type:"Quiz / MCQ",  bg:"#fce4ec" },
+  { id:"agritech",    grade:"junior", emoji:"🤖", title:"AgriTech Innovation Lab",    type:"Role-play",   bg:"#e8eaf6" },
+];
+
+function renderMenu() {
+  ['upper','junior'].forEach(g => {
+    const grid = document.getElementById(g+'-grid');
+    grid.innerHTML = '';
+    GAMES.filter(gm => gm.grade === g).forEach(gm => {
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.innerHTML = `
+        <div class="card-img" style="background:${gm.bg}">${gm.emoji}</div>
+        <div class="game-card-body">
+          <div class="game-card-title">${gm.title}</div>
+          <div class="game-card-type">${gm.type}</div>
+          <span class="grade-pill-${gm.grade}">${gm.grade==='upper'?'Grade 4–6':'Grade 7–9'}</span>
+        </div>`;
+      card.onclick = () => launchGame(gm.id);
+      grid.appendChild(card);
+    });
+  });
+}
+
+function goMenu() {
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('menu-screen').style.display = 'block';
+}
+
+function launchGame(id) {
+  const gm = GAMES.find(g => g.id === id);
+  document.getElementById('menu-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'flex';
+  document.getElementById('game-topbar-title').innerText = gm.emoji + ' ' + gm.title;
+  const mount = document.getElementById('game-mount');
+  mount.innerHTML = '';
+  GAME_ENGINES[id](mount);
+}
+
+function buildQuiz(mount, config) {
+  let qi = 0, score = 0, answered = false;
+  function render() {
+    if (qi >= config.questions.length) { showResult(mount, score, config.questions.length, config.title); return; }
+    const q = config.questions[qi];
+    mount.innerHTML = `
+      <div class="game-box">
+        <div class="game-title">${config.title}</div>
+        <div class="game-subtitle">${config.subtitle}</div>
+        <div class="score-bar">
+          <div class="score-chip">Question ${qi+1}/${config.questions.length}</div>
+          <div class="score-chip amber">Score: ${score}</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${(qi/config.questions.length)*100}%"></div></div>
+        <div class="quiz-question">${q.q}</div>
+        <div class="quiz-options">${q.opts.map((o,i)=>`<button class="quiz-opt" data-i="${i}">${o}</button>`).join('')}</div>
+        <div class="quiz-feedback" id="qfb"></div>
+        <div style="margin-top:16px"><button class="btn btn-green" id="next-btn" style="display:none">Next →</button></div>
+      </div>`;
+    answered = false;
+    mount.querySelectorAll('.quiz-opt').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (answered) return;
+        answered = true;
+        const chosen = parseInt(this.dataset.i);
+        const fb = document.getElementById('qfb');
+        mount.querySelectorAll('.quiz-opt').forEach(b => { if (parseInt(b.dataset.i)===q.ans) b.classList.add('correct'); });
+        if (chosen === q.ans) { score++; fb.className='quiz-feedback show correct'; fb.innerHTML='✅ Correct! '+(q.explanation||''); }
+        else { this.classList.add('wrong'); fb.className='quiz-feedback show wrong'; fb.innerHTML='❌ Not quite. '+(q.explanation||''); }
+        document.getElementById('next-btn').style.display = 'inline-block';
+      });
+    });
+    document.getElementById('next-btn').onclick = () => { qi++; render(); };
+  }
+  render();
+}
+
+function buildMatch(mount, config) {
+  let score = 0, total = config.pairs.length, selectedLeft = null, matchedPairs = new Set();
+  const shuffled = [...config.pairs.map(p=>p.right)].sort(()=>Math.random()-.5);
+  function render() {
+    mount.innerHTML = `
+      <div class="game-box">
+        <div class="game-title">${config.title}</div>
+        <div class="game-subtitle">${config.subtitle}</div>
+        <div class="score-bar"><div class="score-chip">Matched: ${score}/${total}</div></div>
+        <div class="match-grid">
+          <div>
+            <div class="match-col-title">Column A</div>
+            ${config.pairs.map((p,i)=>`<div class="match-item ${matchedPairs.has(i)?'matched':''}" data-side="left" data-i="${i}">${p.left}</div>`).join('')}
+          </div>
+          <div>
+            <div class="match-col-title">Column B</div>
+            ${shuffled.map((s)=>`<div class="match-item ${[...matchedPairs].map(mi=>config.pairs[mi].right).includes(s)?'matched':''}" data-side="right" data-val="${s}">${s}</div>`).join('')}
+          </div>
+        </div>
+        <div id="match-msg" style="margin-top:12px;font-size:.9rem;font-weight:600;color:var(--green)">${score===total?'🎉 All matched! Well done!':''}</div>
+        ${score===total?`<div style="margin-top:12px"><button class="btn btn-green" onclick="goMenu()">Back to Menu</button></div>`:''}
+      </div>`;
+    mount.querySelectorAll('[data-side="left"]').forEach(el => {
+      if (matchedPairs.has(parseInt(el.dataset.i))) return;
+      el.addEventListener('click', function() {
+        mount.querySelectorAll('[data-side="left"]').forEach(e=>e.classList.remove('selected'));
+        this.classList.add('selected');
+        selectedLeft = parseInt(this.dataset.i);
+      });
+    });
+    mount.querySelectorAll('[data-side="right"]').forEach(el => {
+      if ([...matchedPairs].map(mi=>config.pairs[mi].right).includes(el.dataset.val)) return;
+      el.addEventListener('click', function() {
+        if (selectedLeft === null) return;
+        if (config.pairs[selectedLeft].right === this.dataset.val) {
+          matchedPairs.add(selectedLeft); score++; selectedLeft = null; render();
+        } else {
+          this.classList.add('wrong-flash');
+          setTimeout(()=>this.classList.remove('wrong-flash'), 600);
+          mount.querySelectorAll('[data-side="left"]').forEach(e=>e.classList.remove('selected'));
+          selectedLeft = null;
+        }
+      });
+    });
+  }
+  render();
+}
+
+function showResult(mount, score, total, title) {
+  const pct = Math.round((score/total)*100);
+  const emoji = pct>=80?'🏆':pct>=50?'👍':'📚';
+  const msg   = pct>=80?'Excellent work!':pct>=50?'Good effort! Keep practising.':'Keep studying and try again!';
+  mount.innerHTML = `
+    <div class="game-box result-box">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-title">${title}</div>
+      <div class="result-score">${msg}<br><strong>${score} / ${total}</strong> correct (${pct}%)</div>
+      <div class="result-actions"><button class="btn btn-green" onclick="goMenu()">Back to Menu</button></div>
+    </div>`;
+}
+
+const GAME_ENGINES = {
+
+  farm_plot: (mount) => {
+    const crops = [
+      {name:'🌽 Maize',soil:'Loam'},{name:'🍅 Tomato',soil:'Sandy Loam'},
+      {name:'🥬 Kale',soil:'Clay'},{name:'🥕 Carrot',soil:'Sandy'},
+      {name:'🌿 Beans',soil:'Loam'},{name:'🧅 Onion',soil:'Sandy Loam'},
+    ];
+    const slots = [
+      {label:'Loam Plot',ans:'🌽 Maize'},{label:'Sandy Loam Plot',ans:'🍅 Tomato'},
+      {label:'Clay Plot',ans:'🥬 Kale'},{label:'Sandy Plot',ans:'🥕 Carrot'},
+      {label:'Loam Plot B',ans:'🌿 Beans'},{label:'Sandy Loam Plot B',ans:'🧅 Onion'},
+    ];
+    let placed = Array(6).fill(null), dragItem = null, checked = false, score = 0;
+    function render() {
+      mount.innerHTML = `
+        <div class="game-box">
+          <div class="game-title">🌾 Farm Plot Planner</div>
+          <div class="game-subtitle">Drag each crop to the correct soil type plot.</div>
+          <div class="score-bar"><div class="score-chip">${checked?'Score: '+score+'/6':'Drag crops to plots'}</div></div>
+          <div class="drag-instructions">🌱 Drag crops from here:</div>
+          <div class="drag-source-grid" id="source">
+            ${crops.map((c,i)=>`<div class="drag-item" draggable="true" data-ci="${i}">${c.name}<br><small style="font-weight:400;opacity:.7">${c.soil} soil</small></div>`).join('')}
+          </div>
+          <div class="drop-zones">
+            ${slots.map((s,i)=>`
+              <div class="drop-zone ${checked?(placed[i]===s.ans?'correct':'wrong'):''}" id="dz${i}" data-i="${i}">
+                <div class="drop-label">📦 ${s.label}</div>
+                <div>${placed[i]?`<div class="dropped-item">${placed[i]}</div>`:'<span style="color:#bbb;font-size:.82rem">Drop here</span>'}</div>
+              </div>`).join('')}
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px">
+            ${!checked?`<button class="btn btn-green" onclick="checkFarmPlot()">Check Answers ✓</button>`:''}
+            <button class="btn btn-gray" onclick="goMenu()">Back to Menu</button>
+          </div>
+        </div>`;
+      mount.querySelectorAll('.drag-item').forEach(el => {
+        el.addEventListener('dragstart', e => { dragItem=e.target; e.target.classList.add('dragging'); });
+        el.addEventListener('dragend',   e => e.target.classList.remove('dragging'));
+      });
+      mount.querySelectorAll('.drop-zone').forEach(el => {
+        el.addEventListener('dragover',  e => { e.preventDefault(); el.classList.add('drag-over'); });
+        el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+        el.addEventListener('drop', e => {
+          e.preventDefault(); el.classList.remove('drag-over');
+          if (!dragItem) return;
+          placed[parseInt(el.dataset.i)] = crops[parseInt(dragItem.dataset.ci)].name;
+          render();
+        });
+      });
+    }
+    window.checkFarmPlot = () => { checked=true; score=placed.filter((p,i)=>p===slots[i].ans).length; render(); };
+    render();
+  },
+
+  seed_sorter: (mount) => {
+    buildMatch(mount, {
+      title: '🌱 Seed Sorter Safari',
+      subtitle: 'Match each crop to its correct climate zone in Kenya.',
+      pairs: [
+        {left:'🌽 Maize',        right:'Highland zones'},
+        {left:'🥭 Mango',        right:'Coastal / Low areas'},
+        {left:'☕ Coffee',       right:'Cool highland slopes'},
+        {left:'🍉 Watermelon',   right:'Semi-arid regions'},
+        {left:'🫑 Green Pepper', right:'Warm midland zones'},
+        {left:'🫘 Cowpeas',      right:'Arid and dry areas'},
+      ]
+    });
+  },
+
+  water_wise: (mount) => {
+    let water=50, day=1, cropHealth=50, log=[];
+    function addLog(m){log.push(`Day ${day}: ${m}`);if(log.length>6)log.shift();}
+    function render() {
+      const done = day > 7;
+      mount.innerHTML = `
+        <div class="game-box">
+          <div class="game-title">💧 Water Wise Farmer</div>
+          <div class="game-subtitle">Manage your water supply wisely over 7 days to keep crops healthy.</div>
+          <div class="sim-panel">
+            <div class="sim-stat"><div class="sim-stat-label">💧 Water Tank</div><div class="sim-stat-val">${water}%</div></div>
+            <div class="sim-stat"><div class="sim-stat-label">🌿 Crop Health</div><div class="sim-stat-val" style="color:${cropHealth>60?'var(--green)':cropHealth>30?'var(--amber)':'var(--red)'}">${cropHealth}%</div></div>
+            <div class="sim-stat"><div class="sim-stat-label">📅 Day</div><div class="sim-stat-val">${day}${done?' ✓':'/7'}</div></div>
+            <div class="sim-stat"><div class="sim-stat-label">🌡️ Weather</div><div class="sim-stat-val" style="font-size:1.1rem">${day%3===0?'☔ Rainy':day%4===0?'☀️ Hot':'🌤️ Normal'}</div></div>
+          </div>
+          ${!done?`
+          <div class="sim-actions">
+            <button class="btn btn-blue"  onclick="wAction('light')">💦 Light Water (−5)</button>
+            <button class="btn btn-green" onclick="wAction('heavy')">🚿 Heavy Water (−15)</button>
+            <button class="btn btn-amber" onclick="wAction('skip')">⏭️ Skip</button>
+            <button class="btn btn-gray"  onclick="wAction('collect')">🪣 Collect Rain (+10)</button>
+          </div>`:`
+          <div class="result-box" style="padding:16px 0">
+            <div class="result-emoji">${cropHealth>=70?'🏆':cropHealth>=40?'👍':'💀'}</div>
+            <div class="result-title">${cropHealth>=70?'Great harvest!':cropHealth>=40?'Modest crop':'Crop failed'}</div>
+            <div class="result-score">Final crop health: <strong>${cropHealth}%</strong></div>
+            <div class="result-actions"><button class="btn btn-green" onclick="goMenu()">Back to Menu</button></div>
+          </div>`}
+          <div class="sim-log">${log.map(l=>`<p>• ${l}</p>`).join('')}</div>
+        </div>`;
+    }
+    window.wAction = (type) => {
+      const isRainy=day%3===0, isHot=day%4===0;
+      if(type==='light') { water=Math.max(0,water-5); cropHealth=Math.min(100,cropHealth+(isHot?3:8)); addLog('💦 Light watering.'); }
+      if(type==='heavy') { water=Math.max(0,water-15); cropHealth=Math.min(100,cropHealth+(isHot?10:5)); addLog('🚿 Heavy watering.'); }
+      if(type==='skip')  { cropHealth=Math.max(0,cropHealth-(isHot?18:8)); addLog(isHot?'☀️ Hot + no water — crops wilting!':'Skipped watering.'); }
+      if(type==='collect'){ if(day%3===0){water=Math.min(100,water+10);addLog('🪣 Collected rain!');}else addLog('No rain today.'); }
+      if(water===0) { cropHealth=Math.max(0,cropHealth-10); addLog('⚠️ Tank empty!'); }
+      day++; render();
+    };
+    render();
+  },
+
+  pest_patrol: (mount) => {
+    buildQuiz(mount, {
+      title: '🐛 Pest Patrol',
+      subtitle: 'Identify crop pests and choose the best treatment.',
+      questions: [
+        {q:'Which pest causes "fall armyworm" damage to maize?', opts:['Whitefly','Spodoptera frugiperda','Aphid','Stalk borer'], ans:1, explanation:'Fall armyworm (Spodoptera frugiperda) devastates maize across Africa.'},
+        {q:'Best cultural control for aphids on vegetables?', opts:['More fertiliser','Remove leaves & use neem spray','More water','Plant deeper'], ans:1, explanation:'Neem-based sprays and removing infected leaves are effective and eco-friendly.'},
+        {q:'Stalk borers attack which part of the maize plant?', opts:['Root','Leaf surface','Stem / stalk','Cob silk'], ans:2, explanation:'Stalk borers bore into the stem, weakening the plant.'},
+        {q:'Which biological control agent fights caterpillars?', opts:['DDT spray','Bacillus thuringiensis (Bt)','Copper sulphate','Lime wash'], ans:1, explanation:'Bt is a naturally occurring soil bacterium used as a safe biopesticide.'},
+        {q:'Yellow sticky traps monitor which pests?', opts:['Caterpillars','Termites','Whiteflies and aphids','Rats'], ans:2, explanation:'Whiteflies and aphids are attracted to yellow sticky traps.'},
+        {q:'Crop rotation helps control pests by:', opts:['Adding nutrients','Breaking the pest life cycle','Reducing weeds only','Improving drainage'], ans:1, explanation:'Rotating crops denies host-specific pests their preferred plant.'},
+      ]
+    });
+  },
+
+  harvest: (mount) => {
+    const stages = ['🌱 Land Preparation','🌾 Planting Seeds','💧 Irrigation','🌿 Weeding','🧪 Fertilising','🐛 Pest Control','✂️ Pruning','🌽 Harvesting','📦 Post-Harvest Storage'];
+    let order = [...stages].sort(()=>Math.random()-.5), checked=false;
+    function render() {
+      const correct = order.every((s,i)=>s===stages[i]);
+      mount.innerHTML = `
+        <div class="game-box">
+          <div class="game-title">🌽 Harvest Time!</div>
+          <div class="game-subtitle">Drag the farming stages into the correct order.</div>
+          ${checked?`<div class="quiz-feedback show ${correct?'correct':'wrong'}">${correct?'✅ Perfect sequence!':'❌ Not quite right. Try again!'}</div>`:''}
+          <div id="seq-list">
+            ${order.map((s,i)=>`
+              <div class="drag-item" draggable="true" data-i="${i}" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;width:100%;${checked&&stages[i]===s?'border-color:var(--green);background:var(--green-pale)':checked?'border-color:var(--red);background:#ffebee':''}">
+                <span style="opacity:.4">☰</span> ${s}
+              </div>`).join('')}
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px">
+            ${!checked?`<button class="btn btn-green" onclick="checkHarvest()">Check Order ✓</button>`:`<button class="btn btn-amber" onclick="resetHarvest()">Try Again</button>`}
+            <button class="btn btn-gray" onclick="goMenu()">Back</button>
+          </div>
+        </div>`;
+      let dragged=null;
+      mount.querySelectorAll('.drag-item').forEach(el=>{
+        el.addEventListener('dragstart',e=>dragged=e.target);
+        el.addEventListener('dragover', e=>e.preventDefault());
+        el.addEventListener('drop',e=>{
+          e.preventDefault(); if(!dragged||dragged===el)return;
+          const all=[...document.getElementById('seq-list').querySelectorAll('.drag-item')];
+          const fi=all.indexOf(dragged),ti=all.indexOf(el);
+          [order[fi],order[ti]]=[order[ti],order[fi]]; render();
+        });
+      });
+    }
+    window.checkHarvest = ()=>{ checked=true; render(); };
+    window.resetHarvest = ()=>{ order=[...stages].sort(()=>Math.random()-.5); checked=false; render(); };
+    render();
+  },
+
+  soil_lab: (mount) => {
+    const soils=[
+      {name:'Sandy Soil', ph:6.0,nitrogen:'Low',  water:'Poor',            fix:'Add compost + clay'},
+      {name:'Clay Soil',  ph:7.5,nitrogen:'Medium',water:'Poor drainage',   fix:'Add sand + organic matter'},
+      {name:'Loam Soil',  ph:6.8,nitrogen:'High', water:'Good',            fix:'Ideal — maintain with compost'},
+      {name:'Acidic Soil',ph:4.5,nitrogen:'Low',  water:'Moderate',        fix:'Apply lime to raise pH'},
+    ];
+    let si=0,score=0,answered=false;
+    const opts=['Apply lime to raise pH','Add compost + clay','Add sand + organic matter','Use only water irrigation','Apply NPK fertiliser only'];
+    function render(){
+      if(si>=soils.length){showResult(mount,score,soils.length,'🪱 Soil Health Lab');return;}
+      const soil=soils[si];
+      mount.innerHTML=`
+        <div class="game-box">
+          <div class="game-title">🪱 Soil Health Lab</div>
+          <div class="game-subtitle">Diagnose the soil and choose the best treatment.</div>
+          <div class="score-bar"><div class="score-chip">Sample ${si+1}/${soils.length}</div><div class="score-chip amber">Score: ${score}</div></div>
+          <div style="background:#efebe9;border-radius:10px;padding:16px;margin-bottom:16px">
+            <div style="font-weight:700;margin-bottom:8px">🔬 Soil Sample: ${soil.name}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.88rem">
+              <div>pH: <strong>${soil.ph}</strong></div>
+              <div>Nitrogen: <strong>${soil.nitrogen}</strong></div>
+              <div>Water Retention: <strong>${soil.water}</strong></div>
+            </div>
+          </div>
+          <div class="quiz-question">What is the best treatment for this soil?</div>
+          <div class="quiz-options">${opts.map(o=>`<button class="quiz-opt" data-o="${o}">${o}</button>`).join('')}</div>
+          <div class="quiz-feedback" id="sfb"></div>
+          <div style="margin-top:14px"><button class="btn btn-green" id="snext" style="display:none">Next Sample →</button></div>
+        </div>`;
+      answered=false;
+      mount.querySelectorAll('.quiz-opt').forEach(btn=>{
+        btn.addEventListener('click',function(){
+          if(answered)return; answered=true;
+          const fb=document.getElementById('sfb');
+          mount.querySelectorAll('.quiz-opt').forEach(b=>{if(b.dataset.o===soil.fix)b.classList.add('correct');});
+          if(this.dataset.o===soil.fix){score++;fb.className='quiz-feedback show correct';fb.innerHTML='✅ Correct!';}
+          else{this.classList.add('wrong');fb.className='quiz-feedback show wrong';fb.innerHTML=`❌ Best: ${soil.fix}`;}
+          document.getElementById('snext').style.display='inline-block';
+        });
+      });
+      document.getElementById('snext').onclick=()=>{si++;answered=false;render();};
+    }
+    render();
+  },
+
+  crop_rot: (mount) => {
+    const crops=['🌽 Maize','🫘 Legume','🥬 Vegetable','🥔 Root Crop'];
+    const goodFollow={'🌽 Maize':'🫘 Legume','🫘 Legume':'🥬 Vegetable','🥬 Vegetable':'🥔 Root Crop','🥔 Root Crop':'🌽 Maize'};
+    const seasons=['Season 1','Season 2','Season 3','Season 4'];
+    let plotHistory=Array.from({length:4},()=>[]),season=0,score=0;
+    function render(){
+      if(season>=seasons.length){showResult(mount,score,16,'🔄 Crop Rotation Challenge');return;}
+      mount.innerHTML=`
+        <div class="game-box">
+          <div class="game-title">🔄 Crop Rotation Challenge</div>
+          <div class="game-subtitle">Choose crops to rotate correctly each season to maintain soil fertility.</div>
+          <div class="score-bar"><div class="score-chip">📅 ${seasons[season]}</div><div class="score-chip amber">Score: ${score}</div></div>
+          <div style="font-size:.88rem;color:#777;margin-bottom:12px">Pick the best next crop for each plot.</div>
+          ${Array.from({length:4},(_,pi)=>`
+            <div style="background:#f9fbe7;border-radius:10px;padding:14px;margin-bottom:10px">
+              <div style="font-weight:700;margin-bottom:8px">Plot ${pi+1} ${plotHistory[pi].length?'— Last: '+plotHistory[pi][plotHistory[pi].length-1]:'— First planting'}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                ${crops.map(c=>`<button class="btn btn-gray" style="font-size:.85rem;padding:8px 12px" onclick="pickCrop(${pi},'${c}')">${c}</button>`).join('')}
+              </div>
+            </div>`).join('')}
+        </div>`;
+      window.pickCrop=(pi,crop)=>{
+        const last=plotHistory[pi][plotHistory[pi].length-1];
+        if(!last||crop===goodFollow[last])score++;
+        plotHistory[pi].push(crop);
+        if(plotHistory.every(p=>p.length===season+1)){season++;render();}
+        else render();
+      };
+    }
+    render();
+  },
+
+  agri_market: (mount) => {
+    let cash=500,inventory={},day=1,log=[];
+    const market=[
+      {item:'🌽 Maize (bag)',buy:80, sell:130},
+      {item:'🍅 Tomatoes',  buy:50, sell:90 },
+      {item:'🥬 Kale',      buy:30, sell:60 },
+    ];
+    function addLog(m){log.push(`Day ${day}: ${m}`);if(log.length>5)log.shift();}
+    function render(){
+      const done=day>5;
+      mount.innerHTML=`
+        <div class="game-box">
+          <div class="game-title">💰 Agri-Market Trader</div>
+          <div class="game-subtitle">Buy inputs, grow crops, and sell for maximum profit over 5 days.</div>
+          <div class="sim-panel">
+            <div class="sim-stat"><div class="sim-stat-label">💵 Cash</div><div class="sim-stat-val">KES ${cash}</div></div>
+            <div class="sim-stat"><div class="sim-stat-label">📅 Day</div><div class="sim-stat-val">${day}${done?' ✓':'/5'}</div></div>
+          </div>
+          <div style="margin-top:14px;font-weight:700;margin-bottom:8px;font-size:.88rem">🛒 Market Stall:</div>
+          ${market.map((m,i)=>`
+            <div style="background:#fffde7;border-radius:8px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <div><strong>${m.item}</strong><br><span style="font-size:.8rem;color:#888">Buy KES ${m.buy} · Sell KES ${m.sell}</span></div>
+              <div style="display:flex;gap:6px">
+                ${!done&&cash>=m.buy?`<button class="btn btn-blue" style="padding:6px 12px;font-size:.8rem" onclick="buyItem(${i})">Buy</button>`:''}
+                ${!done&&inventory[m.item]?`<button class="btn btn-green" style="padding:6px 12px;font-size:.8rem" onclick="sellItem(${i})">Sell (${inventory[m.item]})</button>`:''}
+              </div>
+            </div>`).join('')}
+          ${!done?`<div style="margin-top:12px"><button class="btn btn-amber" onclick="nextDay()">Next Day →</button></div>`:`
+          <div class="result-box" style="padding:16px 0">
+            <div class="result-emoji">${cash>=700?'🏆':cash>=550?'👍':'📉'}</div>
+            <div class="result-title">${cash>=700?'Profitable Farmer!':cash>=550?'Breaking Even':'Loss-making Season'}</div>
+            <div class="result-score">Final Cash: <strong>KES ${cash}</strong> (Started: KES 500)</div>
+            <div class="result-actions"><button class="btn btn-green" onclick="goMenu()">Back to Menu</button></div>
+          </div>`}
+          <div class="sim-log">${log.map(l=>`<p>• ${l}</p>`).join('')}</div>
+        </div>`;
+      window.buyItem=(i)=>{ const m=market[i]; if(cash<m.buy)return; cash-=m.buy; inventory[m.item]=(inventory[m.item]||0)+1; addLog(`Bought ${m.item}`); render(); };
+      window.sellItem=(i)=>{ const m=market[i]; if(!inventory[m.item])return; cash+=m.sell; inventory[m.item]--; if(!inventory[m.item])delete inventory[m.item]; addLog(`Sold ${m.item} ✅`); render(); };
+      window.nextDay=()=>{ day++; addLog('New day.'); render(); };
+    }
+    render();
+  },
+
+  climate: (mount) => {
+    buildMatch(mount, {
+      title: '🌍 Climate & Crop Match',
+      subtitle: "Match each crop to Kenya's correct climate zone.",
+      pairs: [
+        {left:'☕ Tea',       right:'Cool & Wet Highlands'},
+        {left:'🌴 Coconut',   right:'Hot & Humid Coast'},
+        {left:'🌵 Sorghum',   right:'Semi-Arid ASAL Zones'},
+        {left:'🥦 Cabbage',   right:'Cool Temperate Highlands'},
+        {left:'🍌 Banana',    right:'Warm Lakeside Zones'},
+        {left:'🌻 Sunflower', right:'Rift Valley Drylands'},
+      ]
+    });
+  },
+
+  fertiliser: (mount) => {
+    buildQuiz(mount, {
+      title: '🧪 Fertiliser Formula',
+      subtitle: 'Choose the correct fertiliser for each soil or crop need.',
+      questions: [
+        {q:'Yellow leaves on maize suggest deficiency of:', opts:['Phosphorus','Nitrogen','Potassium','Calcium'], ans:1, explanation:'Nitrogen deficiency causes yellowing of older leaves (chlorosis).'},
+        {q:'NPK stands for:', opts:['Nitrate Potash Kelp','Nitrogen Phosphorus Potassium','Natural Plant Kit','Nitrogen Protein Kompost'], ans:1, explanation:'NPK = Nitrogen (N), Phosphorus (P), Potassium (K).'},
+        {q:'Which nutrient is best for root development?', opts:['High Nitrogen','High Phosphorus','High Potassium','Sulphur'], ans:1, explanation:'Phosphorus supports strong root growth and seedling establishment.'},
+        {q:'Organic manure improves soil by:', opts:['Adding only nitrogen','Raising pH only','Improving structure, water retention and nutrients','Making soil more acidic'], ans:2, explanation:'Organic manure improves soil texture, water retention, and adds multiple nutrients.'},
+        {q:'Lime is added to soil to:', opts:['Increase acidity','Lower pH','Raise pH (reduce acidity)','Add nitrogen'], ans:2, explanation:'Agricultural lime raises soil pH, reducing harmful acidity.'},
+        {q:'Urea fertiliser mainly provides:', opts:['Potassium','Phosphorus','Nitrogen','Calcium'], ans:2, explanation:'Urea (46% N) is one of the richest nitrogen fertilisers available.'},
+      ]
+    });
+  },
+
+  food_chain: (mount) => {
+    const chains=[
+      {label:'Maize Chain', items:['☀️ Sun','🌽 Maize','🐛 Caterpillar','🐦 Bird','🦅 Eagle']},
+      {label:'Grass Chain',  items:['☀️ Sun','🌿 Grass','🐄 Cow','🧑 Human']},
+    ];
+    let ci=0,order=[],checked=false;
+    function initChain(){order=[...chains[ci].items].sort(()=>Math.random()-.5);checked=false;}
+    initChain();
+    function render(){
+      const chain=chains[ci], correct=order.every((s,i)=>s===chain.items[i]);
+      mount.innerHTML=`
+        <div class="game-box">
+          <div class="game-title">🍎 Food Chain Farm</div>
+          <div class="game-subtitle">Arrange organisms in the correct food chain order.</div>
+          <div class="score-bar"><div class="score-chip">Chain ${ci+1}/${chains.length}: ${chain.label}</div></div>
+          ${checked?`<div class="quiz-feedback show ${correct?'correct':'wrong'}">${correct?'✅ Correct chain!':'❌ Try again!'}</div>`:''}
+          <div id="fc-list" style="margin:14px 0">
+            ${order.map((s,i)=>`
+              <div class="drag-item" draggable="true" data-i="${i}" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;width:100%;font-size:1rem;${checked&&chain.items[i]===s?'border-color:var(--green);background:var(--green-pale)':checked?'border-color:var(--red);background:#ffebee':''}">
+                <span style="opacity:.4">☰</span> ${s} ${i<order.length-1?'<span style="margin-left:auto;opacity:.4">→</span>':''}
+              </div>`).join('')}
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            ${!checked?`<button class="btn btn-green" onclick="checkFC()">Check ✓</button>`:''}
+            ${checked&&!correct?`<button class="btn btn-amber" onclick="resetFC()">Try Again</button>`:''}
+            ${checked&&correct&&ci<chains.length-1?`<button class="btn btn-blue" onclick="nextFC()">Next Chain →</button>`:''}
+            ${checked&&correct&&ci===chains.length-1?`<button class="btn btn-green" onclick="goMenu()">🏆 Finish!</button>`:''}
+            <button class="btn btn-gray" onclick="goMenu()">Back</button>
+          </div>
+        </div>`;
+      let dragged=null;
+      mount.querySelectorAll('.drag-item').forEach(el=>{
+        el.addEventListener('dragstart',e=>dragged=e.target);
+        el.addEventListener('dragover', e=>e.preventDefault());
+        el.addEventListener('drop',e=>{
+          e.preventDefault(); if(!dragged||dragged===el)return;
+          const all=[...document.getElementById('fc-list').querySelectorAll('.drag-item')];
+          const fi=all.indexOf(dragged),ti=all.indexOf(el);
+          [order[fi],order[ti]]=[order[ti],order[fi]]; render();
+        });
+      });
+      window.checkFC=()=>{checked=true;render();};
+      window.resetFC=()=>{initChain();render();};
+      window.nextFC=()=>{ci++;initChain();render();};
+    }
+    render();
+  },
+
+  sustain: (mount) => {
+    let eco=50,profit=50,turn=1,log=[];
+    const decisions=[
+      {q:'You need to control pests. What do you do?', opts:[{label:'Chemical pesticides',eco:-15,profit:+10},{label:'Biological control (Bt spray)',eco:+10,profit:+5},{label:'Do nothing',eco:0,profit:-15}]},
+      {q:'Soil needs nutrients. How do you fertilise?', opts:[{label:'Heavy synthetic fertiliser',eco:-10,profit:+15},{label:'Organic compost',eco:+15,profit:+5},{label:'Leave it',eco:0,profit:-10}]},
+      {q:'Water is scarce. How do you irrigate?', opts:[{label:'Flood irrigation',eco:-10,profit:+5},{label:'Drip irrigation',eco:+15,profit:+10},{label:'No irrigation',eco:0,profit:-20}]},
+      {q:'Forest land is next to your farm. What do you do?', opts:[{label:'Clear for more crops',eco:-20,profit:+20},{label:'Leave as buffer zone',eco:+20,profit:0},{label:'Plant agroforestry trees',eco:+25,profit:+5}]},
+      {q:'Excess crop residue — how do you manage it?', opts:[{label:'Burn it',eco:-15,profit:0},{label:'Compost it',eco:+10,profit:+5},{label:'Sell as animal feed',eco:+5,profit:+10}]},
+      {q:'A drought is forecast. What do you plant?', opts:[{label:'Water-intensive crops',eco:-10,profit:+10},{label:'Drought-resistant varieties',eco:+10,profit:+8},{label:'Nothing — wait',eco:0,profit:-15}]},
+    ];
+    function addLog(m){log.push(`Turn ${turn}: ${m}`);if(log.length>4)log.shift();}
+    function render(){
+      if(turn>6){
+        const rating=eco>=70&&profit>=70?'🌟 Champion Farmer!':eco>=50||profit>=50?'✅ Balanced Farmer':'⚠️ Needs Improvement';
+        mount.innerHTML=`<div class="game-box result-box"><div class="result-emoji">${eco>=70?'🌿':'🌾'}</div><div class="result-title">${rating}</div><div class="result-score">Eco: <strong>${eco}%</strong> · Profit: <strong>${profit}%</strong></div><div class="result-actions"><button class="btn btn-green" onclick="goMenu()">Back to Menu</button></div></div>`;
+        return;
+      }
+      const d=decisions[turn-1];
+      mount.innerHTML=`
+        <div class="game-box">
+          <div class="game-title">♻️ Sustainable Farm Builder</div>
+          <div class="game-subtitle">Balance eco-friendliness with profitability over 6 decisions.</div>
+          <div class="sim-panel">
+            <div class="sim-stat"><div class="sim-stat-label">🌿 Eco Score</div><div class="sim-stat-val" style="color:${eco>=60?'var(--green)':'var(--red)'}">${eco}%</div></div>
+            <div class="sim-stat"><div class="sim-stat-label">💵 Profit Score</div><div class="sim-stat-val" style="color:${profit>=60?'var(--green)':'var(--red)'}">${profit}%</div></div>
+            <div class="sim-stat"><div class="sim-stat-label">📋 Decision</div><div class="sim-stat-val">${turn}/6</div></div>
+          </div>
+          <div style="background:#f1f8e9;border-radius:10px;padding:16px;margin:14px 0">
+            <div class="quiz-question">${d.q}</div>
+          </div>
+          <div style="display:grid;gap:10px">
+            ${d.opts.map((o,i)=>`<button class="quiz-opt" onclick="sustainPick(${i})">${o.label}</button>`).join('')}
+          </div>
+          <div class="sim-log">${log.map(l=>`<p>• ${l}</p>`).join('')}</div>
+        </div>`;
+      window.sustainPick=(i)=>{
+        const o=d.opts[i];
+        eco=Math.max(0,Math.min(100,eco+o.eco));
+        profit=Math.max(0,Math.min(100,profit+o.profit));
+        addLog(`${o.label} → Eco ${o.eco>=0?'+':''}${o.eco}, Profit ${o.profit>=0?'+':''}${o.profit}`);
+        turn++; render();
+      };
+    }
+    render();
+  },
+
+  animal_quiz: (mount) => {
+    buildQuiz(mount, {
+      title: '🐄 Animal Husbandry Quiz',
+      subtitle: 'Test your knowledge of livestock care and management.',
+      questions: [
+        {q:'Which cattle breed is best for milk production in Kenya?', opts:['Zebu','Friesian','Hereford','Ankole'], ans:1, explanation:'Friesians are the primary dairy cattle breed in Kenyan commercial farming.'},
+        {q:'What is the purpose of deworming livestock?', opts:['Improve coat colour','Remove internal parasites','Increase appetite','Prevent sunburn'], ans:1, explanation:'Deworming removes internal parasites like roundworms that affect health and productivity.'},
+        {q:'Foot-and-mouth disease (FMD) is caused by:', opts:['Bacteria','Fungus','Virus','Nutritional deficiency'], ans:2, explanation:'FMD is a highly contagious viral disease affecting cloven-hoofed animals.'},
+        {q:'Which supplement improves egg production in poultry?', opts:['More water','Calcium (oyster shell)','More grain','Salt lick'], ans:1, explanation:'Calcium is essential for strong eggshell formation in laying hens.'},
+        {q:'Gestation period of a cow is approximately:', opts:['3 months','6 months','9 months','12 months'], ans:2, explanation:"A cow's gestation period is approximately 9 months (280 days)."},
+        {q:'Zero-grazing means:', opts:['Animals graze freely','Animals kept in stalls and fed cut fodder','Animals not fed','Animals graze at night'], ans:1, explanation:'Zero-grazing keeps animals confined and farmers bring feed to them.'},
+      ]
+    });
+  },
+
+  agritech: (mount) => {
+    const scenarios=[
+      {title:'🛰️ Drought Warning',desc:'A 3-week dry spell is forecast. Your farm has limited water. Which technology helps most?',
+       opts:[{label:'📱 SMS weather alerts',impact:'Helps you prepare early',score:2},{label:'💧 Solar-powered drip irrigation',impact:'Best — saves water efficiently',score:5},{label:'🚁 Drone water mapping',impact:'Useful but expensive',score:3},{label:'📊 Spreadsheet tracking',impact:"Helpful but doesn't solve shortage",score:1}]},
+      {title:'🐛 Pest Outbreak',desc:'You spot unusual damage on maize leaves and need fast identification. What tech do you use?',
+       opts:[{label:'📷 AI crop app (Plantix)',impact:'Best — instant AI identification',score:5},{label:'📞 Call extension officer',impact:'Good but slow',score:3},{label:'📚 Textbook',impact:'Accurate but time-consuming',score:2},{label:'🌐 Google search',impact:'Helpful with good results',score:3}]},
+      {title:'💰 Selling Produce',desc:'You have excess vegetables after harvest. What technology gets you the best price?',
+       opts:[{label:'🛒 Digital market app (M-Farm)',impact:'Best — connects directly to buyers',score:5},{label:'📻 Local radio',impact:'Reaches some buyers',score:2},{label:'🤝 Sell to middleman',impact:'Quick but lowest price',score:1},{label:'💬 WhatsApp farmer group',impact:'Good community approach',score:4}]},
+    ];
+    let si=0,totalScore=0;
+    function render(){
+      if(si>=scenarios.length){
+        const pct=Math.round((totalScore/15)*100);
+        mount.innerHTML=`<div class="game-box result-box"><div class="result-emoji">${pct>=70?'🤖':'🌾'}</div><div class="result-title">${pct>=70?'AgriTech Champion!':pct>=50?'Digital Farmer':'Keep Learning!'}</div><div class="result-score">Score: <strong>${totalScore}/15</strong> (${pct}%)</div><div class="result-actions"><button class="btn btn-green" onclick="goMenu()">Back to Menu</button></div></div>`;
+        return;
+      }
+      const sc=scenarios[si];
+      mount.innerHTML=`
+        <div class="game-box">
+          <div class="game-title">🤖 AgriTech Innovation Lab</div>
+          <div class="game-subtitle">Choose the best technology for each farming scenario.</div>
+          <div class="score-bar"><div class="score-chip">Scenario ${si+1}/3</div><div class="score-chip amber">Score: ${totalScore}/15</div></div>
+          <div style="background:#e8eaf6;border-radius:10px;padding:16px;margin-bottom:14px">
+            <div style="font-weight:700;margin-bottom:6px">${sc.title}</div>
+            <div style="font-size:.9rem;color:#555">${sc.desc}</div>
+          </div>
+          <div style="display:grid;gap:10px">
+            ${sc.opts.map((o,i)=>`<button class="quiz-opt" data-i="${i}">${o.label}</button>`).join('')}
+          </div>
+          <div id="at-fb" class="quiz-feedback"></div>
+          <div style="margin-top:14px"><button class="btn btn-green" id="at-next" style="display:none">${si<scenarios.length-1?'Next →':'See Results 🏆'}</button></div>
+        </div>`;
+      let picked=false;
+      mount.querySelectorAll('[data-i]').forEach(btn=>{
+        btn.addEventListener('click',function(){
+          if(picked)return; picked=true;
+          const o=sc.opts[parseInt(this.dataset.i)];
+          totalScore+=o.score;
+          const fb=document.getElementById('at-fb');
+          fb.className=`quiz-feedback show ${o.score>=4?'correct':'wrong'}`;
+          fb.innerHTML=`${o.score>=4?'✅':'💡'} ${o.label}: ${o.impact} (${o.score}/5 pts)`;
+          mount.querySelectorAll('[data-i]').forEach(b=>{ if(sc.opts[parseInt(b.dataset.i)].score===5)b.classList.add('correct'); });
+          document.getElementById('at-next').style.display='inline-block';
+        });
+      });
+      document.getElementById('at-next').onclick=()=>{si++;render();};
+    }
+    render();
+  },
+};
+
+renderMenu();
+</script>
+</body>
+</html>
